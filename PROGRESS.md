@@ -463,3 +463,10 @@ Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050b770` (0x18050b77
 - The constructor proves the MSKinectSensor vftable pointer is installed, but does not expose its raw slot array. It does not yet prove the plugin-interface ABI or registration entry point.
 - Next inspect the full sensor constructor/destructor pair and helper teardown, then map exact helper offsets consumed by `FUN_18050f2e0`, `FUN_18050f3e0`, and `FUN_180510d40`. In parallel, obtain raw Ghidra .rdata/RTTI/vftable pointer arrays and xrefs; do not infer virtual signatures from the update behavior alone.
 - Original pseudocode exports, original DLL, and Release V1.0 remain unmodified. Global project planning estimate remains ~55%; no native plugin, FaceShift load, or Kinect delivery milestone is claimed.
+
+
+## 2026-11-29 — Helper teardown routine identified
+- Located `FUN_18050bd20`, which frees the helper's +0x30 and +0x38 allocations and then deletes the helper object; these offsets match the two buffers allocated by `FUN_18050b880`.
+- Caller/xref and exact sensor shutdown ordering remain unverified. See `TECHNICAL_LOG.md` and `NEXT_STEPS.md` for the evidence and follow-up.
+- The new legacy mode/byte-size adapter helper and its standalone C++17 tests are committed; local sanitizer-enabled compile/run passed. No native FaceShift plugin build or device integration is claimed.
+- Global planning estimate remains **~55%**.
