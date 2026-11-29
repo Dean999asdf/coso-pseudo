@@ -358,3 +358,10 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - Current bridge assumes tightly packed rows because Frame has no public stride field; backend-specific pitch must be checked.
 - Overall planning estimate remains **~55%**.
 
+
+## Adapter scaffold clarification — 2026-11-28
+- The earlier milestone line saying native adapter implementation is “not started” is now historical/outdated. Source-only preparatory code exists under `adapter/`: `FramePairSynchronizer.hpp`, `TimestampUnwrapper32.hpp`, and `Libfreenect2FrameListener.hpp`, with host-side test sources.
+- Synchronizer/timestamp tests passed in a Linux g++ C++17 ASan/UBSan harness, and listener logic passed against a minimal SDK-shaped stub. This is not compilation against the real libfreenect2 v0.2.0 SDK, not MSVC, not a FaceShift plugin build, and not hardware validation.
+- The adapter currently stages/copies raw planes only. The FaceShift-compatible conversion stage (float-mm depth to the original uint16 encoding, channel-order normalization, calibration/registration, and image/accessor integration) is not implemented.
+- Revised milestone 5 wording: “native adapter scaffold partially implemented; target SDK/toolchain compile and FaceShift producer integration remain outstanding.” Overall planning estimate remains ~55%; no percentage increase is warranted.
+- New reverse-engineering evidence: legacy selector 4 maps to the depth-associated buffer +0x30 and selector 1 to the color-associated buffer +0x38; RGBDFrame setters retain shared image ownership through RAMAccessor objects and clear the accessor when passed null.
