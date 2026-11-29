@@ -121,3 +121,20 @@ These are planning estimates, not verified build milestones. Hardware capture th
 - FUN_180510990 alternates between these acquisition routines based on timestamp/counter state and accepts a synchronized pair only when both stream-ready flags are set and the timestamp delta is below a global threshold. Exact stream identity for each routine and exact timestamp units still need confirmation.
 - FUN_180510d40 is the downstream FaceShift frame builder/processor: it consumes the helper buffers, creates fs::RGBDFrame and calls FUN_18051a3a0. This is the key seam for a native libfreenect2 replacement: feed the same helper buffers/metadata contract, preserving downstream processing.
 - No plugin code has been implemented or compiled yet.
+
+ 
+## CURRENT AUTHORITATIVE CHECKPOINT — 2026-11-28 (~55%)
+
+**Carry-forward estimate: approximately 55% overall.** This supersedes older 35% and 60% estimates elsewhere in this file, which remain historical only. Do not silently change this baseline or increase it merely because more pseudocode has been inspected.
+
+**Selected architecture:** Kinect v2 → libfreenect2 → native FaceShift sensor plugin → existing FaceShift frame processing where compatible. OpenNI2 (including freenect2-openni2.dll / NiViewer) and Unity are excluded.
+
+Breakdown: original MSKinect architecture reverse-engineered ~85%; buffers/synchronization understood ~80%; native libfreenect2 bridge design ~70%; bridge implementation 0%; integration/runtime tests 0%.
+
+Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonect (user-reported); the original dual acquisition routines and synchronization coordinator have been identified; FUN_180510d40 builds fs::RGBDFrame and calls FUN_18051a3a0. Still unresolved: depth-vs-color identity of the acquisition routines, timestamp units/tolerance, worker lifecycle, exact buffer formats/strides/calibration, and FaceShift ABI details.
+
+**Implementation status:** no native plugin source implementation, compile, new-plugin device enumeration, or sustained tracking test has been completed. Do not describe the plugin as built or working.
+
+**Recordkeeping rule:** after each substantive analysis batch, append dated evidence to TECHNICAL_LOG.md (source/function/address, observation, confidence, unresolved points), update NEXT_STEPS.md with the next evidence-driven tasks, and update this file only when a milestone or estimate genuinely changes. Explicitly state whether code was implemented, compiled, or runtime-tested. Chat analysis is not automatically committed; successful GitHub updates are the durable record.
+
+**Next active task:** trace creation/destruction and ownership of the two acquisition workers around the acquisition state object at param_1 + 0x2a0, while resolving which routine is depth vs color.
