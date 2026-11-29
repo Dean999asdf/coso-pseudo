@@ -681,3 +681,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Confirmed that the 32-bit value passed from startup is stored at combiner +0xC4 and consumed as a float timestamp tolerance by FUN_180522f80. Its source is global data DAT_1805cbb80; the numerical value and time unit remain unresolved.
 - Confirmed FUN_180522dc0 inserts a shared-pointer copy into the ring/deque queue and increments the queue element count. This is evidence about internal ownership, not a complete queue-pop/eviction model.
 - No native plugin build, FaceShift load, Kinect hardware test, or tracking milestone. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Combined FrameCombiner queue consumer mapped
+- Recovered the consumer loop in FUN_18051a3a0: it drains combined items from each per-sensor FrameCombiner, forwards each shared payload into the separate downstream image queue, increments the batch counter, and dispatches the Sensor callback when the batch threshold is reached.
+- FUN_180522c60 copies the combined queue's front shared pointer and calls FUN_180522d40 to pop/release that slot while retaining the output reference. This establishes FIFO-like combined-queue delivery and distinguishes it from per-stream candidate history.
+- Exact dynamic payload type and per-stream history eviction semantics remain open. No native plugin build/load or hardware milestone; global estimate remains **~55%**.
