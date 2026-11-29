@@ -258,3 +258,18 @@ The user explicitly selected path B: implement a native FaceShift plugin that co
 - Match the legacy helper's expected output dimensions, pixel layout, timestamps, and readiness semantics, but do not assume 512x424 depth and 1920x1080 color can be copied directly into legacy 640x480 buffers.
 - Avoid blocking FaceShift's processing thread on USB acquisition; use a dedicated acquisition worker and bounded/latest-frame handoff only if compatible with the original lifecycle.
 - No native plugin source, binary, build, or runtime integration was completed in this update.
+
+ 
+## 2026-11-28 — Session continuity checkpoint (authoritative ~55% baseline)
+
+This is the carry-forward checkpoint for subsequent sessions. The current planning estimate is **approximately 55% overall**; this supersedes the older 35% and 60% estimates elsewhere in this chronological log, which remain historical records only. Do not revise the estimate without evidence that changes a completion milestone.
+
+**Selected architecture:** Kinect v2 → libfreenect2 → native FaceShift sensor plugin → existing FaceShift downstream frame-processing path where compatible. OpenNI2, freenect2-openni2.dll, NiViewer, and Unity are excluded from the implementation plan.
+
+**Estimate breakdown:** MSKinect architecture reverse-engineering ~85%; buffers/synchronization understanding ~80%; native libfreenect2 bridge design ~70%; bridge implementation 0%; integration/runtime tests 0%.
+
+**Evidence state:** libfreenect2 0.2.0 RGB+depth capture in Protonect is user-reported working. FUN_18050f3e0 and FUN_18050f2e0 are the parallel acquisition routines; their stream identities are not yet resolved. FUN_180510990 coordinates paired readiness/timestamps; timestamp units and DAT_1805cbb70 tolerance remain unknown. FUN_180510d40 constructs the original fs::RGBDFrame and forwards it to FUN_18051a3a0. The exact worker start/stop/ownership lifecycle around param_1 + 0x2a0 remains the next investigation target.
+
+**Implementation status:** no native plugin code has been implemented or compiled in this checkpoint; no new-plugin enumeration, RGB/depth integration, or sustained tracking test has been demonstrated. Do not describe the plugin as built or working.
+
+**Required recordkeeping:** every substantive future analysis batch must be appended here with source/function/address, observed behavior, confidence, and unresolved questions. Update NEXT_STEPS.md for the next concrete task. Update PROGRESS.md only when milestone evidence or the planning estimate changes. Repository commits—not chat continuity—are the durable record.
