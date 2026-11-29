@@ -1273,3 +1273,15 @@ Implementation correction:
 - The temporary coordinate grid is generated at the camera parameter's width/height, using the intrinsic/distortion mapping pipeline. This is a genuine per-pixel rectification/remap path, not just metadata.
 - Practical implication for the Kinect adapter: do not implement an arbitrary depth/color resize. The Faceshift path uses calibrated per-pixel remap tables with bilinear weights. We must determine which stream each map belongs to and reproduce/consume the same mapping semantics after the calibration blocks are correctly populated.
 - No production adapter code changed; no exact constant values or full stream association inferred.
+
+
+## 2026-11-29 — External remap-table call sites located in FUN_18051b5b0
+
+- The earlier search found the three external calls to FUN_180526a80, all inside FUN_18051b5b0 (part-048). This proves the remap builder is used in the camera-configuration preparation path, not merely exposed as an unused helper.
+- FUN_18051b5b0 iterates over an array whose element stride is 0x210 bytes. For each element, the three possible map outputs are written at element offsets +0x1A0, +0x1C0, and +0x1E0.
+- The corresponding camera-parameter sources are assembled from records beginning at element offsets +0x08, +0x90, and +0x118, respectively. The first path copies a CameraParameters-like block (including the distortion region) into a temporary object; the second and third paths use FUN_18050b320 to copy the extended parameter block.
+- Each path obtains a separate 32-bit value from synchronized state holders at param_1+0x90, +0xD0, and +0x110 via FUN_180521bb0, then passes it as FUN_180526a80's third argument (forwarded to FUN_180526df0). Its meaning is not yet identified.
+- Three independent enable bits from param_2 (bit 0, bit 1, bit 2) gate the three map-building paths. The surrounding conditionals and state holders indicate optional/configurable remap generation, but the semantic names of the three camera streams are not established.
+- Important correction to the investigation: there are three remap tables per 0x210-byte record, but this alone does not prove they are color/depth/IR or establish source-vs-destination stream direction. Keep those labels unresolved until the 0x210 record's producer/consumer and stream metadata are traced.
+- The 0x210-byte record's layout is now more constrained: camera parameter blocks at +0x08, +0x90, +0x118; remap-table destinations at +0x1A0, +0x1C0, +0x1E0. This coexists with the previously observed 0x210 stride and does not yet explain all gaps/overlaps or the exact table ownership/lifetime.
+- No adapter code changed. No exact values for DAT_1805ce9c0 or DAT_1805ce510 were recovered.
