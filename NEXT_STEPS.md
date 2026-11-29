@@ -685,3 +685,31 @@ Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050f000`, `FUN_18050
 - Device virtual offsets +0x18, +0x20, +0x30, +0x38, and +0x48 are now observed in initialization, stop, and acquisition paths; signatures and interface identity remain unverified until raw vtable/RTTI evidence is available.
 
 Next: trace the external caller of `FUN_18050f000` and `FUN_18050fac0`, recover the underlying device vtable, and inspect the error/partial-initialization paths. Keep global project planning estimate at **~55%**.
+
+
+## 2026-11-29 — Driver discovery and sensor registration path identified
+
+Sources: `coso.pseudo.part-047` functions `FUN_180506250`, `FUN_180506be0`, `FUN_18050f680`, `FUN_18050b770`, `FUN_180506d10`; `coso.pseudo.part-048` function `FUN_18051b490`.
+
+### Discovery path
+- `FUN_180506250(param_1)` locks the driver mutex at `*(param_1+8)+0x40`, invokes `Ordinal_5` to obtain a count, then iterates candidates through `Ordinal_6(index, *(param_1+0x18))`.
+- For each successful candidate retrieval it calls the candidate interface at vtable offset +0xD0; on the selected candidate it invokes vtable offset +0x10. The exact COM/SDK method names are not present in the pseudocode, so keep the ordinals and vtable offsets as raw observations.
+- If no candidate is accepted, it reports that no Microsoft Kinect SDK-compatible 3D sensor is available. When a candidate is selected, it logs “MS Kinect device connected.”
+- It then calls `FUN_18050f680`, which allocates a 0x2A8-byte `fs::MSKinectSensor` object and calls its constructor `FUN_18050b770`. It registers the resulting shared pointer under the name “Microsoft Kinect” via `FUN_18051b490`, passing the manager subobject at `*(param_1+8)+0x30`.
+- `FUN_18051b490` takes the manager mutex at `sensor-manager + 0x298 + 0xA0`, replaces the stored shared pointer at manager +0x20, and releases the previous shared pointer. This confirms the sensor is published through a manager-owned shared pointer, not simply retained as a raw allocation.
+- `FUN_180506360` and `FUN_18050636e` contain near-duplicate fragments of the same discovery/registration sequence, likely compiler/decompiler exception or continuation artifacts. Do not treat them as independent discovery implementations until their raw control-flow boundaries are recovered.
+
+### Driver-side release path
+- `FUN_180506be0(param_1)` locks the same driver mutex, checks the device interface stored at `param_1+0x18`, calls its vtable offset +0x10, and clears the stored pointer. This is a strong device-interface release/close candidate, but the exact method name and its call order relative to sensor teardown remain unresolved.
+
+### Architectural consequence
+- Separate three layers in the adapter design: (1) backend device discovery/open, (2) FaceShift-facing sensor object creation/registration, and (3) stream initialization/acquisition. The original code itself separates the driver discovery callback from sensor construction and the later stream setup routine `FUN_18050f000`.
+- For the libfreenect2 implementation, discovery/open will be owned by the backend adapter; the FaceShift-facing sensor wrapper should be registered only after backend initialization succeeds. If registration fails, release the backend and all partially created resources.
+- The original driver checks for an SDK-compatible Microsoft Kinect device. The exact SDK API is not reconstructed; do not attempt to reproduce these proprietary ordinals. The new plugin must use libfreenect2 exclusively as already agreed.
+
+### Remaining questions
+- Recover the caller/registration mechanism that schedules `FUN_180506250` and the shutdown caller of `FUN_180506be0`.
+- Determine whether the driver release routine runs before the FaceShift sensor deleting destructor, and establish the exact ownership relationship between the driver-held SDK interface and the sensor's helper/device pointer.
+- Recover the manager/plugin vtables and exact registration interface before writing ABI-facing code.
+
+Project estimate remains **~55%**; this is meaningful discovery/ownership progress, but the new native backend and FaceShift ABI bridge are not implemented or compiled.
