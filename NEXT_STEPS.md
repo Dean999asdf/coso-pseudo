@@ -610,3 +610,9 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Keep the current adapter's FaceShiftRgbdPlanes explicitly classified as an intermediate transport object, not a complete FaceShift RGBDFrame.
 5. Registration/remap remains a separate stage unless another call path proves otherwise. The original publication function copies depth and color at their respective dimensions and attaches separate camera-parameter objects.
 6. Once calibration field mapping is proven, add a dedicated calibration conversion type and unit tests before implementing any geometric registration.
+
+
+### Camera parameter raw-layout note
+
+- The concrete CameraParameters<float> copy path carries 23 consecutive 32-bit values at offsets +0x08 through +0x60; an ICameraParameters interface subobject begins at +0x68.
+- This is not yet a semantic schema. Continue tracing getters and call sites to identify each field and its units; do not map libfreenect2 calibration into a guessed array order.
