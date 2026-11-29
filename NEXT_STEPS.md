@@ -61,3 +61,11 @@
 - In FUN_18051a3a0, when depth processing is active and cutoff > 0, frame virtual getter +0x40 must return a valid depth pointer.
 - Width and height are read through frame virtual slots +0x10 and +0x18; depth processing consumes width*height samples.
 - A valid pointer must remain alive through the entire synchronous processing call.
+
+## New immediate tasks — original RGBDFrame producer (2026-11-28)
+1. Inspect all branches in FUN_180510d40 that guard frame creation and depth/color buffer population. Determine when helper buffers +0x30 and +0x38 are allocated, resized, and populated, and what happens when their source stream is absent.
+2. Inspect FUN_180509460 and FUN_180509370 to identify the dimensions and validation behavior used for depth and color image construction.
+3. Resolve fs::RGBDFrame::vftable in Ghidra Listing/Data view. Map virtual slots used by FUN_18051a3a0, especially +0x10, +0x18, +0x40, +0xA8, +0xC8, +0xD8, and verify which getter returns the depth storage set by FUN_180524190.
+4. Inspect FUN_18052ad00 and FUN_18052ab60 to identify exact copy/ownership behavior for the depth and color image setters. Confirm whether they retain a shared buffer, copy it, or can leave the corresponding plane empty.
+5. Check whether FUN_180510d40 is called only for the original MS Kinect implementation or is part of a reusable sensor path; do not assume it is the OpenNI2 bridge.
+6. Keep the integration milestone checks: verify freenect2 OpenNI2 device enumeration in NiViewer, then FaceShift enumeration, then both streams and sustained tracking. Do not count reverse-engineering evidence as a runtime pass.
