@@ -652,3 +652,17 @@ Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050c4b0` (0x18050c4b
 - Export raw vtable pointer arrays and xrefs to `FUN_18050c4b0` to establish its virtual slot and exact deleting-destructor dispatch.
 - Inspect `FUN_1805182e0` and adjacent sensor cleanup routines to enumerate handles, events, device interfaces, and synchronization objects; establish whether capture is stopped before helper memory is released.
 - Keep global project planning estimate at **~55%**. This is a reverse-engineering milestone, not a native plugin/build/integration milestone.
+
+
+## 2026-11-29 — Base Sensor cleanup order inspected; shutdown hazard flagged
+
+Source: `coso.pseudo.part-047`, `FUN_1805182e0`, `FUN_1805195c0`, `FUN_180519960`, `FUN_180518190`, and `FUN_1805180b0`.
+
+- `FUN_1805182e0`, called by the MSKinectSensor deleting-destructor `FUN_18050c4b0`, first changes the vtable to `fs::Sensor::vftable`, queries state through `FUN_1805195c0(param_1[1] + 0xa0)`, and if that returns true calls `FUN_180519960` on the same state object.
+- `FUN_180519960` obtains an interface through `FUN_180519cc0`, calls virtual offsets +0x10, writes a byte-sized false value at interface offset +8, then calls virtual +0x18. The exact interface contract is not yet identified; describe this only as a conditional state/shutdown sequence, not as proven stream-stop semantics.
+- After that conditional sequence, `FUN_1805182e0` releases the sensor's device/helper state at `param_1[0x53]` through `FUN_180518190`, destroys several embedded synchronization/container members, and releases the object at `param_1[1]` through `FUN_1805180b0`.
+- Important ordering observation: `FUN_18050c4b0` frees the RGB/depth staging helper at sensor +0x2A0 **before** calling `FUN_1805182e0`. Therefore the destructor alone does not prove that capture threads have already stopped before staging memory is released. The real shutdown caller and thread-quiescence guarantee remain critical unknowns.
+- `FUN_18050fac0` is a separate stop/close-looking routine: it invokes a device vtable method at +0x20, then closes helper event handles at +0x18 and +0x20. Do not yet conflate it with the conditional state sequence in `FUN_1805182e0`; establish call order/callers first.
+- Implementation consequence: stop and join all libfreenect2 capture/processing workers and prevent callbacks/publication before releasing any staging buffers or sensor-owned state. This is a conservative adapter safety rule, not a claim that FaceShift's original implementation uses the same thread model.
+
+Next: inspect `FUN_18050fac0` callers and raw xrefs to `FUN_18050c4b0`; identify the interface/vtable returned by `FUN_180519cc0`, then recover the device and sensor vtable arrays. Keep project estimate at **~55%**.
