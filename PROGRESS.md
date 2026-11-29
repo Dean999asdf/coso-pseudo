@@ -488,3 +488,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Updated FaceShiftPlaneConverter to mirror both depth and color horizontally; no vertical flip is applied.
 - Updated tests and re-ran the local CMake mirror: **3/3 portable tests passed** under GCC 14.2.0 / CMake 3.31.6.
 - Exact branch clean-checkout build, SDK/MSVC listener test, color-format capture validation, ABI, and hardware remain outstanding. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Listener SDK compile/link test split corrected
+
+- Verified the v0.2.0 Frame declaration and constructor in frame_listener.hpp. Since Frame constructor/destructor are out-of-line, the listener test needs the actual libfreenect2 library to link and run.
+- Updated CMake: include directory alone enables a compile-only OBJECT target; include directory plus library enables the runnable listener CTest.
+- Portable local CMake mirror still passes 3/3 tests. SDK-specific compile/link validation remains pending.
