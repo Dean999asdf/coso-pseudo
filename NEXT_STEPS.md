@@ -252,3 +252,18 @@ Corrección de histórico: una nota anterior de este archivo proponía reexamina
 - FUN_1804fee90 crea el shared_ptr/control block y llama a ese constructor derivado.
 - Siguiente: recuperar vtable de fs::MSKinectSensorDriver y fs::MSKinectSensor desde .rdata/RTTI. No confundir vtable del driver con la vtable del objeto sensor: el polling del árbol invoca el slot +0x08 del sensor, no del driver.
 - Mapear campo derivado param_1[3] del driver y su destructor correspondiente antes de diseñar teardown del adapter.
+
+
+## Auditoría de fragments 049–052 completada — 2026-11-28
+
+La lectura directa de `coso.pseudo.part-049`–`part-052` no recuperó las vtables Kinect/worker ni el cuerpo de `fs::Thread::~Thread`. En part-052 solo se encontró una referencia de unwind en `Unwind_1805c1c2c` que invoca el destructor sobre el subobjeto en +0x28; no prueba semántica de join/stop.
+
+### Siguiente lote, en orden
+1. Desde Ghidra exportar el bloque de datos .rdata que contiene `fs::MSKinectSensor::vftable` y sus primeras entradas (incluyendo dirección de cada destino); confirmar el slot +0x08 contra `FUN_180510d40` o un thunk.
+2. Exportar del mismo modo `fs::SensorDriverThread::vftable`; resolver entry point real entre `FUN_18051d7e0` y `FUN_18051d990` y slots de start/stop.
+3. Exportar referencias cruzadas y Listing de los constructores `FUN_18050b770` y `FUN_180503a10` para fijar tipo/ajustes de objeto y lifecycle sin inferirlo de pseudocódigo.
+4. Recuperar Listing/bytes y dispatch de `fs::Thread::~Thread` más los métodos start/stop/join invocados; no asumir garantías hasta verlas.
+5. Identificar el contrato público de carga del plugin FaceShift (factory/export ABI, arquitectura x64, dependencias y convención de llamada). Mantener separado este trabajo del contrato de captura libfreenect2.
+6. Una vez cerrados ABI y lifecycle, crear implementación nueva en un directorio separado para el adaptador libfreenect2. No tocar pseudocódigo original, DLL original ni Release V1.0.
+
+No repetir búsquedas en los mismos cuatro chunks como sustituto del Listing faltante. La estimación global permanece ~55%; no hay implementación/build/runtime test.
