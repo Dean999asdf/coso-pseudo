@@ -743,3 +743,8 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 ## CI status correction — 2026-11-29
 - Portable CI run `46266414816` passed **4/4** tests, including the new timestamp wrap/out-of-order regression.
 - A separate compile-only job was added to build `Libfreenect2FrameListenerTests.cpp` against the upstream `OpenKinect/libfreenect2` `v0.2.0` public listener header. Run `46266516772` is pending at the time of this note; inspect it before treating the listener compile as validated.
+
+
+## libfreenect2 header compile result — 2026-11-29
+- CI run `46266584011` passed both jobs. The listener source/test now compiles against the exact upstream v0.2.0 `frame_listener.hpp` API (compile-only; no SDK link or runtime execution).
+- Next integration gate: on the target Windows environment, compile and link against the installed matching libfreenect2 SDK/library, then execute listener tests. After that, instrument real color/depth callbacks to establish clock-domain equivalence, timestamp deltas, actual dimensions/formats, and memory layout.
