@@ -554,3 +554,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Confirmed SensorDriverThread destruction releases both callback/shared-pointer members before invoking Thread destructor; SensorDriver destroys worker before its 0x130-byte state.
 - Confirmed two distinct worker loop bodies (`FUN_18051d7e0`, `FUN_18051d990`) perform queue/callable processing and periodic sensor dispatch. Exact virtual slot mapping, thread launch, stop/wakeup and join semantics remain unresolved.
 - No native adapter code, build, or runtime milestone. Overall remains ~55%; original DLL and Release V1.0 untouched.
+
+## 2026-11-29 — Ghidra exporters ported to PyGhidra
+
+- Corrected both committed analysis scripts from the legacy Jython runtime declaration to PyGhidra: analysis/ExportMsvcRttiVtables.py and analysis/ExportWorkerLifecycle.py.
+- This addresses the user's Script Manager load error at the metadata/runtime-selection level. The scripts have not yet been executed in the user's Ghidra instance, so successful export is pending.
+- Launch Ghidra through support\pyghidraRun.bat on Windows; simply refreshing Script Manager under a normal non-PyGhidra launch may still leave the runtime unavailable.
+- Overall engineering estimate remains ~55%; this tooling fix does not count as native adapter implementation or runtime integration progress.
