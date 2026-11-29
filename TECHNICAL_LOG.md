@@ -146,3 +146,9 @@ Source: direct fetch of `coso.pseudo.part-047` from the repository default branc
 ### Confidence / limits
 - Confirmed: factory allocation and constructor call chain above; helper initialization call and stored helper pointer at `this[0x54]`; apparent prototype/call-site discrepancy.
 - Not established: listener lifecycle, stream startup, callback registration, actual semantics of both helper buffers, or crash causality.
+
+
+### Repository chunk cross-check
+- Fetched `coso.pseudo.part-046` and `coso.pseudo.part-048` from the default branch and searched their contents for `fs::MSKinectSensor::vftable`, `PTR_fs::MSKinectSensor`, and the constructor/destructor symbols.
+- Neither adjacent chunk contained the MSKinectSensor vtable declaration/pointer array. Part-048 contains unrelated references into the `0x1805c...` address range, which are not sufficient to identify the table.
+- Conclusion: the vtable cannot be reconstructed reliably from the currently inspected adjacent text chunks. The required next evidence is a direct Ghidra Listing/Data export or a dump of the global symbol's pointer entries.
