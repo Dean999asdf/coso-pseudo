@@ -832,3 +832,28 @@ Confidence: high that the source implements the stated bounded-copy/synchronizat
 - The first harness attempt failed because the test itself tried to publish an older color timestamp after a newer one, correctly triggering the intended out-of-order guard. The test sequence was corrected to publish a newer depth frame after the stale-depth discard; the corrected harness passed.
 - No original DLL, pseudocode chunks, or Release V1.0 was modified. Overall project estimate remains ~55%.
 
+
+
+## libfreenect2 v0.2.0 API contract checked against tag — 2026-11-28
+
+Source revision: OpenKinect/libfreenect2 tag v0.2.0.
+- include/libfreenect2/frame_listener.hpp (blob c03b6d95a56e54093eeebc75846bd5ffc0e181ae)
+- src/frame_listener_impl.cpp (blob f4f8a97166b2d49c3aca9992e8781ed8e1552b92)
+- include/libfreenect2/libfreenect2.hpp (blob 5dbf6a0f52400c8d58773f94decb2a83408e0808)
+
+Verified API details:
+- Frame::Depth is documented as 512x424 float depth, in millimeters; invalid/missing values include non-positive, NaN and infinity.
+- Frame::Ir is 512x424 float; it is not the depth plane requested by the FaceShift RGB-D path.
+- Frame::Color is documented as 1920x1080 BGRX or RGBX. Frame::Format has Float, BGRX and RGBX enumerators; each color pixel is four bytes.
+- Frame metadata has width, height, bytes_per_pixel, data, uint32_t timestamp, sequence, status and format. It exposes no row-stride member.
+- Frame::Frame in frame_listener_impl.cpp allocates width * height * bytes_per_pixel plus alignment when no external data is supplied; data is aligned. This supports the library's tightly packed row layout for its own allocated frames, but a caller-provided external Frame buffer must still honor that contract.
+- FrameListener::onNewFrame returns true only when the listener takes ownership of the Frame. The new bridge copies synchronously and MUST return false regardless of whether publication succeeded, leaving frame reclamation/reuse with libfreenect2.
+- v0.2.0 header describes timestamp unit as "roughly or exactly 0.1 millisecond". Earlier notes in this session incorrectly stated 0.125 ms based on a newer branch header; that value is NOT used for v0.2.0. Treat timestamp values as a shared device clock in approximate 0.1-ms ticks; measure real deltas before setting tolerance.
+
+New adapter source:
+- adapter/TimestampUnwrapper32.hpp extends the wrapping uint32 timestamp to a shared signed timeline. One instance must be shared between the color and depth listeners; late pre-wrap frames are mapped behind the high-water mark without moving it.
+- adapter/Libfreenect2FrameListener.hpp adds separate Depth/Color listener instances. It validates stream type, status, pixel format, BPP, dimensions and size arithmetic; maps Depth Float to DepthF32 and Color BGRX/RGBX to BGRX32/RGBX32; computes contiguous byte count because Frame exposes no stride; copies into FramePairSynchronizer; always returns false (no ownership transfer).
+- The listener bridge is source-only at this stage; it has not been compiled against an installed libfreenect2 v0.2.0 SDK, exercised with a device, or integrated with FaceShift.
+- Host-side g++ C++17 ASan/UBSan tests passed for synchronizer and uint32 timestamp unwrapper. No Windows/MSVC, library-link, or runtime test.
+- Overall estimate remains ~55%.
+
