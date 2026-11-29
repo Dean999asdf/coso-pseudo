@@ -1371,3 +1371,23 @@ Inspected FUN_180506be0 in coso.pseudo.part-047. It locks the base driver-state 
 This complements FUN_180506250: the derived MSKinectSensorDriver owns a pointer-holder at +0x18, uses imported SDK ordinals and SDK virtual slot +0xD0 during discovery, and creates/registers the legacy MSKinectSensor. The SDK-facing interface lifecycle is therefore a separate concern from FaceShift's SensorDriver worker and its Boost.Signals2 signals.
 
 Extended analysis/ExportWorkerLifecycle.py (commit 76be620) to include the derived driver factory/constructor, discovery method, interface-release candidate, deleting destructor, and both signal-dispatch helpers. This exporter update is not a Ghidra execution; no output has yet been collected. Progress remains ~55%; no native implementation/build/runtime milestone.
+
+
+## 2026-11-29 — Re-audit of fs-1_MSKinectSensorPlugin.dll.c
+
+Source: fetched the current main-branch file `fs-1_MSKinectSensorPlugin.dll.c` directly from GitHub (blob SHA `7fd6552eabd83d8c893cd2a7aa00f5f35b241400`, 25,498 bytes).
+
+Observed:
+- The file is a Ghidra C type/declaration export. It contains generic MSVC RTTI layouts (including `_s__RTTICompleteObjectLocator`, `_s__RTTIClassHierarchyDescriptor`, `_s__RTTIBaseClassDescriptor`, `PMD`, and `TypeDescriptor`) plus placeholder declarations for Qt/FaceShift interfaces and assorted Windows structures.
+- It does not contain decompiled function bodies, raw `.rdata` vftable QWORD arrays, decoded COL/CHD/BCA instance values, or resolved virtual-call targets.
+- Consequently, this file alone cannot identify the concrete `fs::SensorDriverThread`, `fs::Thread`, `fs::MSKinectSensor`, plugin-interface, or nested device-interface vtable slots. It is useful as a type-layout reference only.
+- This matches the earlier inventory finding: the separate `faceshift_ghidra_dump.txt`/inventory identifies candidate addresses and TypeDescriptor anchors, but a raw Listing/Data export is still required to establish class-to-vftable associations and slot targets.
+
+Interpretation:
+- Do not treat the presence of RTTI struct declarations or placeholder interface types as evidence of a recovered ABI.
+- The current active blocker remains the unexecuted Ghidra exporters and missing raw `.rdata`/RTTI instance data, not the lack of another C declaration dump.
+
+Next confirmation step:
+- In the original Ghidra program, run `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py`; commit their actual console output. Verify the exporter output contains raw slot targets, COL/CHD/BCA values, constructor XREFs, thunk disassembly and incoming references before assigning any virtual method semantics.
+
+No source implementation, compilation, plugin load, or runtime test occurred. Original DLL and Release V1.0 remain untouched. Overall estimate remains ~55%.
