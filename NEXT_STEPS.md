@@ -659,3 +659,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Identify the three synchronized state holders at param_1+0x90, +0xD0, and +0x110. FUN_180521bb0 returns their stored 32-bit values, which are forwarded to FUN_180526df0 as its third argument.
 4. Determine the meaning of the three independent enable bits in FUN_18051b5b0's param_2 before assigning stream names (color/depth/IR).
 5. Keep all three stream labels and coordinate directions unresolved until producer/consumer evidence is found. Do not change adapter remap code yet.
+
+
+## 2026-11-29 — Remap table storage model confirmed
+
+1. Find readers of the three vector data pointers at record offsets +0x1A8, +0x1C8, and +0x1E8, and determine the sampling operation that consumes the 8-byte entries.
+2. Trace where the three CameraParameters objects (+0x08, +0x90, +0x118) are populated and correlate their dimensions/calibration with libfreenect2 color, depth, and IR streams.
+3. Recover FUN_180526fb0 allocation/container semantics and verify exact width×height overflow behavior and ownership.
+4. Identify the third argument forwarded by FUN_180526a80 to FUN_180526df0; do not assume it is a stream selector until its use is traced.
+5. Preserve the current 55% estimate until a concrete ABI-compatible frame path and executable plugin build are achieved.
