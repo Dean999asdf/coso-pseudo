@@ -1,0 +1,969 @@
+ExportWorkerLifecycle.java> Running...
+FaceShift worker/thread lifecycle export
+Program: fs-1_MSKinectSensorPlugin.dll
+
+===== SensorDriverThread callback thunk A @ 18051d9f0 =====
+    function: <no containing function>
+    disassembly:
+    18051d9f0  488b4108                  MOV RAX,qword ptr [RCX + 0x8]
+    18051d9f4  488b4910                  MOV RCX,qword ptr [RCX + 0x10]
+    18051d9f8  8b404c                    MOV EAX,dword ptr [RAX + 0x4c]
+    18051d9fb  894140                    MOV dword ptr [RCX + 0x40],EAX
+    18051d9fe  c3                        RET
+    18051da00  488b4108                  MOV RAX,qword ptr [RCX + 0x8]
+    18051da04  4883782800                CMP qword ptr [RAX + 0x28],0x0
+    18051da09  750a                      JNZ 0x18051da15
+        -> 18051da15  CONDITIONAL_JUMP
+    18051da0b  488b4910                  MOV RCX,qword ptr [RCX + 0x10]
+    18051da0f  8b4048                    MOV EAX,dword ptr [RAX + 0x48]
+    18051da12  894140                    MOV dword ptr [RCX + 0x40],EAX
+    18051da15  c3                        RET
+    18051da20  483bd1                    CMP RDX,RCX
+    18051da23  747f                      JZ 0x18051daa4
+        -> 18051daa4  CONDITIONAL_JUMP
+    18051da25  57                        PUSH RDI
+    18051da26  4883ec50                  SUB RSP,0x50
+    18051da2a  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x38]  WRITE
+    18051da33  48895c2460                MOV qword ptr [RSP + 0x60],RBX
+        -> Stack[0x8]  WRITE
+    18051da38  488bda                    MOV RBX,RDX
+    18051da3b  488bf9                    MOV RDI,RCX
+    18051da3e  48c744242800000000        MOV qword ptr [RSP + 0x28],0x0
+        -> Stack[-0x30]  WRITE
+    18051da47  488bd1                    MOV RDX,RCX
+    18051da4a  488d4c2428                LEA RCX,[RSP + 0x28]
+        -> Stack[-0x30]  DATA
+    18051da4f  e80cfaffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    incoming references:
+      18051bfda  DATA  from FUN_18051bf60
+      18051bfe1  DATA  from FUN_18051bf60
+
+===== SensorDriverThread callback thunk B @ 18051da00 =====
+    function: <no containing function>
+    disassembly:
+    18051da00  488b4108                  MOV RAX,qword ptr [RCX + 0x8]
+    18051da04  4883782800                CMP qword ptr [RAX + 0x28],0x0
+    18051da09  750a                      JNZ 0x18051da15
+        -> 18051da15  CONDITIONAL_JUMP
+    18051da0b  488b4910                  MOV RCX,qword ptr [RCX + 0x10]
+    18051da0f  8b4048                    MOV EAX,dword ptr [RAX + 0x48]
+    18051da12  894140                    MOV dword ptr [RCX + 0x40],EAX
+    18051da15  c3                        RET
+    18051da20  483bd1                    CMP RDX,RCX
+    18051da23  747f                      JZ 0x18051daa4
+        -> 18051daa4  CONDITIONAL_JUMP
+    18051da25  57                        PUSH RDI
+    18051da26  4883ec50                  SUB RSP,0x50
+    18051da2a  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x38]  WRITE
+    18051da33  48895c2460                MOV qword ptr [RSP + 0x60],RBX
+        -> Stack[0x8]  WRITE
+    18051da38  488bda                    MOV RBX,RDX
+    18051da3b  488bf9                    MOV RDI,RCX
+    18051da3e  48c744242800000000        MOV qword ptr [RSP + 0x28],0x0
+        -> Stack[-0x30]  WRITE
+    18051da47  488bd1                    MOV RDX,RCX
+    18051da4a  488d4c2428                LEA RCX,[RSP + 0x28]
+        -> Stack[-0x30]  DATA
+    18051da4f  e80cfaffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    18051da54  488bd3                    MOV RDX,RBX
+    18051da57  488bcf                    MOV RCX,RDI
+    18051da5a  e801faffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    18051da5f  488d542428                LEA RDX,[RSP + 0x28]
+        -> Stack[-0x30]  DATA
+    18051da64  488bcb                    MOV RCX,RBX
+    incoming references:
+      18051c0c9  DATA  from FUN_18051bf60
+      18051c0d0  DATA  from FUN_18051bf60
+
+===== Thread destructor thunk/call target @ 18051c820 =====
+    function: ~Thread [18051c820 - 18051c826]
+    disassembly:
+    18051c820  48ff25e1cd0a00            JMP qword ptr [0x1805c9608]
+        -> 1805c9608  INDIRECTION
+        -> EXTERNAL:0000000e  COMPUTED_JUMP
+    18051c830  48ff2551ca0a00            JMP qword ptr [0x1805c9288]
+        -> 1805c9288  INDIRECTION
+        -> EXTERNAL:00000056  COMPUTED_JUMP
+    18051c840  48895c2408                MOV qword ptr [RSP + 0x8],RBX
+        -> Stack[0x8]  WRITE
+    18051c845  57                        PUSH RDI
+    18051c846  4883ec20                  SUB RSP,0x20
+    18051c84a  488bfa                    MOV RDI,RDX
+    18051c84d  488bd9                    MOV RBX,RCX
+    18051c850  483bca                    CMP RCX,RDX
+    18051c853  744d                      JZ 0x18051c8a2
+        -> 18051c8a2  CONDITIONAL_JUMP
+    18051c855  488b4918                  MOV RCX,qword ptr [RCX + 0x18]
+    18051c859  4885c9                    TEST RCX,RCX
+    18051c85c  7414                      JZ 0x18051c872
+        -> 18051c872  CONDITIONAL_JUMP
+    18051c85e  488b01                    MOV RAX,qword ptr [RCX]
+    18051c861  483bcb                    CMP RCX,RBX
+    18051c864  0f95c2                    SETNZ DL
+    18051c867  ff5020                    CALL qword ptr [RAX + 0x20]
+    18051c86a  48c7431800000000          MOV qword ptr [RBX + 0x18],0x0
+    18051c872  488b4f18                  MOV RCX,qword ptr [RDI + 0x18]
+    18051c876  4885c9                    TEST RCX,RCX
+    18051c879  7512                      JNZ 0x18051c88d
+        -> 18051c88d  CONDITIONAL_JUMP
+    18051c87b  48894b18                  MOV qword ptr [RBX + 0x18],RCX
+    18051c87f  488bc3                    MOV RAX,RBX
+    18051c882  488b5c2430                MOV RBX,qword ptr [RSP + 0x30]
+        -> Stack[0x8]  READ
+    18051c887  4883c420                  ADD RSP,0x20
+    incoming references:
+      1805c1c37  UNCONDITIONAL_CALL  from Unwind@1805c1c2c
+
+===== Thread deleting-destructor wrapper @ 18051c960 =====
+    function: FUN_18051c960 [18051c960 - 18051c98f]
+    disassembly:
+    18051c960  48895c2408                MOV qword ptr [RSP + 0x8],RBX
+        -> Stack[0x8]  WRITE
+    18051c965  57                        PUSH RDI
+    18051c966  4883ec20                  SUB RSP,0x20
+    18051c96a  8bda                      MOV EBX,EDX
+    18051c96c  488bf9                    MOV RDI,RCX
+    18051c96f  ff1593cc0a00              CALL qword ptr [0x1805c9608]
+        -> 1805c9608  READ
+        -> EXTERNAL:0000000e  COMPUTED_CALL
+    18051c975  f6c301                    TEST BL,0x1
+    18051c978  7408                      JZ 0x18051c982
+        -> 18051c982  CONDITIONAL_JUMP
+    18051c97a  488bcf                    MOV RCX,RDI
+    18051c97d  e86e010a00                CALL 0x1805bcaf0
+        -> 1805bcaf0  UNCONDITIONAL_CALL
+    18051c982  488bc7                    MOV RAX,RDI
+    18051c985  488b5c2430                MOV RBX,qword ptr [RSP + 0x30]
+        -> Stack[0x8]  READ
+    18051c98a  4883c420                  ADD RSP,0x20
+    18051c98e  5f                        POP RDI
+    18051c98f  c3                        RET
+    18051c990  4883ec38                  SUB RSP,0x38
+    18051c994  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    18051c99d  b950000000                MOV ECX,0x50
+    18051c9a2  e843010a00                CALL 0x1805bcaea
+        -> 1805bcaea  UNCONDITIONAL_CALL
+    18051c9a7  4889442448                MOV qword ptr [RSP + 0x48],RAX
+        -> Stack[0x10]  WRITE
+    18051c9ac  4885c0                    TEST RAX,RAX
+    18051c9af  7507                      JNZ 0x18051c9b8
+        -> 18051c9b8  CONDITIONAL_JUMP
+    18051c9b1  ff1581c80a00              CALL qword ptr [0x1805c9238]
+        -> 1805c9238  READ
+        -> EXTERNAL:0000004c  COMPUTED_CALL_TERMINATOR
+    18051c9b8  488900                    MOV qword ptr [RAX],RAX
+    incoming references:
+      1806607fc  DATA  from <no function>
+      1805cd3d8  DATA  from <no function>
+
+===== Worker loop candidate A @ 18051d7e0 =====
+    function: FUN_18051d7e0 [18051d7e0 - 18051d98d]
+    disassembly:
+    18051d7e0  4c8bdc                    MOV R11,RSP
+    18051d7e3  57                        PUSH RDI
+    18051d7e4  4881ec80000000            SUB RSP,0x80
+    18051d7eb  49c74398feffffff          MOV qword ptr [R11 + -0x68],-0x2
+        -> Stack[-0x68]  WRITE
+    18051d7f3  49895b10                  MOV qword ptr [R11 + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    18051d7f7  49897318                  MOV qword ptr [R11 + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    18051d7fb  488b054ee51200            MOV RAX,qword ptr [0x18064bd50]
+        -> 18064bd50  READ
+    18051d802  4833c4                    XOR RAX,RSP
+    18051d805  4889442478                MOV qword ptr [RSP + 0x78],RAX
+        -> Stack[-0x10]  WRITE
+    18051d80a  488bd9                    MOV RBX,RCX
+    18051d80d  0f57c0                    XORPS XMM0,XMM0
+    18051d810  f30f7f442428              MOVDQU xmmword ptr [RSP + 0x28],XMM0
+        -> Stack[-0x60]  WRITE
+    18051d816  33f6                      XOR ESI,ESI
+    18051d818  448bc6                    MOV R8D,ESI
+    18051d81b  498973c8                  MOV qword ptr [R11 + -0x38],RSI
+        -> Stack[-0x38]  WRITE
+    18051d81f  488b4110                  MOV RAX,qword ptr [RCX + 0x10]
+    18051d823  40387021                  CMP byte ptr [RAX + 0x21],SIL
+    18051d827  0f85fa000000              JNZ 0x18051d927
+        -> 18051d927  CONDITIONAL_JUMP
+    18051d82d  0f1f00                    NOP dword ptr [RAX]
+    18051d830  8b7840                    MOV EDI,dword ptr [RAX + 0x40]
+    18051d833  80782100                  CMP byte ptr [RAX + 0x21],0x0
+    18051d837  0f85ac000000              JNZ 0x18051d8e9
+        -> 18051d8e9  CONDITIONAL_JUMP
+    18051d83d  0f1f00                    NOP dword ptr [RAX]
+    18051d840  488b4308                  MOV RAX,qword ptr [RBX + 0x8]
+    incoming references:
+      180660910  DATA  from <no function>
+      1806147a8  DATA  from <no function>
+      18051d997  CONDITIONAL_JUMP  from FUN_18051d990
+
+===== Worker loop candidate B @ 18051d990 =====
+    function: FUN_18051d990 [18051d990 - 18051d99d]
+    disassembly:
+    18051d990  488b4910                  MOV RCX,qword ptr [RCX + 0x10]
+    18051d994  4885c9                    TEST RCX,RCX
+    18051d997  0f8543feffff              JNZ 0x18051d7e0
+        -> 18051d7e0  CONDITIONAL_JUMP
+    18051d99d  c3                        RET
+    18051d9a0  48895c2408                MOV qword ptr [RSP + 0x8],RBX
+        -> Stack[0x8]  WRITE
+    18051d9a5  57                        PUSH RDI
+    18051d9a6  4883ec20                  SUB RSP,0x20
+    18051d9aa  488d5920                  LEA RBX,[RCX + 0x20]
+    18051d9ae  488bf9                    MOV RDI,RCX
+    18051d9b1  488bcb                    MOV RCX,RBX
+    18051d9b4  ff15aeb80a00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    18051d9ba  85c0                      TEST EAX,EAX
+    18051d9bc  7408                      JZ 0x18051d9c6
+        -> 18051d9c6  CONDITIONAL_JUMP
+    18051d9be  8bc8                      MOV ECX,EAX
+    18051d9c0  ff15b2b80a00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    18051d9c6  8b7f30                    MOV EDI,dword ptr [RDI + 0x30]
+    18051d9c9  488bcb                    MOV RCX,RBX
+    18051d9cc  ff159eb80a00              CALL qword ptr [0x1805c9270]
+        -> 1805c9270  READ
+        -> EXTERNAL:00000053  COMPUTED_CALL
+    18051d9d2  85c0                      TEST EAX,EAX
+    18051d9d4  7408                      JZ 0x18051d9de
+        -> 18051d9de  CONDITIONAL_JUMP
+    18051d9d6  8bc8                      MOV ECX,EAX
+    18051d9d8  ff159ab80a00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    18051d9de  8bc7                      MOV EAX,EDI
+    18051d9e0  488b5c2430                MOV RBX,qword ptr [RSP + 0x30]
+        -> Stack[0x8]  READ
+    incoming references:
+      1805cd3e8  DATA  from <no function>
+
+===== Periodic sensor dispatch @ 18051d500 =====
+    function: FUN_18051d500 [18051d500 - 18051d5e4]
+    disassembly:
+    18051d500  4057                      PUSH RDI
+    18051d502  4883ec30                  SUB RSP,0x30
+    18051d506  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    18051d50f  48895c2448                MOV qword ptr [RSP + 0x48],RBX
+        -> Stack[0x10]  WRITE
+    18051d514  4889742450                MOV qword ptr [RSP + 0x50],RSI
+        -> Stack[0x18]  WRITE
+    18051d519  488bf1                    MOV RSI,RCX
+    18051d51c  488b7908                  MOV RDI,qword ptr [RCX + 0x8]
+    18051d520  4883c740                  ADD RDI,0x40
+    18051d524  48897c2440                MOV qword ptr [RSP + 0x40],RDI
+        -> Stack[0x8]  WRITE
+    18051d529  488bcf                    MOV RCX,RDI
+    18051d52c  ff1536bd0a00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    18051d532  85c0                      TEST EAX,EAX
+    18051d534  7409                      JZ 0x18051d53f
+        -> 18051d53f  CONDITIONAL_JUMP
+    18051d536  8bc8                      MOV ECX,EAX
+    18051d538  ff153abd0a00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    18051d53e  90                        NOP
+    18051d53f  488b4608                  MOV RAX,qword ptr [RSI + 0x8]
+    18051d543  488b5820                  MOV RBX,qword ptr [RAX + 0x20]
+    18051d547  488b1b                    MOV RBX,qword ptr [RBX]
+    18051d54a  483b5820                  CMP RBX,qword ptr [RAX + 0x20]
+    18051d54e  7470                      JZ 0x18051d5c0
+        -> 18051d5c0  CONDITIONAL_JUMP
+    18051d550  488b4b40                  MOV RCX,qword ptr [RBX + 0x40]
+    18051d554  e8e7dfffff                CALL 0x18051b540
+        -> 18051b540  UNCONDITIONAL_CALL
+    18051d559  84c0                      TEST AL,AL
+    incoming references:
+      1806608ec  DATA  from <no function>
+      180614338  DATA  from <no function>
+      18051d90f  UNCONDITIONAL_CALL  from FUN_18051d7e0
+
+===== Queue enqueue @ 18051d6c0 =====
+    function: FUN_18051d6c0 [18051d6c0 - 18051d7c4]
+    disassembly:
+    18051d6c0  4057                      PUSH RDI
+    18051d6c2  4883ec30                  SUB RSP,0x30
+    18051d6c6  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    18051d6cf  48895c2448                MOV qword ptr [RSP + 0x48],RBX
+        -> Stack[0x10]  WRITE
+    18051d6d4  48896c2450                MOV qword ptr [RSP + 0x50],RBP
+        -> Stack[0x18]  WRITE
+    18051d6d9  4889742458                MOV qword ptr [RSP + 0x58],RSI
+        -> Stack[0x20]  WRITE
+    18051d6de  488bea                    MOV RBP,RDX
+    18051d6e1  488bf1                    MOV RSI,RCX
+    18051d6e4  488d5920                  LEA RBX,[RCX + 0x20]
+    18051d6e8  48895c2440                MOV qword ptr [RSP + 0x40],RBX
+        -> Stack[0x8]  WRITE
+    18051d6ed  488bcb                    MOV RCX,RBX
+    18051d6f0  ff1572bb0a00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    18051d6f6  85c0                      TEST EAX,EAX
+    18051d6f8  7409                      JZ 0x18051d703
+        -> 18051d703  CONDITIONAL_JUMP
+    18051d6fa  8bc8                      MOV ECX,EAX
+    18051d6fc  ff1576bb0a00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    18051d702  90                        NOP
+    18051d703  488d4e10                  LEA RCX,[RSI + 0x10]
+    18051d707  ff155bbb0a00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    18051d70d  85c0                      TEST EAX,EAX
+    18051d70f  7408                      JZ 0x18051d719
+        -> 18051d719  CONDITIONAL_JUMP
+    18051d711  8bc8                      MOV ECX,EAX
+    18051d713  ff155fbb0a00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    18051d719  ff4608                    INC dword ptr [RSI + 0x8]
+    incoming references:
+      180660904  DATA  from <no function>
+      1806148d8  DATA  from <no function>
+      1805cd468  DATA  from <no function>
+
+===== SensorDriver state constructor and signal layout @ 18051c1d0 =====
+    function: FUN_18051c1d0 [18051c1d0 - 18051c4bb]
+    disassembly:
+    18051c1d0  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    18051c1d5  55                        PUSH RBP
+    18051c1d6  53                        PUSH RBX
+    18051c1d7  56                        PUSH RSI
+    18051c1d8  57                        PUSH RDI
+    18051c1d9  4156                      PUSH R14
+    18051c1db  488bec                    MOV RBP,RSP
+    18051c1de  4883ec30                  SUB RSP,0x30
+    18051c1e2  48c745f0feffffff          MOV qword ptr [RBP + -0x10],-0x2
+        -> Stack[-0x38]  WRITE
+    18051c1ea  8bf2                      MOV ESI,EDX
+    18051c1ec  488bf9                    MOV RDI,RCX
+    18051c1ef  48c741180f000000          MOV qword ptr [RCX + 0x18],0xf
+    18051c1f7  4533f6                    XOR R14D,R14D
+    18051c1fa  4c897110                  MOV qword ptr [RCX + 0x10],R14
+    18051c1fe  448831                    MOV byte ptr [RCX],R14B
+    18051c201  4c897120                  MOV qword ptr [RCX + 0x20],R14
+    18051c205  4c897128                  MOV qword ptr [RCX + 0x28],R14
+    18051c209  4883c120                  ADD RCX,0x20
+    18051c20d  e87e070000                CALL 0x18051c990
+        -> 18051c990  UNCONDITIONAL_CALL
+    18051c212  48894720                  MOV qword ptr [RDI + 0x20],RAX
+    18051c216  418d4e38                  LEA ECX,[R14 + 0x38]
+    18051c21a  e8cb080a00                CALL 0x1805bcaea
+        -> 1805bcaea  UNCONDITIONAL_CALL
+    18051c21f  48894540                  MOV qword ptr [RBP + 0x40],RAX
+        -> Stack[0x18]  WRITE
+    18051c223  4885c0                    TEST RAX,RAX
+    incoming references:
+      180660778  DATA  from <no function>
+      180614470  DATA  from <no function>
+      18051c508  UNCONDITIONAL_CALL  from FUN_18051c4c0
+
+===== SensorDriver constructor / owner @ 18051c4c0 =====
+    function: FUN_18051c4c0 [18051c4c0 - 18051c556]
+    disassembly:
+    18051c4c0  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    18051c4c5  55                        PUSH RBP
+    18051c4c6  56                        PUSH RSI
+    18051c4c7  57                        PUSH RDI
+    18051c4c8  4883ec30                  SUB RSP,0x30
+    18051c4cc  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x28]  WRITE
+    18051c4d5  48895c2458                MOV qword ptr [RSP + 0x58],RBX
+        -> Stack[0x10]  WRITE
+    18051c4da  418bf0                    MOV ESI,R8D
+    18051c4dd  488bea                    MOV RBP,RDX
+    18051c4e0  488bd9                    MOV RBX,RCX
+    18051c4e3  488d050e0f0b00            LEA RAX,[0x1805cd3f8]
+        -> 1805cd3f8  DATA
+    18051c4ea  488901                    MOV qword ptr [RCX],RAX
+        -> 1805cd3f8  DATA
+    18051c4ed  b930010000                MOV ECX,0x130
+    18051c4f2  e8f3050a00                CALL 0x1805bcaea
+        -> 1805bcaea  UNCONDITIONAL_CALL
+    18051c4f7  4889442468                MOV qword ptr [RSP + 0x68],RAX
+        -> Stack[0x20]  WRITE
+    18051c4fc  33ff                      XOR EDI,EDI
+    18051c4fe  4885c0                    TEST RAX,RAX
+    18051c501  740c                      JZ 0x18051c50f
+        -> 18051c50f  CONDITIONAL_JUMP
+    18051c503  8bd6                      MOV EDX,ESI
+    18051c505  488bc8                    MOV RCX,RAX
+    18051c508  e8c3fcffff                CALL 0x18051c1d0
+        -> 18051c1d0  UNCONDITIONAL_CALL
+    18051c50d  eb03                      JMP 0x18051c512
+        -> 18051c512  UNCONDITIONAL_JUMP
+    18051c50f  488bc7                    MOV RAX,RDI
+    18051c512  48894308                  MOV qword ptr [RBX + 0x8],RAX
+    incoming references:
+      180660784  DATA  from <no function>
+      180614250  DATA  from <no function>
+      180503a2c  UNCONDITIONAL_CALL  from FUN_180503a10
+
+===== SensorDriverThread constructor @ 18051bf60 =====
+    function: FUN_18051bf60 [18051bf60 - 18051c1ce]
+    disassembly:
+    18051bf60  488bc4                    MOV RAX,RSP
+    18051bf63  48894808                  MOV qword ptr [RAX + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    18051bf67  55                        PUSH RBP
+    18051bf68  4156                      PUSH R14
+    18051bf6a  4157                      PUSH R15
+    18051bf6c  488d68a1                  LEA RBP,[RAX + -0x5f]
+        -> Stack[-0x5f]  DATA
+    18051bf70  4881ecc0000000            SUB RSP,0xc0
+    18051bf77  48c7453ffeffffff          MOV qword ptr [RBP + 0x3f],-0x2
+        -> Stack[-0x20]  WRITE
+    18051bf7f  48895810                  MOV qword ptr [RAX + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    18051bf83  48897018                  MOV qword ptr [RAX + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    18051bf87  48897820                  MOV qword ptr [RAX + 0x20],RDI
+        -> Stack[0x20]  WRITE
+    18051bf8b  418bf9                    MOV EDI,R9D
+    18051bf8e  498bc0                    MOV RAX,R8
+    18051bf91  4c8bf2                    MOV R14,RDX
+    18051bf94  488bf1                    MOV RSI,RCX
+    18051bf97  48c741180f000000          MOV qword ptr [RCX + 0x18],0xf
+    18051bf9f  4533ff                    XOR R15D,R15D
+    18051bfa2  4c897910                  MOV qword ptr [RCX + 0x10],R15
+    18051bfa6  448839                    MOV byte ptr [RCX],R15B
+    18051bfa9  4983c9ff                  OR R9,-0x1
+    18051bfad  4533c0                    XOR R8D,R8D
+    18051bfb0  488bd0                    MOV RDX,RAX
+    18051bfb3  e83835feff                CALL 0x1804ff4f0
+        -> 1804ff4f0  UNCONDITIONAL_CALL
+    18051bfb8  90                        NOP
+    incoming references:
+      18066076c  DATA  from <no function>
+      180614aa0  DATA  from <no function>
+      18051c53b  UNCONDITIONAL_CALL  from FUN_18051c4c0
+
+===== Boost.Bind closure construction helper @ 18051da20 =====
+    function: FUN_18051da20 [18051da20 - 18051daa4]
+    disassembly:
+    18051da20  483bd1                    CMP RDX,RCX
+    18051da23  747f                      JZ 0x18051daa4
+        -> 18051daa4  CONDITIONAL_JUMP
+    18051da25  57                        PUSH RDI
+    18051da26  4883ec50                  SUB RSP,0x50
+    18051da2a  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x38]  WRITE
+    18051da33  48895c2460                MOV qword ptr [RSP + 0x60],RBX
+        -> Stack[0x8]  WRITE
+    18051da38  488bda                    MOV RBX,RDX
+    18051da3b  488bf9                    MOV RDI,RCX
+    18051da3e  48c744242800000000        MOV qword ptr [RSP + 0x28],0x0
+        -> Stack[-0x30]  WRITE
+    18051da47  488bd1                    MOV RDX,RCX
+    18051da4a  488d4c2428                LEA RCX,[RSP + 0x28]
+        -> Stack[-0x30]  DATA
+    18051da4f  e80cfaffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    18051da54  488bd3                    MOV RDX,RBX
+    18051da57  488bcf                    MOV RCX,RDI
+    18051da5a  e801faffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    18051da5f  488d542428                LEA RDX,[RSP + 0x28]
+        -> Stack[-0x30]  DATA
+    18051da64  488bcb                    MOV RCX,RBX
+    18051da67  e8f4f9ffff                CALL 0x18051d460
+        -> 18051d460  UNCONDITIONAL_CALL
+    18051da6c  90                        NOP
+    18051da6d  488b442428                MOV RAX,qword ptr [RSP + 0x28]
+        -> Stack[-0x30]  READ
+    18051da72  4885c0                    TEST RAX,RAX
+    18051da75  7423                      JZ 0x18051da9a
+        -> 18051da9a  CONDITIONAL_JUMP
+    18051da77  a801                      TEST AL,0x1
+    18051da79  751f                      JNZ 0x18051da9a
+        -> 18051da9a  CONDITIONAL_JUMP
+    incoming references:
+      180660928  DATA  from <no function>
+      180614190  DATA  from <no function>
+      18051c037  UNCONDITIONAL_CALL  from FUN_18051bf60
+      18051c11c  UNCONDITIONAL_CALL  from FUN_18051bf60
+
+===== First signal subscription helper @ 18051cdb0 =====
+    function: FUN_18051cdb0 [18051cdb0 - 18051ce15]
+    disassembly:
+    18051cdb0  4889542410                MOV qword ptr [RSP + 0x10],RDX
+        -> Stack[0x10]  WRITE
+    18051cdb5  53                        PUSH RBX
+    18051cdb6  4883ec40                  SUB RSP,0x40
+    18051cdba  48c7442428feffffff        MOV qword ptr [RSP + 0x28],-0x2
+        -> Stack[-0x20]  WRITE
+    18051cdc3  488bda                    MOV RBX,RDX
+    18051cdc6  c744242000000000          MOV dword ptr [RSP + 0x20],0x0
+        -> Stack[-0x28]  WRITE
+    18051cdce  488b4908                  MOV RCX,qword ptr [RCX + 0x8]
+    18051cdd2  4883c150                  ADD RCX,0x50
+    18051cdd6  4533c9                    XOR R9D,R9D
+    18051cdd9  488d542430                LEA RDX,[RSP + 0x30]
+        -> Stack[-0x18]  DATA
+    18051cdde  e8cdc6ffff                CALL 0x1805194b0
+        -> 1805194b0  UNCONDITIONAL_CALL
+    18051cde3  90                        NOP
+    18051cde4  488bd0                    MOV RDX,RAX
+    18051cde7  488bcb                    MOV RCX,RBX
+    18051cdea  e8e18affff                CALL 0x1805158d0
+        -> 1805158d0  UNCONDITIONAL_CALL
+    18051cdef  c744242001000000          MOV dword ptr [RSP + 0x20],0x1
+        -> Stack[-0x28]  WRITE
+    18051cdf7  488b4c2438                MOV RCX,qword ptr [RSP + 0x38]
+        -> Stack[-0x10]  READ
+    18051cdfc  4885c9                    TEST RCX,RCX
+    18051cdff  740c                      JZ 0x18051ce0d
+        -> 18051ce0d  CONDITIONAL_JUMP
+    18051ce01  f0ff490c                  DEC.LOCK dword ptr [RCX + 0xc]
+    18051ce05  7506                      JNZ 0x18051ce0d
+        -> 18051ce0d  CONDITIONAL_JUMP
+    18051ce07  488b01                    MOV RAX,qword ptr [RCX]
+    18051ce0a  ff5010                    CALL qword ptr [RAX + 0x10]
+    18051ce0d  488bc3                    MOV RAX,RBX
+    incoming references:
+      180660880  DATA  from <no function>
+      1806142d0  DATA  from <no function>
+      18051c076  UNCONDITIONAL_CALL  from FUN_18051bf60
+
+===== Second signal subscription helper @ 18051ce20 =====
+    function: FUN_18051ce20 [18051ce20 - 18051ce88]
+    disassembly:
+    18051ce20  4889542410                MOV qword ptr [RSP + 0x10],RDX
+        -> Stack[0x10]  WRITE
+    18051ce25  53                        PUSH RBX
+    18051ce26  4883ec40                  SUB RSP,0x40
+    18051ce2a  48c7442428feffffff        MOV qword ptr [RSP + 0x28],-0x2
+        -> Stack[-0x20]  WRITE
+    18051ce33  488bda                    MOV RBX,RDX
+    18051ce36  c744242000000000          MOV dword ptr [RSP + 0x20],0x0
+        -> Stack[-0x28]  WRITE
+    18051ce3e  488b4908                  MOV RCX,qword ptr [RCX + 0x8]
+    18051ce42  4881c1d0000000            ADD RCX,0xd0
+    18051ce49  4533c9                    XOR R9D,R9D
+    18051ce4c  488d542430                LEA RDX,[RSP + 0x30]
+        -> Stack[-0x18]  DATA
+    18051ce51  e85ac6ffff                CALL 0x1805194b0
+        -> 1805194b0  UNCONDITIONAL_CALL
+    18051ce56  90                        NOP
+    18051ce57  488bd0                    MOV RDX,RAX
+    18051ce5a  488bcb                    MOV RCX,RBX
+    18051ce5d  e86e8affff                CALL 0x1805158d0
+        -> 1805158d0  UNCONDITIONAL_CALL
+    18051ce62  c744242001000000          MOV dword ptr [RSP + 0x20],0x1
+        -> Stack[-0x28]  WRITE
+    18051ce6a  488b4c2438                MOV RCX,qword ptr [RSP + 0x38]
+        -> Stack[-0x10]  READ
+    18051ce6f  4885c9                    TEST RCX,RCX
+    18051ce72  740c                      JZ 0x18051ce80
+        -> 18051ce80  CONDITIONAL_JUMP
+    18051ce74  f0ff490c                  DEC.LOCK dword ptr [RCX + 0xc]
+    18051ce78  7506                      JNZ 0x18051ce80
+        -> 18051ce80  CONDITIONAL_JUMP
+    18051ce7a  488b01                    MOV RAX,qword ptr [RCX]
+    18051ce7d  ff5010                    CALL qword ptr [RAX + 0x10]
+    18051ce80  488bc3                    MOV RAX,RBX
+    incoming references:
+      18066088c  DATA  from <no function>
+      180614308  DATA  from <no function>
+      18051c15b  UNCONDITIONAL_CALL  from FUN_18051bf60
+
+===== Thread object cleanup @ 18051c600 =====
+    function: FUN_18051c600 [18051c600 - 18051c6a8]
+    disassembly:
+    18051c600  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    18051c605  57                        PUSH RDI
+    18051c606  4883ec30                  SUB RSP,0x30
+    18051c60a  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    18051c613  48895c2448                MOV qword ptr [RSP + 0x48],RBX
+        -> Stack[0x10]  WRITE
+    18051c618  4889742450                MOV qword ptr [RSP + 0x50],RSI
+        -> Stack[0x18]  WRITE
+    18051c61d  488bd9                    MOV RBX,RCX
+    18051c620  488b7960                  MOV RDI,qword ptr [RCX + 0x60]
+    18051c624  4885ff                    TEST RDI,RDI
+    18051c627  741d                      JZ 0x18051c646
+        -> 18051c646  CONDITIONAL_JUMP
+    18051c629  f0ff4f08                  DEC.LOCK dword ptr [RDI + 0x8]
+    18051c62d  7517                      JNZ 0x18051c646
+        -> 18051c646  CONDITIONAL_JUMP
+    18051c62f  488b07                    MOV RAX,qword ptr [RDI]
+    18051c632  488bcf                    MOV RCX,RDI
+    18051c635  ff10                      CALL qword ptr [RAX]
+    18051c637  f0ff4f0c                  DEC.LOCK dword ptr [RDI + 0xc]
+    18051c63b  7509                      JNZ 0x18051c646
+        -> 18051c646  CONDITIONAL_JUMP
+    18051c63d  488b07                    MOV RAX,qword ptr [RDI]
+    18051c640  488bcf                    MOV RCX,RDI
+    18051c643  ff5008                    CALL qword ptr [RAX + 0x8]
+    18051c646  488b7b50                  MOV RDI,qword ptr [RBX + 0x50]
+    18051c64a  4885ff                    TEST RDI,RDI
+    18051c64d  741d                      JZ 0x18051c66c
+        -> 18051c66c  CONDITIONAL_JUMP
+    18051c64f  f0ff4f08                  DEC.LOCK dword ptr [RDI + 0x8]
+    incoming references:
+      1806607b4  DATA  from <no function>
+      18051c7e1  UNCONDITIONAL_CALL  from FUN_18051c7b0
+      180614b50  DATA  from <no function>
+
+===== SensorDriver destructor @ 18051c7b0 =====
+    function: FUN_18051c7b0 [18051c7b0 - 18051c812]
+    disassembly:
+    18051c7b0  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    18051c7b5  57                        PUSH RDI
+    18051c7b6  4883ec30                  SUB RSP,0x30
+    18051c7ba  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    18051c7c3  48895c2448                MOV qword ptr [RSP + 0x48],RBX
+        -> Stack[0x10]  WRITE
+    18051c7c8  488bd9                    MOV RBX,RCX
+    18051c7cb  488d05260c0b00            LEA RAX,[0x1805cd3f8]
+        -> 1805cd3f8  DATA
+    18051c7d2  488901                    MOV qword ptr [RCX],RAX
+        -> 1805cd3f8  DATA
+    18051c7d5  488b7910                  MOV RDI,qword ptr [RCX + 0x10]
+    18051c7d9  4885ff                    TEST RDI,RDI
+    18051c7dc  7411                      JZ 0x18051c7ef
+        -> 18051c7ef  CONDITIONAL_JUMP
+    18051c7de  488bcf                    MOV RCX,RDI
+    18051c7e1  e81afeffff                CALL 0x18051c600
+        -> 18051c600  UNCONDITIONAL_CALL
+    18051c7e6  488bcf                    MOV RCX,RDI
+    18051c7e9  e802030a00                CALL 0x1805bcaf0
+        -> 1805bcaf0  UNCONDITIONAL_CALL
+    18051c7ee  90                        NOP
+    18051c7ef  488b5b08                  MOV RBX,qword ptr [RBX + 0x8]
+    18051c7f3  4885db                    TEST RBX,RBX
+    18051c7f6  7410                      JZ 0x18051c808
+        -> 18051c808  CONDITIONAL_JUMP
+    18051c7f8  488bcb                    MOV RCX,RBX
+    18051c7fb  e8b0feffff                CALL 0x18051c6b0
+        -> 18051c6b0  UNCONDITIONAL_CALL
+    18051c800  488bcb                    MOV RCX,RBX
+    18051c803  e8e8020a00                CALL 0x1805bcaf0
+        -> 1805bcaf0  UNCONDITIONAL_CALL
+    18051c808  488b5c2448                MOV RBX,qword ptr [RSP + 0x48]
+        -> Stack[0x10]  READ
+    incoming references:
+      1806607cc  DATA  from <no function>
+      1806142a8  DATA  from <no function>
+      180504d85  UNCONDITIONAL_CALL  from FUN_180504d60
+      1805c00b7  UNCONDITIONAL_CALL  from Unwind@1805c00b0
+
+===== MSKinectSensorDriver shared-pointer factory @ 1804fee90 =====
+    function: FUN_1804fee90 [1804fee90 - 1804fef2d]
+    disassembly:
+    1804fee90  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    1804fee95  53                        PUSH RBX
+    1804fee96  56                        PUSH RSI
+    1804fee97  57                        PUSH RDI
+    1804fee98  4883ec30                  SUB RSP,0x30
+    1804fee9c  48c7442428feffffff        MOV qword ptr [RSP + 0x28],-0x2
+        -> Stack[-0x20]  WRITE
+    1804feea5  488bf2                    MOV RSI,RDX
+    1804feea8  488bf9                    MOV RDI,RCX
+    1804feeab  c744242000000000          MOV dword ptr [RSP + 0x20],0x0
+        -> Stack[-0x28]  WRITE
+    1804feeb3  b930000000                MOV ECX,0x30
+    1804feeb8  e82ddc0b00                CALL 0x1805bcaea
+        -> 1805bcaea  UNCONDITIONAL_CALL
+    1804feebd  488bd8                    MOV RBX,RAX
+    1804feec0  4889442460                MOV qword ptr [RSP + 0x60],RAX
+        -> Stack[0x18]  WRITE
+    1804feec5  4885c0                    TEST RAX,RAX
+    1804feec8  7431                      JZ 0x1804feefb
+        -> 1804feefb  CONDITIONAL_JUMP
+    1804feeca  c7400801000000            MOV dword ptr [RAX + 0x8],0x1
+    1804feed1  c7400c01000000            MOV dword ptr [RAX + 0xc],0x1
+    1804feed8  488d0591ae0c00            LEA RAX,[0x1805c9d70]
+        -> 1805c9d70  DATA
+    1804feedf  488903                    MOV qword ptr [RBX],RAX
+        -> 1805c9d70  DATA
+    1804feee2  488d4b10                  LEA RCX,[RBX + 0x10]
+    1804feee6  48894c2468                MOV qword ptr [RSP + 0x68],RCX
+        -> Stack[0x20]  WRITE
+    1804feeeb  4885c9                    TEST RCX,RCX
+    1804feeee  7409                      JZ 0x1804feef9
+        -> 1804feef9  CONDITIONAL_JUMP
+    1804feef0  488bd6                    MOV RDX,RSI
+    incoming references:
+      18065ee58  DATA  from <no function>
+      18060dfd0  DATA  from <no function>
+      1804ff933  UNCONDITIONAL_CALL  from FUN_1804ff8e0
+
+===== MSKinectSensorDriver derived constructor @ 180503a10 =====
+    function: FUN_180503a10 [180503a10 - 180503a5e]
+    disassembly:
+    180503a10  48894c2408                MOV qword ptr [RSP + 0x8],RCX
+        -> Stack[0x8]  WRITE
+    180503a15  53                        PUSH RBX
+    180503a16  4883ec30                  SUB RSP,0x30
+    180503a1a  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    180503a23  488bd9                    MOV RBX,RCX
+    180503a26  41b801000000              MOV R8D,0x1
+    180503a2c  e88f8a0100                CALL 0x18051c4c0
+        -> 18051c4c0  UNCONDITIONAL_CALL
+    180503a31  90                        NOP
+    180503a32  488d054f6f0c00            LEA RAX,[0x1805ca988]
+        -> 1805ca988  DATA
+    180503a39  488903                    MOV qword ptr [RBX],RAX
+        -> 1805ca988  DATA
+    180503a3c  b908000000                MOV ECX,0x8
+    180503a41  e8a4900b00                CALL 0x1805bcaea
+        -> 1805bcaea  UNCONDITIONAL_CALL
+    180503a46  4885c0                    TEST RAX,RAX
+    180503a49  7407                      JZ 0x180503a52
+        -> 180503a52  CONDITIONAL_JUMP
+    180503a4b  48c70000000000            MOV qword ptr [RAX],0x0
+    180503a52  48894318                  MOV qword ptr [RBX + 0x18],RAX
+    180503a56  488bc3                    MOV RAX,RBX
+    180503a59  4883c430                  ADD RSP,0x30
+    180503a5d  5b                        POP RBX
+    180503a5e  c3                        RET
+    180503a60  4053                      PUSH RBX
+    180503a62  4883ec20                  SUB RSP,0x20
+    180503a66  488bd9                    MOV RBX,RCX
+    180503a69  ff15795a0c00              CALL qword ptr [0x1805c94e8]
+        -> 1805c94e8  READ
+        -> EXTERNAL:000000a1  COMPUTED_CALL
+    incoming references:
+      18065f320  DATA  from <no function>
+      18060ead0  DATA  from <no function>
+      1804feef3  UNCONDITIONAL_CALL  from FUN_1804fee90
+
+===== MSKinectSensorDriver device discovery / registry update @ 180506250 =====
+    function: FUN_180506250 [180506250 - 18050635f]
+    disassembly:
+    180506250  488bc4                    MOV RAX,RSP
+    180506253  55                        PUSH RBP
+    180506254  4154                      PUSH R12
+    180506256  4155                      PUSH R13
+    180506258  4156                      PUSH R14
+    18050625a  4157                      PUSH R15
+    18050625c  488da8c8feffff            LEA RBP,[RAX + -0x138]
+        -> Stack[-0x138]  DATA
+    180506263  4881ec10020000            SUB RSP,0x210
+    18050626a  48c74590feffffff          MOV qword ptr [RBP + -0x70],-0x2
+        -> Stack[-0x1a8]  WRITE
+    180506272  48895810                  MOV qword ptr [RAX + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    180506276  48897018                  MOV qword ptr [RAX + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    18050627a  48897820                  MOV qword ptr [RAX + 0x20],RDI
+        -> Stack[0x20]  WRITE
+    18050627e  488b05cb5a1400            MOV RAX,qword ptr [0x18064bd50]
+        -> 18064bd50  READ
+    180506285  4833c4                    XOR RAX,RSP
+    180506288  48898508010000            MOV qword ptr [RBP + 0x108],RAX
+        -> Stack[-0x30]  WRITE
+    18050628f  4c8bf9                    MOV R15,RCX
+    180506292  488b4908                  MOV RCX,qword ptr [RCX + 0x8]
+    180506296  4883c140                  ADD RCX,0x40
+    18050629a  48894c2470                MOV qword ptr [RSP + 0x70],RCX
+        -> Stack[-0x1c8]  WRITE
+    18050629f  ff15c32f0c00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    1805062a5  85c0                      TEST EAX,EAX
+    1805062a7  7408                      JZ 0x1805062b1
+        -> 1805062b1  CONDITIONAL_JUMP
+    1805062a9  8bc8                      MOV ECX,EAX
+    1805062ab  ff15c72f0c00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    incoming references:
+      18065f740  DATA  from <no function>
+      18060eb50  DATA  from <no function>
+      1805ca990  DATA  from <no function>
+
+===== MSKinectSensorDriver SDK interface release candidate @ 180506be0 =====
+    function: FUN_180506be0 [180506be0 - 180506c57]
+    disassembly:
+    180506be0  4057                      PUSH RDI
+    180506be2  4883ec30                  SUB RSP,0x30
+    180506be6  48c7442420feffffff        MOV qword ptr [RSP + 0x20],-0x2
+        -> Stack[-0x18]  WRITE
+    180506bef  48895c2448                MOV qword ptr [RSP + 0x48],RBX
+        -> Stack[0x10]  WRITE
+    180506bf4  488bf9                    MOV RDI,RCX
+    180506bf7  488b5908                  MOV RBX,qword ptr [RCX + 0x8]
+    180506bfb  4883c340                  ADD RBX,0x40
+    180506bff  48895c2440                MOV qword ptr [RSP + 0x40],RBX
+        -> Stack[0x8]  WRITE
+    180506c04  488bcb                    MOV RCX,RBX
+    180506c07  ff155b260c00              CALL qword ptr [0x1805c9268]
+        -> 1805c9268  READ
+        -> EXTERNAL:00000052  COMPUTED_CALL
+    180506c0d  85c0                      TEST EAX,EAX
+    180506c0f  7409                      JZ 0x180506c1a
+        -> 180506c1a  CONDITIONAL_JUMP
+    180506c11  8bc8                      MOV ECX,EAX
+    180506c13  ff155f260c00              CALL qword ptr [0x1805c9278]
+        -> 1805c9278  READ
+        -> EXTERNAL:00000054  COMPUTED_CALL
+    180506c19  90                        NOP
+    180506c1a  488b4f18                  MOV RCX,qword ptr [RDI + 0x18]
+    180506c1e  48833900                  CMP qword ptr [RCX],0x0
+    180506c22  7414                      JZ 0x180506c38
+        -> 180506c38  CONDITIONAL_JUMP
+    180506c24  488b09                    MOV RCX,qword ptr [RCX]
+    180506c27  488b01                    MOV RAX,qword ptr [RCX]
+    180506c2a  ff5010                    CALL qword ptr [RAX + 0x10]
+    180506c2d  488b4718                  MOV RAX,qword ptr [RDI + 0x18]
+    180506c31  48c70000000000            MOV qword ptr [RAX],0x0
+    180506c38  488bcb                    MOV RCX,RBX
+    incoming references:
+      18065f7ac  DATA  from <no function>
+      18060ebd0  DATA  from <no function>
+      1805ca998  DATA  from <no function>
+
+===== MSKinectSensorDriver deleting destructor @ 180504d60 =====
+    function: FUN_180504d60 [180504d60 - 180504da4]
+    disassembly:
+    180504d60  48895c2408                MOV qword ptr [RSP + 0x8],RBX
+        -> Stack[0x8]  WRITE
+    180504d65  57                        PUSH RDI
+    180504d66  4883ec20                  SUB RSP,0x20
+    180504d6a  488d05175c0c00            LEA RAX,[0x1805ca988]
+        -> 1805ca988  DATA
+    180504d71  488bf9                    MOV RDI,RCX
+    180504d74  8bda                      MOV EBX,EDX
+    180504d76  488901                    MOV qword ptr [RCX],RAX
+        -> 1805ca988  DATA
+    180504d79  488b4918                  MOV RCX,qword ptr [RCX + 0x18]
+    180504d7d  e86e7d0b00                CALL 0x1805bcaf0
+        -> 1805bcaf0  UNCONDITIONAL_CALL
+    180504d82  488bcf                    MOV RCX,RDI
+    180504d85  e8267a0100                CALL 0x18051c7b0
+        -> 18051c7b0  UNCONDITIONAL_CALL
+    180504d8a  f6c301                    TEST BL,0x1
+    180504d8d  7408                      JZ 0x180504d97
+        -> 180504d97  CONDITIONAL_JUMP
+    180504d8f  488bcf                    MOV RCX,RDI
+    180504d92  e8597d0b00                CALL 0x1805bcaf0
+        -> 1805bcaf0  UNCONDITIONAL_CALL
+    180504d97  488bc7                    MOV RAX,RDI
+    180504d9a  488b5c2430                MOV RBX,qword ptr [RSP + 0x30]
+        -> Stack[0x8]  READ
+    180504d9f  4883c420                  ADD RSP,0x20
+    180504da3  5f                        POP RDI
+    180504da4  c3                        RET
+    180504db0  48895c2408                MOV qword ptr [RSP + 0x8],RBX
+        -> Stack[0x8]  WRITE
+    180504db5  57                        PUSH RDI
+    180504db6  4883ec20                  SUB RSP,0x20
+    180504dba  8bda                      MOV EBX,EDX
+    incoming references:
+      18065f524  DATA  from <no function>
+      1805ca988  DATA  from <no function>
+
+===== Boost.Signals2 void() dispatch helper @ 1805049e0 =====
+    function: FUN_1805049e0 [1805049e0 - 180504c51]
+    disassembly:
+    1805049e0  488bc4                    MOV RAX,RSP
+    1805049e3  55                        PUSH RBP
+    1805049e4  4156                      PUSH R14
+    1805049e6  4157                      PUSH R15
+    1805049e8  488da8b8feffff            LEA RBP,[RAX + -0x148]
+        -> Stack[-0x148]  DATA
+    1805049ef  4881ec30020000            SUB RSP,0x230
+    1805049f6  48c74590feffffff          MOV qword ptr [RBP + -0x70],-0x2
+        -> Stack[-0x1b8]  WRITE
+    1805049fe  48895810                  MOV qword ptr [RAX + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    180504a02  48897018                  MOV qword ptr [RAX + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    180504a06  48897820                  MOV qword ptr [RAX + 0x20],RDI
+        -> Stack[0x20]  WRITE
+    180504a0a  488b053f731400            MOV RAX,qword ptr [0x18064bd50]
+        -> 18064bd50  READ
+    180504a11  4833c4                    XOR RAX,RSP
+    180504a14  48898520010000            MOV qword ptr [RBP + 0x120],RAX
+        -> Stack[-0x28]  WRITE
+    180504a1b  4c8bf1                    MOV R14,RCX
+    180504a1e  0f57c0                    XORPS XMM0,XMM0
+    180504a21  f30f7f442428              MOVDQU xmmword ptr [RSP + 0x28],XMM0
+        -> Stack[-0x220]  WRITE
+    180504a27  4883c118                  ADD RCX,0x18
+    180504a2b  48894c2438                MOV qword ptr [RSP + 0x38],RCX
+        -> Stack[-0x210]  WRITE
+    180504a30  ff15f2460c00              CALL qword ptr [0x1805c9128]
+        -> 1805c9128  READ
+        -> EXTERNAL:000000cc  COMPUTED_CALL
+    180504a36  90                        NOP
+    180504a37  498b4608                  MOV RAX,qword ptr [R14 + 0x8]
+    180504a3b  4885c0                    TEST RAX,RAX
+    180504a3e  0f849a000000              JZ 0x180504ade
+        -> 180504ade  CONDITIONAL_JUMP
+    180504a44  8b4008                    MOV EAX,dword ptr [RAX + 0x8]
+    incoming references:
+      18065f4f4  DATA  from <no function>
+      18060e530  DATA  from <no function>
+      18050667c  UNCONDITIONAL_CALL  from FUN_18050636e
+      18051d8f8  UNCONDITIONAL_CALL  from FUN_18051d7e0
+
+===== Boost.Signals2 string-signal dispatch helper @ 180504760 =====
+    function: FUN_180504760 [180504760 - 1805049d9]
+    disassembly:
+    180504760  488bc4                    MOV RAX,RSP
+    180504763  55                        PUSH RBP
+    180504764  57                        PUSH RDI
+    180504765  4154                      PUSH R12
+    180504767  4156                      PUSH R14
+    180504769  4157                      PUSH R15
+    18050476b  488da8a8feffff            LEA RBP,[RAX + -0x158]
+        -> Stack[-0x158]  DATA
+    180504772  4881ec30020000            SUB RSP,0x230
+    180504779  48c74590feffffff          MOV qword ptr [RBP + -0x70],-0x2
+        -> Stack[-0x1c8]  WRITE
+    180504781  48895810                  MOV qword ptr [RAX + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    180504785  48897018                  MOV qword ptr [RAX + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    180504789  488b05c0751400            MOV RAX,qword ptr [0x18064bd50]
+        -> 18064bd50  READ
+    180504790  4833c4                    XOR RAX,RSP
+    180504793  48898520010000            MOV qword ptr [RBP + 0x120],RAX
+        -> Stack[-0x38]  WRITE
+    18050479a  4c8be2                    MOV R12,RDX
+    18050479d  4c8bf1                    MOV R14,RCX
+    1805047a0  0f57c0                    XORPS XMM0,XMM0
+    1805047a3  f30f7f442428              MOVDQU xmmword ptr [RSP + 0x28],XMM0
+        -> Stack[-0x230]  WRITE
+    1805047a9  4883c118                  ADD RCX,0x18
+    1805047ad  48894c2438                MOV qword ptr [RSP + 0x38],RCX
+        -> Stack[-0x220]  WRITE
+    1805047b2  ff1570490c00              CALL qword ptr [0x1805c9128]
+        -> 1805c9128  READ
+        -> EXTERNAL:000000cc  COMPUTED_CALL
+    1805047b8  90                        NOP
+    1805047b9  498b4608                  MOV RAX,qword ptr [R14 + 0x8]
+    1805047bd  4885c0                    TEST RAX,RAX
+    incoming references:
+      18065f4e8  DATA  from <no function>
+      18060e980  DATA  from <no function>
+      18050630e  UNCONDITIONAL_CALL  from FUN_180506250
+      1805063c7  UNCONDITIONAL_CALL  from FUN_18050636e
+
+Worker lifecycle export complete. Verify call paths and actual thread semantics before implementation.
+ExportWorkerLifecycle.java> Finished!
