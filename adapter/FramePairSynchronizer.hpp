@@ -86,7 +86,9 @@ public:
             ? static_cast<std::uint64_t>(c) - static_cast<std::uint64_t>(d)
             : static_cast<std::uint64_t>(d) - static_cast<std::uint64_t>(c);
 
-        if (delta > max_delta_) {
+        // Match the original FaceShift contract: delta must be strictly less
+        // than the configured tolerance; equality is rejected.
+        if (delta >= max_delta_) {
             if (d < c) depth_.reset();
             else color_.reset();
             return std::nullopt;
