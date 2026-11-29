@@ -330,3 +330,12 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - It is intentionally independent of FaceShift private classes and libfreenect2 headers while the plugin ABI and frame conversion contract remain unresolved.
 - The scaffold has not been compiled or tested. No native FaceShift plugin or runtime integration has been completed.
 - Overall planning estimate remains **~55%**; this preparatory code does not change the implementation/integration milestone status.
+
+
+## 2026-11-28 — RGB-D synchronizer validation
+
+- Fixed the malformed FramePair declaration and added a focused C++ test source under adapter/tests.
+- Host-side g++ C++17 compile with -Wall -Wextra -Wpedantic -Werror and AddressSanitizer/UndefinedBehaviorSanitizer passed against a local working copy matching the fetched committed header.
+- This is not an MSVC/Windows build and does not establish libfreenect2 or FaceShift integration. The plugin bridge/build/runtime stages remain 0%.
+- Overall planning estimate remains **~55%**.
+
