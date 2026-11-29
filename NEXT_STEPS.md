@@ -675,3 +675,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 1. Continue searching indirect/virtual call paths that receive the 0x210 camera record or its remap-vector members; direct textual references to +0x1A8/+0x1C8/+0x1E8 are absent outside destruction.
 2. If no consumer appears, identify missing pseudo sections or obtain the corresponding disassembly for downstream image processing; do not infer application from the writer alone.
 3. Check whether the three maps are copied/moved through FUN_18050bb50 or passed to image-processing code through opaque pointers/iterators rather than fixed record offsets.
+
+
+## 2026-11-29 — Calibration mode branching documented
+
+1. Trace the boolean state holders at param_1+0x150, +0x170, and +0x190 to learn what triggers distortion-preserving versus zero-distortion calibration copies.
+2. Trace the scalar values returned from param_1+0x90, +0xD0, and +0x110 and forwarded to FUN_180526df0.
+3. Find the indirect invocation path for FUN_18051b5b0 and any omitted pseudo/disassembly for the downstream remap consumers.
+4. Do not assign semantic stream names to paths 1/2/3 until corroborated by sensor stream registration or frame processing code.
