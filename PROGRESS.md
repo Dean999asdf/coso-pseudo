@@ -509,3 +509,22 @@ Source: `coso.pseudo.part-047`, `FUN_1805182e0`, `FUN_1805195c0`, `FUN_180519960
 - Implementation consequence: stop and join all libfreenect2 capture/processing workers and prevent callbacks/publication before releasing any staging buffers or sensor-owned state. This is a conservative adapter safety rule, not a claim that FaceShift's original implementation uses the same thread model.
 
 Next: inspect `FUN_18050fac0` callers and raw xrefs to `FUN_18050c4b0`; identify the interface/vtable returned by `FUN_180519cc0`, then recover the device and sensor vtable arrays. Keep project estimate at **~55%**.
+
+
+## 2026-11-29 — Native device initialization sequence mapped (partial)
+
+Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050f000`, `FUN_18050fac0`, `FUN_18050f2e0`, and `FUN_18050f3e0`.
+
+- `FUN_18050f000` serializes initialization with the mutex at sensor +0x298 +0xA0. It first calls the device object's vtable offset +0x18 with argument `0x22`; on success it creates an event at helper +0x18.
+- It then calls device vtable offset +0x30 with stream-kind argument `4` and selector at helper +0x28; after success it creates a second event at helper +0x20 and calls the same vtable offset +0x30 with stream-kind argument `1` and selector at helper +0x2C.
+- After both configuration calls succeed, it calls device vtable offset +0x38 with helper +0x08 and flag `0x20000`, clears helper timestamp/state fields +0x50/+0x58, initializes downstream state, and sets helper byte +0x64 to 1.
+- The consumer routines corroborate the helper layout: `FUN_18050f3e0` waits on +0x18 and writes the 2-byte staging buffer at +0x30; `FUN_18050f2e0` waits on +0x20 and writes the 4-byte staging buffer at +0x38. The stream-kind values 4 and 1 are observed constants; their exact symbolic meanings are not yet proven.
+- `FUN_18050fac0` invokes device vtable offset +0x20, then closes the two event handles at helper +0x18 and +0x20. It is a strong stop/handle-cleanup candidate, but the pseudocode chunk does not expose its caller or establish whether it is always called before the deleting destructor.
+- Failure handling in `FUN_18050f000` returns false when any setup call fails. The pseudocode shown does not visibly unwind every partially-created event/stream at each failure point; inspect surrounding callers/exception cleanup before designing rollback semantics.
+
+### Adapter implications
+- Model the two independent stream configurations and their separate event/ready paths, but map Kinect v2 stream kinds to libfreenect2 frames explicitly rather than copying the legacy numeric constants as if they were libfreenect2 identifiers.
+- Treat `+0x18` and `+0x20` as two independent synchronization handles. Shutdown must stop device activity and quiesce consumers before closing handles or freeing staging buffers, regardless of whether the original code's caller guarantees that ordering.
+- Device virtual offsets +0x18, +0x20, +0x30, +0x38, and +0x48 are now observed in initialization, stop, and acquisition paths; signatures and interface identity remain unverified until raw vtable/RTTI evidence is available.
+
+Next: trace the external caller of `FUN_18050f000` and `FUN_18050fac0`, recover the underlying device vtable, and inspect the error/partial-initialization paths. Keep global project planning estimate at **~55%**.
