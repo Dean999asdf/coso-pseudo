@@ -14,6 +14,7 @@ TARGETS = [
     ("Periodic sensor dispatch", 0x18051d500),
     ("Queue enqueue", 0x18051d6c0),
     ("SensorDriver state constructor and signal layout", 0x18051c1d0),
+    ("SensorDriver constructor / owner", 0x18051c4c0),
     ("SensorDriverThread constructor", 0x18051bf60),
     ("Boost.Bind closure construction helper", 0x18051da20),
     ("First signal subscription helper", 0x18051cdb0),
@@ -38,7 +39,11 @@ def dump_instructions(start, count):
     for i in range(count):
         if ins is None:
             break
-        println("    %s  %s" % (ins.getAddress(), ins))
+        raw = ins.getBytes()
+        hexbytes = "".join(["%02x" % (b & 0xff) for b in raw])
+        println("    %s  %-24s  %s" % (ins.getAddress(), hexbytes, ins))
+        for ref in getReferencesFrom(ins.getAddress()):
+            println("        -> %s  %s" % (ref.getToAddress(), ref.getReferenceType()))
         ins = ins.getNext()
 
 for label, value in TARGETS:
