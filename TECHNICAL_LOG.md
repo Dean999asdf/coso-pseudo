@@ -1351,3 +1351,13 @@ Implementation correction:
 - Clean GitHub Actions run `46265343247` on that commit: configure succeeded, all portable targets compiled, and CTest passed **3/3**. The existing RGB-D pair test also covers mismatched depth/color dimensions and transactional destination preservation on conversion failure.
 - Updated CI path filters so ordinary documentation-only commits do not rebuild the adapter; adapter source/tests and the workflow itself still trigger the job. Workflow commit: `81bbbaf7bf6364746836eb23d276f12ad2b8fbb2`.
 - Coverage remains host-only. No actual libfreenect2 SDK headers/library, MSVC toolchain, FaceShift binary ABI, or Kinect device was involved in this CI run.
+
+
+## 2026-11-29 — Upstream libfreenect2 v0.2.0 API source audit
+
+- Inspected the tagged upstream `include/libfreenect2/frame_listener.hpp` and `src/frame_listener_impl.cpp` directly from OpenKinect/libfreenect2 tag `v0.2.0`.
+- Confirmed `FrameListener::onNewFrame` returns true only when the listener takes ownership; false means libfreenect2 retains responsibility to reuse/delete the frame. The adapter's synchronous-copy-and-return-false design matches this contract.
+- Confirmed the v0.2.0 `Frame` metadata includes width, height, bytes_per_pixel, data, uint32 timestamp, sequence, status, and format; there is no row-stride member. The stock Frame constructor allocates `width * height * bytes_per_pixel + 64` bytes and aligns the data pointer, with no per-row pitch field. This supports a tightly packed row interpretation for the stock Frame storage contract, but target backend output still needs runtime validation.
+- The tagged header documents Color as 1920x1080 BGRX/RGBX and Depth as 512x424 float millimeters; non-positive, NaN and infinity depth samples are invalid/missing. This corroborates the listener's expected formats and the converter's invalid-depth normalization. The timestamp unit is documented as roughly/exactly 0.1 ms.
+- Inspected upstream `src/registration.cpp`: libfreenect2 Registration's standard path is fixed to 1920x1080 color and 512x424 depth/registered outputs and applies its own depth distortion and depth-to-color mapping. This is not evidence that its output matches FaceShift's recovered remap grid or legacy 640x480 camera-parameter contract; keep geometric registration separate until FaceShift's map consumer and calibration mapping are proven.
+- Source audit only: the actual installed SDK was not present in this environment, so `Libfreenect2FrameListener.hpp` has still not been compiled against the user's binary/header installation and no Kinect runtime test was run.
