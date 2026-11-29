@@ -626,3 +626,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 ## Reverse-engineering update — 2026-11-29
 - Recovered additional `MSKinectSensorDriver`/base `SensorDriver` object-layout evidence from constructor and destructor pseudocode: base-owned configuration pointer at `+0x08), worker at `+0x10), derived extra member at `+0x18); worker's embedded Thread begins at `+0x28).
 - This narrows the lifecycle investigation but does not yet identify virtual slot indices, the sensor's full vtable, or the FaceShift frame-consumer ABI. No percentage increase: global estimate remains **~55%**.
+
+
+## 2026-11-29 — SensorDriverThread signal wiring recovered
+- Refined the worker layout: worker +0x48 and +0x58 are connection-like objects subscribed to two Boost.Signals2 signals in the driver's config at +0x50 and +0xD0. Their event semantics remain unknown.
+- The driver's 0x130 config object contains a blocking queue, mutex, several signals, and a string-argument signal. Worker teardown releases both connections and invokes the embedded fs::Thread destructor, but the destructor's actual stop/join behavior is unresolved.
+- Repository inspection found no raw .rdata vtable dump or PE image in the active branch, so exact virtual slots remain blocked on Ghidra data export.
+- No plugin binary, FaceShift load, Kinect runtime, or tracking milestone has been achieved. Overall estimate remains **~55%**.
