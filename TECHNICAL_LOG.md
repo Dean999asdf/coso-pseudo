@@ -1029,3 +1029,16 @@ Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; 
 - `FUN_1805267d0` computes and clamps a centered crop/ROI rectangle against supplied image bounds. It is an image-geometry utility, not the depth/color registration operation itself.
 - Integration implication: use libfreenect2's calibrated registration/camera parameters as the primary Kinect v2 geometric model; do not substitute a simplistic focal-only pinhole projection. If FaceShift requires its own camera model, populate/convert the distortion parameters consistently and validate projected landmarks against known captures.
 - Exact coefficient convention and mapping direction remain unconfirmed; no coefficient values are guessed. No code/build/runtime test performed; estimate remains ~55%.
+
+
+## 2026-11-29 — CameraParameters<double> layout and projection chain
+
+Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; inspected `FUN_180525b20`, `FUN_180523fd0`, `FUN_180523e50`, `FUN_180525bc0`.
+
+- `FUN_180525b20` is the constructor for `fs::CameraParameters<double>`. It sets refcount-like fields at +0x08/+0x0c to 1, stores image dimensions at +0x08/+0x0c, and initializes the double parameter block beginning +0x10. The visible defaults form identity-like 3×3 matrices in the first parameter groups and zero-valued remaining coefficients, with additional unit diagonal entries at later offsets. Do not yet assign semantic names to every slot.
+- `FUN_180525bc0` compares dimensions (+0x08/+0x0c) and then compares three parameter ranges beginning +0x10, +0x34, and +0x58. This confirms the object contains grouped calibration data, not merely width/height.
+- `FUN_180523fd0` takes a 3D point and first applies a 3×4 affine transform assembled from double values at offsets +0x58..+0xb0 (three output rows, translation terms at +0xa0/+0xa8/+0xb0). It then calls `FUN_180523e50` to project/distort the transformed point, followed by a sampling/lookup routine `FUN_1805239a0`.
+- Combined with `FUN_180523e50`, the chain is now: 3D point → affine coordinate transform → perspective divide → nonlinear lens distortion → image/map lookup. This makes the distinction between extrinsic transform and intrinsic/distortion model explicit.
+- Caution: `FUN_180523e50` reads camera-model values at +0xb8..+0xf0, beyond the 0xb8-byte CameraParameters<double> object initialized by `FUN_180525b20`. Therefore `FUN_180523fd0`'s param_1 is likely a containing/extended camera object or a related layout; do not assume all offsets belong to the bare CameraParameters object until call-site/type cross-reference confirms it.
+- Integration implication: libfreenect2's registration/calibration provides the Kinect v2 extrinsics/intrinsics; an adapter must preserve the transform direction and lens coefficient convention when adapting to FaceShift. Avoid copying raw coefficient arrays by guessed offsets.
+- Exact coefficient semantics, calibration values, and the concrete nested device vtable +0x60 target remain unresolved. No code/build/runtime test performed; estimate remains ~55%.
