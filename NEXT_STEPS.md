@@ -107,3 +107,12 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 - Do not count reverse-engineering alone as implementation or integration progress. Increase the estimate only when a concrete milestone has supporting evidence (source, successful build, runtime log, or reproducible test as appropriate).
 - First active task: trace construction, launch, shutdown, and ownership of the two acquisition workers around param_1 + 0x2a0; identify depth vs color for FUN_18050f3e0 / FUN_18050f2e0 through callers and stream setup.
 - After each substantial work batch, append findings to TECHNICAL_LOG.md, revise this task list, and update PROGRESS.md if warranted. Record whether code was changed, compiled, or tested. Git commits—not chat continuity—are the durable record.
+
+## Lifecycle follow-up — 2026-11-28
+1. Export the complete `fs::MSKinectSensor::vftable` pointer array from Ghidra Listing/Data. Map the entries to `FUN_18050f000` (start/setup candidate), `FUN_18050fac0` (stop candidate), and other lifecycle methods. Do not assume their virtual slots yet.
+2. Resolve the concrete device interface behind helper `*param_1`: identify the implementations of device vtable slots +0x18, +0x20, +0x30, +0x38, +0x48, and +0x50. In particular, map stream selectors 4 and 1 to their actual stream types before naming either depth or color.
+3. Find the owner/dispatcher for `FUN_18050f3e0` and `FUN_18050f2e0`. The inspected chunk contains event creation and waits but no explicit thread creation or event signaling. Search callback registration, scheduler/task vtables, and all callers of `FUN_180510d40`.
+4. Resolve whether the generic `fs::Sensor` task lifecycle (`FUN_1805195c0`, `FUN_180519960`, `FUN_180519cc0`) invokes the frame-update callback or merely manages unrelated background work.
+5. Inspect callers of `FUN_180513240`; it locks the sensor mutex and invokes both waiters with zero timeout, suggesting a manual/nonblocking poll path but not yet proving its purpose.
+6. Confirm shutdown ordering: device stop at slot +0x20, event handle closure, waiter termination/join (if any), and helper buffer release in `FUN_18050c4b0`.
+7. Keep the global estimate at ~55% until a concrete implementation/build/integration milestone changes. No code/build/runtime test has been completed yet.
