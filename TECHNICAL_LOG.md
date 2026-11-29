@@ -1220,3 +1220,24 @@ No source code changed, no binary/Release V1.0 modified, and no compile or runti
 - The worker's queue call is a virtual method at queue vptr+0x10 with a timeout argument and output item; on success it invokes the queued callable at callable vptr+0x10. This confirms queued-task execution plus timed waiting and periodic sensor iteration. Do not confuse these queue/callable vtable slots with `SensorDriverThread` slots.
 - Thread teardown remains unresolved: `fs::Thread::~Thread` at `0x18051c820` is emitted as a thunk/jump with an unrecovered target. `FUN_18051c600` releases two signal connection holders and then calls that destructor; no evidence yet proves wakeup/join ordering. Keep shutdown implementation blocked pending actual base-thread destructor target and thread-start/run dispatch.
 - No source code or binary modified, no build/runtime test. Overall remains ~55%.
+
+
+## 2026-11-29 — Adapter source audit / timestamp restart caveat
+
+Inspected current repository sources directly:
+- `adapter/FramePairSynchronizer.hpp`
+- `adapter/TimestampUnwrapper32.hpp`
+- `adapter/Libfreenect2FrameListener.hpp`
+- `adapter/tests/FramePairSynchronizerTests.cpp`
+- `adapter/tests/Libfreenect2FrameListenerTests.cpp`
+
+Findings:
+1. The listener validates stream type, status, depth Float format / 4-byte samples, color BGRX/RGBX / 4-byte pixels, non-null data, nonzero dimensions, and size arithmetic before publishing. It returns false after synchronous copying, consistent with not taking ownership of libfreenect2 Frame objects.
+2. Both stream listeners are designed to share one `TimestampUnwrapper32` and one `FramePairSynchronizer`. The common timestamp high-water mark is mutex-protected; late pre-wrap samples are mapped backward without moving the high-water mark.
+3. The unwrapper has no explicit device-restart/clock-reset protocol. A sufficiently large backward raw timestamp is interpreted as an older sample under the half-range rule. This is an unresolved lifecycle edge case, not a demonstrated runtime failure. Do not add heuristic reset behavior until device restart semantics and callback quiescence are established.
+4. The synchronizer copies visible row bytes into owned buffers, validates row span/stride arithmetic, rejects per-stream out-of-order timestamps, and uses strict `delta < max_delta`. The existing tests cover strict equality and signed timestamp extremes.
+5. This audit found no evidence that the adapter currently performs Kinect v2 registration, depth/color remapping, FaceShift calibration conversion, or legacy 640x480 staging. Those remain separate implementation tasks; native Kinect v2 frames are 512x424 float-mm depth and 1920x1080 BGRX color in the inspected libfreenect2 v0.2.0 paths.
+
+Confidence: high for source-level behavior described above. This was a source audit only; no files in the adapter were changed, no new compile/test was run, and no FaceShift runtime test occurred. Overall estimate remains ~55%.
+
+Next: establish restart/stop callback quiescence before defining timestamp reset; design calibrated registration/remap from Kinect v2 depth/color into the FaceShift 640x480 output convention; keep raw Ghidra vtable/COL/CHD/BCA export and Thread stop/join proof as the ABI gate. Do not write guessed FaceShift vtable slots or teardown code.
