@@ -776,3 +776,12 @@ Source: direct inspection of `coso.pseudo.part-048`, functions `FUN_18051c4c0`, 
 - Reconfirmed `FUN_18051d500` invokes sensor virtual slot +0x08 for each active registered sensor; `FUN_18050b770` confirms the relevant sensor vptr but does not expose its entries. The Ghidra Listing/Data export of `fs::MSKinectSensor::vftable` is still mandatory to resolve the target.
 - `FUN_18051c4c0` calls `FUN_18051bf60` with an apparent fifth stack argument `0xfffffffffffffffe`; the worker constructor's exported prototype only declares four parameters and does not consume that extra value in its pseudocode body. Record the exact call-site operand, but do not assign it semantic meaning without raw call-site disassembly and ABI validation.
 - No native adapter code, compilation, or runtime test was performed. Keep the overall planning estimate at ~55%.
+
+
+## Correlation of original Kinect stream selectors with RGB-D buffers — 2026-11-28
+- Cross-checked `FUN_18050f000`, `FUN_18050b880`, and the complete `FUN_180510d40` producer body in `coso.pseudo.part-047`.
+- The first device stream configuration call uses selector 4 and mode field at helper +0x28. The corresponding helper buffer at +0x30 is allocated at two bytes per pixel by `FUN_18050b880`; `FUN_180510d40` reads it as `ushort`, shifts each sample right by 3, converts it to float, and installs the result as the `Image<float,1>` depth plane via `FUN_180524190`.
+- The second device stream configuration call uses selector 1 and mode field at helper +0x2C. Its helper buffer at +0x38 is allocated at four bytes per pixel; `FUN_180510d40` reads four source bytes per pixel, reorders bytes 2,1,0 into a three-channel destination, and installs it as `Image<unsigned_char,3>` color via `FUN_180525a80`.
+- Therefore the strongest evidence-based mapping is **selector 4 → depth stream/buffer (+0x30)** and **selector 1 → color stream/buffer (+0x38)**. This mapping is supported by allocation sizes and actual downstream consumers, not merely by naming. Exact SDK enum names, source pixel format, and physical depth units remain unverified.
+- The original acquisition chain is now linked across constructor defaults/mode fields, SDK stream configuration, buffer allocation, depth/color conversion, RGBDFrame plane setters, and `FUN_18051a3a0` processing. This materially reduces uncertainty in the original producer contract, but does not implement the libfreenect2 adapter or prove the sensor virtual method at +0x08.
+- No build or runtime test was performed; keep overall planning estimate ~55%.
