@@ -136,3 +136,12 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 5. Relate the two callbacks/signals initialized by `FUN_18051bf60` (`FUN_18051cdb0`, `FUN_18051ce20`) to sensor start/stop/update lifecycle.
 6. Keep vtable slot assumptions provisional until the actual read-only pointer arrays or xrefs are available.
 7. Preserve ~55% estimate: this is framework reverse-engineering progress, not native bridge implementation or testing.
+
+
+## SensorDriver dispatch narrowed to MSKinect update — 2026-11-28
+1. Confirm from Ghidra's read-only data that `fs::MSKinectSensor::vftable[1]` (byte offset +0x08 after the first entry) points to `FUN_180510d40` or an adjustor/thunk that reaches it.
+2. Find registry insert/remove helpers for the collection walked by `FUN_18051d500`; establish who registers the MSKinectSensor and how shared ownership protects it during dispatch.
+3. Trace calls that schedule/trigger `FUN_18051d500` and the SensorDriverThread start/stop methods. Keep the periodic pass distinct from queued callback execution until proven linked.
+4. Confirm destructor/shutdown ordering: stop device streams (`FUN_18050fac0`), stop/join generic driver thread, unregister sensor, then release helper buffers; verify actual order in call paths before implementing.
+5. Design libfreenect2 producer/consumer integration around the update contract: valid synchronized RGB+depth pair, stable buffer lifetime through conversion/ingest, correct timestamps, and no lock inversion.
+6. Keep ~55% global estimate unchanged until code implementation/build/testing occurs.
