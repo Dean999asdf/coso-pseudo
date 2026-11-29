@@ -1351,3 +1351,14 @@ Interpretation / limits:
 - No ABI slots, callback member identities, Thread start/stop/join semantics, or native plugin implementation are newly proven. No Ghidra exporter was executed. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
 
 Next: identify the call site(s) that invoke the +0xD0 implementation (state +0xE0), recover the two callback thunk machine-code bodies/member pointers, and inspect the MSKinectSensorDriver vtable QWORDs. Then trace the explicit driver/thread start path and base Thread teardown before designing replacement lifecycle.
+
+
+## 2026-11-29 — Driver status-message signal identified
+
+Follow-up inspection of FUN_180506250 and its two error branches established another signal role. When Kinect SDK enumeration fails or no compatible device is found, FUN_180506250 calls FUN_180504760 with the implementation holder at driver-state +0x120 and a string message. FUN_18051c1d0 establishes that this holder belongs to state signal +0x110, whose type is signal<void(const std::string&)>.
+
+The messages include “No MS Kinect SDK compatible 3D sensor available. Please attach a Kinect for Windows ...”. Therefore +0x110 is demonstrably used as a user-facing status/error-message signal in the legacy Kinect driver. This does not identify the two zero-argument worker callbacks or the +0xD0 emitter.
+
+This also distinguishes the two signal-dispatch helpers: FUN_1805049e0 is used with void() signal implementation holders (+0x60 for state signal +0x50 in the discovery-success path; +0xA0 for state signal +0x90 in periodic worker loops), while FUN_180504760 is used with the string-argument signal implementation holder (+0x120 for state signal +0x110). Keep all remaining signal semantics provisional unless their call sites show the emitted arguments and context.
+
+No source/build/runtime milestone; overall estimate remains ~55%.
