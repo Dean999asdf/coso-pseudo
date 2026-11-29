@@ -266,3 +266,23 @@ Nota de corrección: las entradas históricas que atribuían a FUN_1805049e0 el 
 - FUN_1804fee90 crea el objeto shared_ptr y llama al constructor derivado.
 - Queda enlazado el worker genérico previamente analizado con el driver Kinect real. Las vtables concretas aún requieren recuperación de .rdata/RTTI.
 - Progreso global permanece ~55%; todavía no hay plugin nativo implementado, compilado ni probado.
+
+
+## Authoritative correction — native libfreenect2 route (2026-11-28)
+
+The earlier sections above that describe OpenNI2 as the selected route are historical and superseded. The authoritative architecture is the native path recorded in NEXT_STEPS.md:
+**Kinect v2 → libfreenect2 → native FaceShift plugin → original FaceShift RGB-D processing.**
+OpenNI2, freenect2-openni2.dll, NiViewer, and Unity are explicitly out of scope.
+
+### Current estimate and first-build readiness
+- Overall project planning estimate remains **~55%**; this is not a measure of source code completion.
+- Reverse-engineering of the MSKinect sensor/driver lifecycle, RGB-D producer path, and synchronization is substantial, but the exact FaceShift plugin ABI/factory/export boundary and sensor vtable dispatch are not yet closed.
+- Native bridge implementation: **0%**.
+- FaceShift-loadable plugin build: **0%**.
+- Integration/runtime validation: **0%**.
+- A standalone libfreenect2 adapter/probe could be compiled independently, but that would not yet count as a FaceShift plugin build.
+- First FaceShift plugin build gate: establish the exact plugin entry/factory ABI and required runtime dependencies; map the sensor update/frame handoff sufficiently to preserve the original RGBDFrame path; create a separate x64 native project with correct exports and link dependencies.
+- Next concrete reverse-engineering priorities: obtain the MSKinectSensor vtable pointer array and plugin factory/export contract; finish acquisition worker ownership/shutdown; verify actual libfreenect2 frame formats, strides, depth units, timestamps, and calibration before conversion.
+- No native source implementation, FaceShift plugin build, or runtime integration test has been completed as of this update.
+
+This section supersedes conflicting historical route descriptions above. Preserve those entries as session history, not current instructions.
