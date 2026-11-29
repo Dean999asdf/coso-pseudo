@@ -553,3 +553,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - For each 0x210-byte camera record, the remap outputs are stored at +0x1A0, +0x1C0, and +0x1E0. Their camera-parameter inputs originate from blocks beginning at +0x08, +0x90, and +0x118.
 - Three independent parameter/state values are passed into the remap-grid builder, and three flag bits gate generation. This establishes three separately configurable remap paths, but not their semantic stream labels.
 - Overall estimate remains **~55%**. This is reverse-engineering progress; production adapter implementation, plugin ABI, complete calibration mapping, and runtime/hardware validation remain outstanding.
+
+
+## 2026-11-29 — Remap storage ownership and record layout confirmed
+
+- The 0x210-byte camera record owns three vector-like remap objects beginning at +0x1A0, +0x1C0, and +0x1E0. Their data pointers are at +0x1A8, +0x1C8, and +0x1E8; the record destructor frees all three buffers.
+- Each remap object stores grid width/height and an allocated width×height array of 8-byte entries (int16 x, int16 y, four uint8 weights).
+- This confirms the storage and lifetime model, but not which camera stream each of the three paths represents or where the tables are consumed. Overall estimate remains **~55%**.
