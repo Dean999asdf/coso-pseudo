@@ -561,3 +561,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Queue destructor FUN_18051c8b0 calls FUN_18051cce0 to destroy pending tasks and release their sensor shared_ptrs. Prove worker termination/join occurs before this drain in the real call graph.
 5. Keep device enumeration stop FUN_180506be0 distinct from sensor stream stop FUN_18050fac0; establish their call order from callers/XREFs.
 6. Do not implement teardown until base thread stop/join, callback disconnection, queue draining, registry erase, and device/stream stop ordering are all established. Overall estimate remains ~55%.
+
+
+## Immediate next reverse-engineering tasks — 2026-11-29
+1. Recover the bodies/call targets behind `LAB_18051d9f0` and `LAB_18051da00`; correlate them with emissions of driver-state signals +0x50 and +0xD0.
+2. Recover the actual `fs::Thread` vtable/constructor/destructor dispatch and the `fs::SensorDriverThread::vftable` QWORD array. Do not infer join/stop semantics from destructor call order.
+3. Locate signal emission call sites for the seven driver-state signals and map their lifecycle meaning.
+4. Continue tracing sensor registry removal and device stop order; then close the plugin factory/interface ABI with Ghidra .rdata/RTTI/Listing exports.
+5. Only after those contracts are sufficiently established, begin the separate x64 MSVC native plugin implementation around the existing libfreenect2 adapter scaffold.
+
