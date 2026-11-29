@@ -71,16 +71,24 @@ int main() {
     assert(sync.publish_depth(depth));
     assert(sync.try_take());
 
-    // The full signed timestamp range has an unsigned absolute delta of UINT64_MAX.
+    // Unsigned absolute-delta arithmetic remains correct across the full
+    // signed range. max-1 is accepted; UINT64_MAX equals the threshold and
+    // must be rejected by the strict FaceShift predicate.
     FramePairSynchronizer extremes(std::numeric_limits<std::uint64_t>::max());
     depth.timestamp = std::numeric_limits<std::int64_t>::min();
-    color.timestamp = std::numeric_limits<std::int64_t>::max();
+    color.timestamp = std::numeric_limits<std::int64_t>::max() - 1;
     assert(extremes.publish_depth(depth));
     assert(extremes.publish_color(color));
     auto extreme_pair = extremes.try_take();
     assert(extreme_pair);
     assert(extreme_pair->timestamp_delta_abs ==
-           std::numeric_limits<std::uint64_t>::max());
+           std::numeric_limits<std::uint64_t>::max() - 1);
+
+    extremes.reset();
+    color.timestamp = std::numeric_limits<std::int64_t>::max();
+    assert(extremes.publish_depth(depth));
+    assert(extremes.publish_color(color));
+    assert(!extremes.try_take());
 
 
     // Shared uint32 clock extension across rollover and a late pre-wrap frame.
