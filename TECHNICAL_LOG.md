@@ -1324,3 +1324,13 @@ Implementation correction:
 - The same factors are also forwarded into `FUN_180514de0`, `FUN_180515030`, and `FUN_180515280` alongside corresponding boolean settings at `+0x150`, `+0x190` (400 decimal), and `+0x170`. This ties each boolean/scale pair to per-input processing paths, but does not yet prove RGB/depth/IR identities.
 - `FUN_180521c80` reads a single byte from the synchronized value object; it is a boolean-like setting getter. The three distortion-copy mode checks at `+0x150/+0x170/+0x190` therefore retrieve synchronized boolean settings, not raw flags embedded in the camera record.
 - This resolves the scalar semantic question at the API/dataflow level. It does not establish numeric defaults, allowed ranges, setting labels, or the downstream consumers of the generated remap tables.
+
+
+## 2026-11-29 — Cross-branch synchronizer boundary reconciliation
+
+- Repository audit found a real branch divergence: `work/2026-11-29-remap-sync` already used the strict FaceShift timestamp predicate `delta >= max_delta`, while `research/remap-grid-followup-2026-11-29` still used `delta > max_delta`.
+- Updated `adapter/FramePairSynchronizer.hpp` on this research branch to reject equality, matching the recovered FaceShift condition that the timestamp delta must be strictly less than the threshold. Commit: `6ef2506c4254a630a75bbf81b8fddb3b3557318b`.
+- Added a regression case to `adapter/tests/FramePairSynchronizerTests.cpp`: a pair at exactly the threshold is rejected; a replacement depth frame one tick closer is accepted. Commit: `e50f96252dcb11fefebecddb7dcb84b922787788`.
+- This is a source-level correction and test addition only. The test has NOT been compiled or executed in this session; do not report it as passing.
+- No FaceShift ABI, remap geometry, libfreenect2 runtime, or plugin-build milestone changed. No original DLL, source evidence, or Release V1.0 was modified.
+- Next verification: clean-checkout the research branch, inspect the exact updated files, run the portable CMake/CTest suite with assertions enabled, then compare the adapter sources across the two research branches before consolidating work.
