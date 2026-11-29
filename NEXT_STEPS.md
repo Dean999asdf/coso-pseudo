@@ -1,4 +1,4 @@
-> **CURRENT SESSION ANCHOR (~55%):** Continue the native Kinect v2 → libfreenect2 → FaceShift plugin path. OpenNI2 and Unity are excluded. Older OpenNI2 tasks below are historical and must not be executed. No native bridge implementation/build/integration test has been completed yet. The active task is acquisition-worker lifecycle and depth/color stream identification.
+> **CURRENT SESSION ANCHOR (~55%):** Continue the native Kinect v2 → libfreenect2 → FaceShift plugin path. OpenNI2 and Unity are excluded. Older OpenNI2 tasks below are historical and must not be executed. Experimental adapter primitives and portable tests exist, and the listener compiles against upstream libfreenect2 v0.2.0 headers; the production acquisition worker, linked SDK validation, FaceShift plugin build, and runtime integration remain incomplete. Active tasks: acquisition-worker lifecycle and depth/color stream identification.
 
 # Next Steps — FaceShift Kinect v2
 
