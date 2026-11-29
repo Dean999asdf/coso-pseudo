@@ -556,3 +556,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Continue with raw binary data: locate initialization/xrefs for `DAT_1805cbb30`, `DAT_1805cbb34`, `DAT_1805cbb40`, and `DAT_1805ce9c0`; the adjacent camera setup proves multiple geometric uses, not numeric values.
 3. Find the owner of `FUN_18051b5b0` by tracing constructor/destructor and RTTI references; then locate actual call sites and inspect the three map consumers.
 4. Do not write a production remap quantizer until exact global values, rounding/weight-sum behavior, and consumer semantics are established.
+
+
+## 2026-11-29 — Direct caller search outcome
+
+1. Direct text search across available pseudocode chunks 001–052 found no callsite for `FUN_18051b5b0` outside its definition. Treat this as an incomplete-corpus/indirect-dispatch possibility, not proof of dead code.
+2. Export Ghidra XREFs/call graph for address 0x18051b5b0 (and 0x18051bab0), including data references and thunk/function-pointer targets; do not rely solely on decompiler text search.
+3. Trace constructor/destructor and RTTI for the state object accessed by `FUN_18051b5b0`, especially the vector at its camera-record container and state offsets +0x90/+0xd0/+0x110 and flags +0x150/+0x170/+0x190.
+4. Resolve the actual repository path/ref for `fs-1_MSKinectSensorPlugin.dll.c`; the root path on the current work branch returned 404. Do not assume the source is absent from all branches or rename it without listing evidence.
