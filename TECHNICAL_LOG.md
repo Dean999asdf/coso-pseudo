@@ -628,3 +628,35 @@ Esta tanda fue solo auditoría de evidencia disponible. No se modificó código 
 ### Próxima acción mínima
 
 Obtener de Ghidra, en export separado y pequeño: (1) las entradas iniciales de `fs::MSKinectSensor::vftable`; (2) las entradas de `fs::SensorDriverThread::vftable`; (3) referencias cruzadas al constructor `FUN_18050b770` y a `FUN_180503a10`; (4) Listing/código de `fs::Thread::~Thread` y su dispatch de start/stop. Con esos datos se puede cerrar el mapa virtual/lifecycle y pasar al contrato de integración sin adivinar.
+
+
+## 2026-11-28 — Qt plugin ABI and FaceShift interface identification
+
+Source: coso.pseudo.part-047, fetched from the repository's default branch and inspected directly. No original DLL was modified and no build/runtime test was performed.
+
+### Loader exports confirmed
+
+- qt_plugin_instance at 0x1804FFBD0 is present as a named function. It lazily allocates 0x88 bytes and constructs the plugin object through FUN_1804fef70, caching the QObject pointer with QMetaObject::changeGuard.
+- qt_plugin_query_verification_data at 0x1804FFC50 returns exactly: pattern=QT_PLUGIN_VERIFICATION_DATA; version=4.8.6; debug=false; buildkey=Windows x64 msvc release full-config.
+- This establishes the original plugin's Qt plugin entrypoint and its Qt build-compatibility fingerprint. It does not, by itself, prove that a replacement built with a different Qt ABI or toolchain will load.
+
+### FaceShift interface identity confirmed
+
+- FUN_1804fef70 constructs a QObject at the object base and initializes an fs::SensorPlugin subobject at +0x10 using FUN_180513440; it then installs fs::MSKinectSensorPlugin::vftable at both subobject addresses.
+- The plugin metadata strings include name Microsoft Kinect Sensor Plugin and description The plugin to connect to Microsoft Kinect sensors. A third three-character metadata string is sourced from DAT_1805c9c2c; its literal value was not resolved here.
+- FUN_180513390 (Qt metacast path) accepts the names fs::MSKinectSensorPlugin, SensorPlugin, and com.faceshift.Plugin.SensorPluginInterface. For SensorPlugin and that interface IID it returns param_1 + 0x10, identifying the interface subobject offset.
+- Therefore the plugin contract is not merely a generic C factory: it is a Qt plugin instance exposing FaceShift's SensorPlugin interface under IID com.faceshift.Plugin.SensorPluginInterface.
+- Full fs::SensorPlugin virtual method list, vtable targets, required Qt headers/libraries, and the exact compiler/runtime compatibility still need to be recovered. Do not fabricate method prototypes.
+
+### Worker/sensor constructor evidence rechecked
+
+- FUN_18051bf60 constructs fs::SensorDriverThread: it constructs the fs::Thread subobject at worker +0x28, installs fs::SensorDriverThread::vftable, stores a driver reference at +0x38 and a 32-bit parameter at +0x40, and initializes two callback/connection objects at +0x48 and +0x58.
+- FUN_18051d7e0 and FUN_18051d990 are two substantial worker-loop routines. They obtain work through a queue object's virtual slot +0x10, execute/release type-erased callables, and emit/dispatch the idle signal path through FUN_1805049e0. Which routine is the actual thread entrypoint remains unconfirmed.
+- FUN_18051d6c0 increments a counter, signals a condition variable, and enqueues a callable under mutexes; FUN_18051d500 walks registered sensors and calls sensor virtual slot +0x08 when the sensor enabled gate is set.
+- The wrapper FUN_18051c960 calls the fs::Thread::~Thread thunk, but the actual destructor/jump-table body is not recovered. Do not assume join/detach/stop behavior.
+
+### Consequence for implementation
+
+The plugin ABI investigation is materially narrowed: target the Qt 4.8.6 plugin mechanism and FaceShift SensorPlugin IID/interface, not a guessed export-only C ABI. Before writing the class implementation, recover the complete SensorPlugin interface vtable/method signatures and identify the Qt 4.8.6 x64 MSVC headers/import libraries or compatible exact ABI. Continue separately with the sensor vtable and worker shutdown contract.
+
+No plugin source code, compilation, or runtime validation was completed in this audit. Overall estimate remains ~55%; implementation/build/runtime milestones remain incomplete.
