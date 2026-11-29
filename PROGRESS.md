@@ -621,3 +621,8 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Confirmed at compile time: listener inheritance/callback signature, `Frame::Type`, `Frame::Format`, status/timestamp fields, and the test translation unit are compatible with that header revision.
 - Not verified: link against the actual SDK library, run the listener test executable, actual Kinect callback timing/storage, Windows/MSVC build, FaceShift loader ABI, or tracking.
 - Overall estimate remains **~55%**; no integration milestone was crossed.
+
+
+## Reverse-engineering update — 2026-11-29
+- Recovered additional `MSKinectSensorDriver`/base `SensorDriver` object-layout evidence from constructor and destructor pseudocode: base-owned configuration pointer at `+0x08), worker at `+0x10), derived extra member at `+0x18); worker's embedded Thread begins at `+0x28).
+- This narrows the lifecycle investigation but does not yet identify virtual slot indices, the sensor's full vtable, or the FaceShift frame-consumer ABI. No percentage increase: global estimate remains **~55%**.
