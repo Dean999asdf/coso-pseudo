@@ -9,6 +9,7 @@ import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.Symbol;
+import ghidra.program.model.symbol.SymbolIterator;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,14 +32,18 @@ public class ExportThreadTeardown extends GhidraScript {
             long value = ((Long) target[1]).longValue();
             int count = ((Integer) target[2]).intValue();
             Address address = toAddr(value);
-            println("\n===== " + label + " @ " + address + " =====");
+            println("\\n===== " + label + " @ " + address + " =====");
             Function f = getFunctionAt(address);
             if (f == null) f = getFunctionContaining(address);
             println("Function: " + (f == null ? "<none>" :
                 f.getName() + " [" + f.getEntryPoint() + " - " + f.getBody().getMaxAddress() + "]"));
             Data data = getDataAt(address);
             if (data != null) println("Data: " + data);
-            for (Symbol s : getSymbols(address)) println("Symbol: " + s.getName() + " [" + s.getSymbolType() + "]");
+            SymbolIterator symbols = currentProgram.getSymbolTable().getSymbols(address);
+            while (symbols.hasNext()) {
+                Symbol s = symbols.next();
+                println("Symbol: " + s.getName() + " [" + s.getSymbolType() + "]");
+            }
             if (count > 0) dump(address, count);
             println("Incoming references:");
             Set<String> seen = new HashSet<String>();
@@ -50,7 +55,7 @@ public class ExportThreadTeardown extends GhidraScript {
                 if (seen.add(key)) println("  " + from + " " + ref.getReferenceType() + " from " + ownerName);
             }
         }
-        println("\n=== Export complete. Do not infer stop/join semantics from names alone. ===");
+        println("\\n=== Export complete. Do not infer stop/join semantics from names alone. ===");
     }
 
     private void dump(Address start, int count) throws Exception {
