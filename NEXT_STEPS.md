@@ -652,3 +652,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - Added `analysis/ExportWorkerLifecycle.py` to dump disassembly and incoming references for `LAB_18051d9f0`, `LAB_18051da00`, `fs::Thread::~Thread` thunk address `0x18051c820`, worker-loop candidates, dispatch, queue enqueue and lifecycle functions. Run it in Ghidra and commit its output before making lifecycle claims.
 - The old top-level anchor saying stream identity is an active task is superseded: depth/color role is already high-confidence (`FUN_18050f3e0` depth, `FUN_18050f2e0` color). Current gate is raw vtable/RTTI, callback target, and Thread stop/join proof.
 - Do not implement shutdown or virtual dispatch from inferred destructor order. No code build or runtime integration milestone; retain ~55%.
+
+
+## 2026-11-29 — Subscription mapping refined
+- SensorDriverThread creates connection holders at full object offsets +0x48 and +0x58.
+- First connection subscribes to driver-state signal at state +0x50 via `FUN_18051cdb0`; second subscribes to state +0xD0 via `FUN_18051ce20`. Both use a callback closure passed to `FUN_1805194b0` and stored through `FUN_1805158d0`.
+- The callback RTTI says the closure is a zero-argument `fs::SensorDriver` member bind. Actual member-function pointers are still in LAB_18051d9f0 / LAB_18051da00 and require disassembly.
+- Next: export the thunk bytes/disassembly and find emitters of state +0x50/+0xD0; separately resolve Thread destructor's indirect target and vtable. No lifecycle implementation until stop/join order is proven.
