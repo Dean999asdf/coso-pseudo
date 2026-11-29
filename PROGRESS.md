@@ -568,3 +568,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Removed the Python/PyGhidra exporter files; Python is no longer required for these two analysis tasks.
 - The Java scripts are committed but still require execution in the user's installed Ghidra. This is a tooling improvement only: reverse-engineering evidence, native plugin implementation, Windows build, FaceShift load, and Kinect runtime milestones are unchanged.
 - Overall planning estimate remains ~55%.
+
+
+## 2026-11-29 — Java Ghidra export executed successfully
+
+- Both Java exporters ran successfully in the user's Ghidra session and their full outputs are archived in `analysis/`.
+- RTTI resolves `0x1805cd3d8` to `fs::SensorDriverThread` (base `fs::Thread`); the three vtable entries and two callback-thunk data movements are documented in `analysis/GHIDRA_EXPORT_REVIEW_2026-11-29.md`.
+- Worker lifecycle is not fully resolved: exact virtual entry semantics and imported Thread destructor target still need investigation.
+- Updated the worker exporter to collect the vtable +0x08 entry and a longer worker-loop disassembly. Native bridge implementation/build/hardware milestones unchanged; overall remains ~55%.
