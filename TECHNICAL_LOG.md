@@ -1136,3 +1136,14 @@ Inspected the committed pseudocode directly in `coso.pseudo.part-047` and `coso.
 - Re-ran the corrected reconstructed test under GCC C++17 + AddressSanitizer + UndefinedBehaviorSanitizer: PASS. The GitHub test file was updated, but the repository's Windows build/test workflow has not been run.
 - No plugin implementation or binary was changed; no FaceShift load or Kinect runtime test was performed. Overall planning estimate remains ~55%.
 - Next: obtain raw Ghidra .rdata QWORD/vtable and RTTI evidence for fs::SensorDriverThread, fs::Thread, fs::MSKinectSensor, and nested device interface; this is still the blocker to implementing a safe lifecycle/ABI-compatible native plugin.
+
+
+## 2026-11-29 — libfreenect2 v0.2.0 RGB/depth timestamp provenance
+
+Sources inspected directly through the GitHub connector at upstream release commit 83f88b4 (libfreenect2 v0.2.0): include/libfreenect2/frame_listener.hpp, src/rgb_packet_processor.cpp, and src/depth_packet_processor.cpp.
+
+- The v0.2.0 public Frame struct declares timestamp as uint32_t and documents its unit only as roughly/exactly 0.1 millisecond. Do not import the 0.125 ms unit documented by newer upstream master into the user's pinned v0.2.0 build.
+- The RGB processor assigns frame->timestamp = packet.timestamp. The depth processor assigns depth_frame->timestamp = packet.timestamp and also copies packet.timestamp to the IR frame. Thus RGB and depth frame timestamps originate from the same packet.timestamp field in the same release's processing path; this is strong evidence that the two streams are comparable on the Kinect device timeline.
+- This supports using one shared TimestampUnwrapper32 instance for both color and depth callbacks, rather than independent unwrap states or host callback-arrival times. The existing adapter comment requiring one shared instance is directionally correct.
+- Exact tick duration, timestamp source generation, wrap/reset behavior at device restart, and the numeric FaceShift tolerance DAT_1805cbb70 remain unresolved. Keep tolerance configurable in raw device ticks; do not convert to milliseconds or choose a hard-coded threshold until packet timestamp production and the original threshold are recovered.
+- No plugin source or binary changed in this investigation. This is upstream source inspection, not a live Kinect timestamp capture or Windows integration test.
