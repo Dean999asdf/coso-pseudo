@@ -70,3 +70,27 @@ Read TECHNICAL_LOG.md and NEXT_STEPS.md before continuing. Update this file when
 - Added the evidence and next actions to TECHNICAL_LOG.md and NEXT_STEPS.md.
 - Latest commit for this batch: 13cd0648c9f089f766be0f50993a736de212dd82.
 - No original binary, Release V1.0, or working libfreenect2 setup was modified.
+
+## Recalibrated end-to-end estimate — 2026-11-28
+
+**Current estimate: approximately 35% of the complete Kinect v2 → libfreenect2 → OpenNI2 → FaceShift tracking goal.** This replaces the previously communicated ~60% as the current planning estimate; 60% remains a historical estimate from an earlier session, not a verified completion metric.
+
+Basis:
+- Hardware + libfreenect2 RGB/depth capture: verified by user in Protonect.
+- FaceShift reverse-engineering: substantial partial progress; generic depth assertion and an original RGBDFrame producer path are now identified.
+- OpenNI2 bridge enumeration/stream negotiation: not verified in the recovered evidence.
+- FaceShift device enumeration and stable RGB/depth delivery: not demonstrated.
+- Sustained facial tracking and reproducible final configuration: not demonstrated.
+
+This is an end-to-end milestone estimate, not a measure of how much source analysis has been completed. Do not increase it merely because more pseudocode has been inspected.
+
+## Producer-path finding — 2026-11-28
+- Inspected FUN_180510d40 in coso.pseudo.part-047.
+- It creates a shared fs::RGBDFrame through FUN_180509550, builds a depth image from the sensor helper buffer at offset +0x30 (16-bit samples converted to float using sample >> 3), builds a color image from helper buffer +0x38 (four-byte source pixels copied/reordered into three-byte output), assigns both to the frame through FUN_180524190 and FUN_180525a80, then calls FUN_18051a3a0(param_1,&local_1a0,3).
+- FUN_180509550 allocates a shared object and invokes FUN_180524440, whose constructor sets fs::RGBDFrame::vftable. This confirms the concrete frame class used by this producer.
+- FUN_180524190 routes data into the RGBDFrame internal member at frame +0x20 +0x60; FUN_180525a80 routes data into frame +0x20 +0xe8. Their lower-level helper semantics and exact virtual getter mapping still require confirmation.
+- The depth conversion is directly visible in the producer: each ushort is shifted right by 3 and stored as float. Do not infer units or physical calibration from this alone.
+- The color path visibly writes source bytes in order 2,1,0 into the three-byte destination. This is channel reordering evidence, not enough by itself to label the source as a particular FOURCC/pixel format.
+- This materially narrows the original invalid-depth investigation: inspect stream-validity and buffer-population conditions in FUN_180510d40, and map the RGBDFrame virtual getter +0x40 to the depth storage populated by FUN_180524190.
+- Important limitation: Ghidra's exported prototypes for some functions omit arguments visible at call sites. Treat the apparent one-argument signatures of FUN_180524190 / FUN_180525a80 as incomplete until their Listing/calling convention is checked.
+- No plugin code was written, compiled, or runtime-tested in this update. No original binary or Release V1.0 was modified.
