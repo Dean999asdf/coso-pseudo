@@ -654,3 +654,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - FUN_18051a3a0 performs per-sensor identity/timestamp handling, uses GlobalClockSynchronizer, consults stream/configuration methods, applies stream-specific helpers, and ultimately retrieves the image queue at config +0x28 and calls its virtual +0x08 enqueue method with a shared object.
 - This establishes the FaceShift-facing integration target beyond FrameListener and plane conversion. The exact sensor vtable and queued object/RGBDFrame ABI are still unresolved.
 - No native plugin build/load or Kinect hardware milestone. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Higher-level frame grouping distinguished from RGB-D pairing
+- FUN_18051a3a0's image-queue path uses a shared queue object and invokes its +0x08 method with a shared frame-side object; a batch counter triggers a bound fs::Sensor callback through FUN_18051b190.
+- FUN_180522f80 performs a separate higher-level matching/grouping operation: it checks sensor stream-availability methods and compares timestamp-like values from sensor vtable +0xA8 against a configured tolerance. It is not the same operation as pairing Kinect v2 color and depth callbacks.
+- Architectural implication: keep the adapter's per-device color/depth pairing separate from FaceShift's multi-sensor/frame grouping layer.
+- Exact queue payload, sensor vtable and scheduler behavior remain unresolved. Overall estimate stays **~55%**.
