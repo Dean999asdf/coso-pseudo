@@ -369,3 +369,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. For the libfreenect2 adapter, preserve independent depth/color readiness and timestamps, copy or retain frame data with explicit ownership, and synchronize into the FaceShift frame only when the original producer's readiness conditions are satisfied.
 5. Obtain Ghidra `.rdata` pointer arrays and XREFs to resolve the device interface slots (+0x28, +0x38, +0x48, +0x50, +0x60), `fs::MSKinectSensor::vftable` slot +0x08, and sensor slot +0x10.
 6. Do not increase the overall ~55% estimate before adapter implementation, compilation, FaceShift loading, and runtime validation.
+
+
+## RGB-D staging scaffold — follow-up (2026-11-28)
+
+1. Compile adapter/FramePairSynchronizer.hpp with the target compiler in C++17 mode; add unit tests for stride padding, truncated payloads, integer overflow, out-of-order arrivals, equal timestamps, stale depth/color replacement, and tolerance boundaries.
+2. Confirm the timestamp clock/domain and units used by libfreenect2's depth and color frames before choosing max_delta; do not copy the original Kinect plugin's threshold without proving compatible units.
+3. Add a thin libfreenect2 listener adapter that constructs PlaneView from actual frame metadata (width, height, bytes_per_pixel, timestamp and verified row layout) and publishes copied data. Keep depth and color dimensions independent.
+4. Add explicit format-specific conversion only after verifying libfreenect2 0.2.0 frame layouts and the FaceShift consumer's expected plane semantics. Do not treat the legacy ushort >> 3 as a valid conversion for libfreenect2 float depth.
+5. Keep FaceShift ABI work blocked on Ghidra .rdata exports: fs::SensorPlugin, fs::SensorPluginInterface, fs::MSKinectSensorPlugin, fs::MSKinectSensor, and fs::SensorDriverThread vtables plus RTTI/XREFs.
+6. No percentage increase until the scaffold compiles/tests and a real FaceShift-loadable plugin is implemented and integrated.
+
