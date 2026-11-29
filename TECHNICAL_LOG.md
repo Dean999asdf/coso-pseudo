@@ -227,3 +227,34 @@ Source: direct inspection of coso.pseudo.part-047 and coso.pseudo.part-048.
 - FUN_18052ad00 and FUN_18052ab60 are the accessor update paths used by the depth and color setters respectively. Both inspect the current accessor and, when it supports modification, call its virtual update method at offset +0x20. Otherwise they log an assertion-like release error and create a replacement accessor.
 - Both accessor helpers begin with a null-shared-pointer check (*param_2 == 0) and call FUN_180528bf0 before returning. The exact effect of that helper and whether it clears, preserves, or invalidates an existing plane remains to be resolved.
 - Confidence: image element types are directly confirmed by the shared_ptr control-block vtable names. Do not infer physical depth units, OpenNI2 source format, or null-plane semantics from these types alone.
+
+
+## Architecture correction — native libfreenect2 plugin is the selected route (2026-11-28)
+**Authoritative project architecture: Kinect v2 → libfreenect2 → native FaceShift sensor plugin.** Do not pursue OpenNI2, freenect2-openni2.dll, NiViewer, or Unity. Any earlier OpenNI2 route notes are retained only as historical investigation and are not current requirements.
+
+### Recovered prior-session design state
+The user explicitly selected path B: implement a native FaceShift plugin that consumes libfreenect2 directly while preserving FaceShift's existing downstream frame processing. Prior-session estimate was ~55%:
+- MSKinect architecture: ~85%.
+- Buffers/synchronization: ~80%.
+- Native libfreenect2 bridge design: ~70%.
+- Native bridge implementation: 0%.
+- Integration testing: 0%.
+
+### Acquisition and synchronization routines
+- FUN_18050f3e0 waits on event handle at param_1[3]; FUN_18050f2e0 waits on a separate event at param_1[4].
+- Each routine invokes a device virtual method at vtable offset +0x48 to obtain a frame/accessor, then invokes an accessor method at +0x28 to retrieve payload metadata/data.
+- If the returned accessor reports data available, each routine copies the payload into a distinct helper-owned buffer (param_1[6] vs param_1[7]), sets a distinct ready flag (byte offset +0x40 vs +0x41), stores metadata and a timestamp/frame token. Verify exact byte offsets in Listing before coding because decompiler pointer indexing can be misleading.
+- Both release the accessor through virtual slot +0x38 and release the acquired device frame through device virtual slot +0x50.
+- Do not label which routine is depth vs color until checking concrete device stream configuration/callers; the two routines are structurally parallel.
+- FUN_180510990 coordinates the two acquisition paths. It chooses wait timeout 0x33 or 0x11 depending on timestamp ordering, retries the other stream if the first timed wait fails, and returns success only when timestamp delta is below DAT_1805cbb70 and both ready flags at helper offsets +0x40 and +0x41 are nonzero.
+- FUN_180510d40 consumes the paired buffers and constructs the original fs::RGBDFrame, then calls generic processing FUN_18051a3a0. This establishes the intended replacement seam: replace the original acquisition/device-specific side with libfreenect2 while preserving the existing FaceShift frame construction/processing where compatible.
+- FUN_18050fb20 is called from FUN_180510d40 when a helper state flag is set; it updates camera geometry/calibration-related values and derives configured output dimensions from settings. Its full role should be understood before reusing or bypassing it.
+- Exact stream identity, timestamp units, frame metadata layout, and precise offsets affected by compiler/decompiler pointer indexing remain to be confirmed from Listing and call sites.
+- Keep the original ushort >> 3 depth conversion and BGR-like byte reorder as observations of the legacy producer, not yet a proven libfreenect2 conversion recipe. Kinect v2 libfreenect2 depth arrives in a different representation; design explicit conversions only after verifying units and target calibration.
+
+### Native bridge implementation implications
+- Use libfreenect2 listener/callback or equivalent acquisition to receive synchronized color/depth frames directly.
+- Preserve independent frame lifetimes until both are safely copied or referenced by FaceShift.
+- Match the legacy helper's expected output dimensions, pixel layout, timestamps, and readiness semantics, but do not assume 512x424 depth and 1920x1080 color can be copied directly into legacy 640x480 buffers.
+- Avoid blocking FaceShift's processing thread on USB acquisition; use a dedicated acquisition worker and bounded/latest-frame handoff only if compatible with the original lifecycle.
+- No native plugin source, binary, build, or runtime integration was completed in this update.
