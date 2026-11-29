@@ -21,6 +21,13 @@ TARGETS = [
     ("Second signal subscription helper", 0x18051ce20),
     ("Thread object cleanup", 0x18051c600),
     ("SensorDriver destructor", 0x18051c7b0),
+    ("MSKinectSensorDriver shared-pointer factory", 0x1804fee90),
+    ("MSKinectSensorDriver derived constructor", 0x180503a10),
+    ("MSKinectSensorDriver device discovery / registry update", 0x180506250),
+    ("MSKinectSensorDriver SDK interface release candidate", 0x180506be0),
+    ("MSKinectSensorDriver deleting destructor", 0x180504d60),
+    ("Boost.Signals2 void() dispatch helper", 0x1805049e0),
+    ("Boost.Signals2 string-signal dispatch helper", 0x180504760),
 ]
 
 def describe_function(a):
