@@ -673,3 +673,9 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 3. Trace all callers of `FUN_18051bf60` and inspect adjacent code for the explicit Thread start/run call. Its constructor sets up two signal subscriptions but does not visibly start the thread.
 4. Find emit/call sites for state signals +0x50 and +0xD0, then correlate them with the two thunk member-function pointers. Signal types are known (`void()`), meanings are not.
 5. Do not write shutdown, wakeup, or virtual dispatch code from the current pseudocode alone. No implementation/build/runtime milestone; retain ~55%.
+
+
+## 2026-11-29 — SensorDriver construction-chain follow-up
+- Inspect callers of `FUN_18051c4c0` and adjacent control flow for an explicit start/run operation on the newly allocated worker at SensorDriver +0x10 (state +0x08, worker +0x10 as implied by its construction stores).
+- Confirm the 1000 value's meaning by tracing worker context capture and raw parameter flow into the queue wait; for now call it only the configured worker field, not a proven timeout.
+- Export the SensorDriverThread and Thread vtables, callback thunk bytes, and Thread destructor target before selecting a worker loop or writing lifecycle code.
