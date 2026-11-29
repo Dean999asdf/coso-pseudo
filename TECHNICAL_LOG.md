@@ -1125,3 +1125,14 @@ Inspected the committed pseudocode directly in `coso.pseudo.part-047` and `coso.
 - `FUN_18051c6b0` destroys the driver's seven signal objects, queue/mutex-related state, and registered tree. `FUN_18051cce0` drains queued nodes and releases each queued callable and sensor shared ownership; it does not prove worker wakeup or join.
 - `FUN_18051d500` still establishes periodic sensor dispatch through virtual slot +0x08 while holding the registry mutex. The exact worker vtable entry and safe shutdown sequence remain unresolved.
 - No native plugin code, real libfreenect2 SDK build, FaceShift load, or hardware integration test was performed. Overall planning estimate remains ~55%.
+
+
+## 2026-11-29 — Adapter synchronizer test audit (local GCC/ASan/UBSan)
+
+- Fetched and inspected adapter/FramePairSynchronizer.hpp, adapter/TimestampUnwrapper32.hpp, and adapter/tests/FramePairSynchronizerTests.cpp from the repository. The staging code is ABI-independent and copies visible rows into owned storage; the pair comparator implements the recovered strict condition abs(delta) < tolerance.
+- Reconstructed the fetched headers and test source in a temporary local directory and compiled with GCC C++17 using -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -fsanitize=address,undefined. This is a host-side test of the fetched adapter code, not a Windows/MSVC plugin build.
+- The first run exposed a test expectation error, not a synchronizer defect: the test configured tolerance to UINT64_MAX but expected a timestamp delta exactly equal to UINT64_MAX to be accepted. That contradicts the strict FaceShift condition (delta >= tolerance is rejected).
+- Corrected adapter/tests/FramePairSynchronizerTests.cpp in commit ff53c9a75305c00ae3be3dbbd47d096901b0cf76: now explicitly verifies rejection at the exact UINT64_MAX boundary and acceptance at UINT64_MAX - 1, which also exercises full signed-range subtraction without overflow.
+- Re-ran the corrected reconstructed test under GCC C++17 + AddressSanitizer + UndefinedBehaviorSanitizer: PASS. The GitHub test file was updated, but the repository's Windows build/test workflow has not been run.
+- No plugin implementation or binary was changed; no FaceShift load or Kinect runtime test was performed. Overall planning estimate remains ~55%.
+- Next: obtain raw Ghidra .rdata QWORD/vtable and RTTI evidence for fs::SensorDriverThread, fs::Thread, fs::MSKinectSensor, and nested device interface; this is still the blocker to implementing a safe lifecycle/ABI-compatible native plugin.
