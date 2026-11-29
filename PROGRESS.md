@@ -455,3 +455,12 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Found concrete registration in `FUN_180506250`: create sensor, attach a shared driver reference through `FUN_18051b490`, then insert/update the driver's ordered tree keyed by `"Microsoft Kinect"` with the sensor shared_ptr. `FUN_18051d500` traverses this tree for periodic sensor dispatch.
 - Confirmed the worker queue stores `pair<shared_ptr<fs::Sensor>, function<void()>>`; enqueue helper `FUN_18051d6c0` increments count/signals and links a node. The worker's wait/pop and callback execution therefore hold sensor ownership across queued work.
 - Unregister path, signal callback meaning, worker vtable dispatch, and safe teardown order remain unresolved. No build/load/runtime milestone. Overall estimate stays **~55%**.
+
+
+## 2026-11-29 — Driver teardown findings
+
+- fs::SensorDriver owns a state object and a separate fs::SensorDriverThread. Its destructor path FUN_18051c7b0 destroys the thread object first, then the state.
+- Thread-object cleanup releases two signal connection holders and calls fs::Thread::~Thread; the actual base destructor implementation is not resolved, so stop/join semantics remain unknown.
+- State cleanup destroys signal-related members and the blocking queue. Queue destruction calls FUN_18051cce0, which drains/destroys queued nodes and releases each callable and sensor shared_ptr, then destroys mutex/condition variables. This does not prove that a worker was woken or joined first.
+- FUN_180506be0 separately stops the enumerated SDK device under its mutex and clears its pointer; this is not the per-sensor stream stop routine.
+- Shutdown ordering is still unsafe to reproduce until the base thread destructor and worker dispatch vtable are resolved. No build/load/runtime milestone; global estimate remains **~55%**.
