@@ -145,3 +145,12 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 4. Confirm destructor/shutdown ordering: stop device streams (`FUN_18050fac0`), stop/join generic driver thread, unregister sensor, then release helper buffers; verify actual order in call paths before implementing.
 5. Design libfreenect2 producer/consumer integration around the update contract: valid synchronized RGB+depth pair, stable buffer lifetime through conversion/ingest, correct timestamps, and no lock inversion.
 6. Keep ~55% global estimate unchanged until code implementation/build/testing occurs.
+
+
+## Worker-loop and teardown findings — 2026-11-28
+1. Inspect the actual `fs::SensorDriverThread::vftable` data to decide between `FUN_18051d7e0` and `FUN_18051d990` as the worker entry, and map stop/start slots.
+2. Resolve `LAB_18051d9f0` and `LAB_18051da00` (Boost.Bind thunks) to identify the exact SensorDriver member callbacks connected in `FUN_18051bf60`.
+3. Inspect `fs::Thread::~Thread` and its start/stop/join implementation before asserting thread termination guarantees.
+4. Find registry insertion/removal routines for the tree traversed by `FUN_18051d500`; establish whether entries own shared_ptrs and when unregister happens.
+5. Trace `FUN_18050fac0` callers and the sensor destructor path to establish actual device-stop vs worker-stop ordering.
+6. Only then specify libfreenect2 listener shutdown, queue drain, frame ownership, and sensor unregister order. No implementation/build/test yet; keep estimate ~55%.
