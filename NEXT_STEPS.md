@@ -335,3 +335,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Resolve `LAB_18051d9f0` and `LAB_18051da00` via Listing bytes and XREFs; identify the two driver signal callbacks.
 4. Inspect the raw callsite into `FUN_18051bf60` to reconcile the apparent extra argument with the exported prototype.
 5. Continue tracing sensor registry insertion/removal and the exact scheduling path to the sensor virtual +0x08 update.
+
+
+## Queue and periodic update path confirmed — 2026-11-28
+1. Resolve the concrete queue vtable at runtime/data level and map all slots; slot +0x10 is called by both worker candidates and reaches blocking dequeue behavior.
+2. Extract `fs::MSKinectSensor::vftable` and confirm the target behind the sensor update call at virtual +0x08 in `FUN_18051d500`.
+3. Find the actual `fs::Thread` start/stop/join implementation and prove whether worker construction starts execution or requires a later explicit start.
+4. Resolve `LAB_18051d9f0` and `LAB_18051da00` to their signal callback targets and map the signal semantics at state offsets +0x50 and +0xd0.
+5. Only after the ABI is confirmed, implement a minimal native adapter preserving the queue/update lifecycle and the original RGB-D pipeline; do not introduce OpenNI2 or Unity.
