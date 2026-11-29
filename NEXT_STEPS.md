@@ -182,3 +182,7 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 5. Obtain `fs::SensorDriverThread::vftable` to select between `FUN_18051d7e0` and `FUN_18051d990`.
 6. Find producer/removal paths for the BlockingQueue and sensor tree independently; do not conflate with SensorSetting vector.
 7. Use the confirmed wait interval as a scheduling clue only; do not encode 1000ms polling into the libfreenect2 plugin until API semantics and intended timing are verified.
+
+7. Reexaminar `FUN_1805049e0` como mantenimiento de contenedor/tree protegido por critical section; identificar el tipo concreto de los elementos y del objeto en driver-state +0xa0. No tratarlo como wake primitive.
+8. Para `fs::Thread::~Thread`, conseguir la vtable/Listing/bytes de Ghidra: el pseudocódigo disponible solo muestra un thunk con jumptable no recuperada. Confirmar start/stop/join antes de diseñar teardown.
+9. Inspeccionar read-only data/vtables del worker; part-049 a part-052 no contienen un cuerpo legible de `fs::Thread::~Thread` (solo aparece una referencia unwind en part-052).
