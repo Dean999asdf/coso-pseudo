@@ -322,3 +322,11 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - Current planning estimate remains **~55%**, not a verified implementation-completion percentage. Hardware/libfreenect2 capture is reported working in Protonect; substantial original plugin reverse-engineering is complete; native adapter implementation, FaceShift-loadable build, and runtime integration remain unstarted/unverified.
 - New reverse-engineering finding: original SDK selector 4 maps to the depth buffer at helper +0x30 (16-bit samples converted to `Image<float,1>`); selector 1 maps to the color buffer at +0x38 (four-byte source pixels converted to `Image<unsigned_char,3>`). Evidence is the cross-reference of `FUN_18050f000`, `FUN_18050b880`, and `FUN_180510d40` in `coso.pseudo.part-047`.
 - No source implementation, compilation, FaceShift load, or runtime tracking test was performed in this session.
+
+
+## RGB-D staging scaffold — 2026-11-28
+
+- Added adapter/FramePairSynchronizer.hpp, a standalone C++17 staging primitive for owned, stride-aware depth/color plane copies and timestamp-paired delivery.
+- It is intentionally independent of FaceShift private classes and libfreenect2 headers while the plugin ABI and frame conversion contract remain unresolved.
+- The scaffold has not been compiled or tested. No native FaceShift plugin or runtime integration has been completed.
+- Overall planning estimate remains **~55%**; this preparatory code does not change the implementation/integration milestone status.
