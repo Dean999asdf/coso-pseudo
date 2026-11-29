@@ -1205,3 +1205,11 @@ Implementation correction:
 - The converter's horizontal mirroring remains grounded by the same function. The image allocation helpers confirm tight contiguous storage in FaceShift-owned Image objects (width*height*channels), not padded rows.
 - Source: coso.pseudo.part-047, FUN_180510d40, FUN_180509460, FUN_180509370, FUN_18050f910, FUN_18050f760, FUN_18050b320, FUN_1805193f0, FUN_1805198a0; part-048 wrappers FUN_180524140/FUN_1805259f0/FUN_180524190/FUN_180525a80.
 - No adapter source was changed in this step. Next: recover CameraParameters<float> field semantics and determine the correct source calibration for libfreenect2; then map those payloads into a FaceShift-compatible RGBDFrame only when field layout is proven.
+
+
+### CameraParameters<float> raw layout refinement
+
+- Additional constructors/copy helpers found: FUN_18050b000, FUN_180523ab0, FUN_18052c6c0, FUN_18050b320 and FUN_18050b320 all copy the same scalar block at byte offsets +0x08, +0x0C, ... +0x60 (23 consecutive 32-bit values) after the object's vptr.
+- FUN_180523ab0 additionally initializes the interface subobject beginning at +0x68; FUN_1805246c0 restores the ICameraParameters base vftable at +0x68. This is consistent with a 0x68-byte concrete data prefix plus an interface-base subobject. Treat this as a raw layout observation only.
+- FUN_180525aa0 returns the 64-bit field at +0x10, but one isolated getter is insufficient to name the full parameter vector.
+- Do not infer focal lengths, principal point, distortion coefficients, transforms, units, or depth-vs-color assignment from the offsets/count alone. Recover those through named symbols, getter call sites, or comparison with known SDK calibration values before defining a typed adapter structure.
