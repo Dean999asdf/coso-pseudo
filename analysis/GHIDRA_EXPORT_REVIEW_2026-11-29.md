@@ -101,3 +101,29 @@ Source: `analysis/ExportThreadBaseV3.txt`; script completed with `V3 export comp
 ### Updated next gate
 
 Resolve the external-library association and imported symbol metadata for `Thread` at `0x1805c9600` and `~Thread` at `0x1805c9608`. Then inspect the supplying library or corresponding exported code for constructor/destructor behavior and identify any start/stop/wait methods. Until then, safe thread lifecycle remains unproven.
+
+
+## 2026-11-29 — Thread import provider resolved (V4/V5)
+
+Sources: `ExportThreadImportsV4.txt` and `ExportThreadImportOwnersV5.txt`.
+
+V4 successfully enumerated the external library names and identified `FS-1_COMMON.DLL` as one of the seven imported libraries. Its generic iterator reported -1 for that library, so V4 did not itself enumerate the Thread locations reliably.
+
+V5 queried the two known external addresses directly and returned one FunctionSymbol at each:
+
+| External address | Symbol | Provider | Original decorated name |
+|---|---|---|---|
+| `EXTERNAL:0000000d` | `Thread` | `FS-1_COMMON.DLL` | `??0Thread@fs@@QEAA@XZ` |
+| `EXTERNAL:0000000e` | `~Thread` | `FS-1_COMMON.DLL` | `??1Thread@fs@@UEAA@XZ` |
+
+Both symbols are in Ghidra namespace `FS-1_COMMON.DLL::fs::Thread`. This definitively identifies the import provider and decorated names. It does not provide the method bodies. The V5 `getAddress` values are Ghidra external-location addresses and must not be treated as implementation addresses within the provider DLL.
+
+### Updated next evidence gate
+
+1. Obtain the exact `FS-1_COMMON.DLL` matching the analyzed `fs-1_MSKinectSensorPlugin.dll` build.
+2. Import it into Ghidra and locate/decompile the decorated Thread constructor and destructor.
+3. Export the `fs::Thread` base vftable/RTTI and all relevant start/stop/wait/join methods and their callers.
+4. Establish whether the base constructor starts the OS thread and whether destruction waits for termination or requires an explicit stop/wakeup.
+5. Keep worker teardown implementation blocked until those semantics are demonstrated.
+
+No native adapter, build, plugin load, or Kinect runtime test occurred. Overall estimate remains ~55%.
