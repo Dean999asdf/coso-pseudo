@@ -1190,3 +1190,18 @@ Implementation correction:
 
 - Checked the exact repository-root paths fs-1_MSKinectSensorPlugin.dll.c, fs-1_MSKinectSensorPlugin.dll, MSKinectSensorPlugin.dll, and README.md on the research branch; GitHub returned NOT_FOUND for these paths.
 - The present reverse-engineering evidence is in the split coso.pseudo.part-NNN exports, especially part-047 and part-048, plus the tracked engineering logs and adapter sources. Do not claim direct access to the standalone fs-1_MSKinectSensorPlugin.dll.c or original PE binary from this repository state.
+
+
+## 2026-11-29 — RGBDFrame plane construction and camera-parameter payloads traced
+
+- Re-traced the complete frame-publication path in FUN_180510d40 and the helpers it calls.
+- The function allocates a fresh fs::RGBDFrame (FUN_180509550), sets a 16-bit value through a virtual call at vtable offset 0xC0, sets a timestamp through +0xD8, and attaches two camera-parameter objects obtained from FUN_1805193f0 and FUN_1805198a0. It then constructs and attaches two image objects:
+  - depth: fs::two_d::Image<float,1>, created by FUN_180509460 using the depth width/height fields at sensor-state offsets +0x98/+0x9C; storage allocation is width*height*sizeof(float), 16-byte aligned (FUN_18050f910).
+  - color: fs::two_d::Image<unsigned_char,3>, created by FUN_180509370 using width/height fields at offsets +0x10/+0x14; storage allocation is width*height*3, 16-byte aligned (FUN_18050f760).
+- The camera-parameter copy helper FUN_18050b320 copies 0x88 bytes of float/word fields into an fs::CameraParameters<float> object. FUN_1805193f0 reads a camera-parameter block at sensor-state +0x08; FUN_1805198a0 reads another at +0x90. Their exact semantic association and field interpretation still need corroboration; do not label them depth/color intrinsics prematurely.
+- The frame setters are reached through helper wrappers FUN_180524140/FUN_1805259f0 for the camera-parameter objects and FUN_180524190/FUN_180525a80 for the image objects. The wrapper offsets differ; retain this as an observed call graph rather than guessing public accessor names.
+- This establishes an important integration requirement: a compatible RGBDFrame likely needs both image planes AND the two camera-parameter payloads. Our current FaceShiftRgbdPlanes helper only packages image planes/timing; it is not yet a complete FaceShift frame object.
+- No explicit depth-to-color resampling or Kinect mapping API appears in these traced functions. The current path copies each stream at its own dimensions and separately attaches camera-parameter objects. Registration is therefore not performed in FUN_180510d40 itself.
+- The converter's horizontal mirroring remains grounded by the same function. The image allocation helpers confirm tight contiguous storage in FaceShift-owned Image objects (width*height*channels), not padded rows.
+- Source: coso.pseudo.part-047, FUN_180510d40, FUN_180509460, FUN_180509370, FUN_18050f910, FUN_18050f760, FUN_18050b320, FUN_1805193f0, FUN_1805198a0; part-048 wrappers FUN_180524140/FUN_1805259f0/FUN_180524190/FUN_180525a80.
+- No adapter source was changed in this step. Next: recover CameraParameters<float> field semantics and determine the correct source calibration for libfreenect2; then map those payloads into a FaceShift-compatible RGBDFrame only when field layout is proven.
