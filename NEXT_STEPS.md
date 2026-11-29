@@ -591,3 +591,11 @@ Next active tasks (do not restart earlier work):
 Completed: inspected the exact upstream v0.2.0 release source (commit 83f88b4). Both RGB and depth processors assign the same packet.timestamp field to their output Frames, supporting one shared 32-bit timestamp unwrapper for the two callbacks. The v0.2.0 header only documents the tick as roughly/exactly 0.1 ms; do not use the 0.125 ms unit found in newer master documentation. Keep synchronization tolerance in raw ticks until DAT_1805cbb70 and timestamp generation are resolved.
 
 Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::timestamp and DepthPacket::timestamp, establish restart/wrap behavior, and compare observed device timestamp deltas against the recovered FaceShift tolerance. This remains source-level analysis; no live capture timing test was performed.
+
+
+## Ghidra RTTI follow-up — 2026-11-29
+1. Use the recovered TypeDescriptor addresses in `.rdata` as anchors: MSKinectSensorPlugin 0x18064bf70, MSKinectSensorDriver 0x18064c258, MSKinectSensor 0x18064c8f0, SensorDriverThread 0x18064df60, Thread 0x18064df90, and their named base types.
+2. Find the x64 MSVC Complete Object Locator records that reference those TypeDescriptors; follow Class Hierarchy Descriptor and Base Class Array pointers to establish actual inheritance and subobject offsets.
+3. Correlate each resulting COL address with `vftable_meta_ptr` entries; dump QWORD slots for the exact SensorDriverThread and Thread vftables and any relevant plugin/driver/sensor vtables.
+4. Resolve the worker vtable's run/entry slot, then inspect the real `fs::Thread` destructor/stop dispatch. Do not implement shutdown until join/wakeup ordering is demonstrated.
+5. TypeDescriptor presence alone is not proof of vtable membership or slot semantics. Keep all current lifecycle conclusions qualified; no change to ~55% estimate until native build/load/hardware milestones.
