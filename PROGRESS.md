@@ -59,3 +59,14 @@ Read TECHNICAL_LOG.md and NEXT_STEPS.md before continuing. Update this file when
 - Confirmed again that part-047 contains only references to `fs::MSKinectSensor::vftable`, not the pointer array. No vtable slots or listener methods have been identified yet.
 - Appended the evidence and limitations to `TECHNICAL_LOG.md` (commit `e9a5ae91d0ded36e3527500dd7c26f0fb280404c`).
 - Next required input remains the Ghidra Listing/Data export of the complete `fs::MSKinectSensor::vftable` pointer array and its target addresses.
+
+
+## Frame pipeline finding — 2026-11-28
+- Inspected the full FUN_18051a3a0 body in coso.pseudo.part-047.
+- Confirmed the generic FaceShift processing path calls frame-interface virtual slot +0x40 for depth data; when depth processing is enabled and cutoff > 0, a null pointer triggers the exact Sensor.cpp assertion 'assert data failed. invalid depth' at line 0x28f.
+- Confirmed frame width and height are queried through virtual slots +0x10 and +0x18, then width*height samples are passed to FUN_180527c90.
+- This narrows the crash contract to the frame abstraction boundary: depth must be present, correctly sized, and alive during processing. Actual producer cause is not yet known.
+- Inspected FUN_180515b30/FUN_180515bc0: both update settings under the helper mutex and call sensor virtual slot +0x10; its implementation remains to be mapped.
+- Added the evidence and next actions to TECHNICAL_LOG.md and NEXT_STEPS.md.
+- Latest commit for this batch: 13cd0648c9f089f766be0f50993a736de212dd82.
+- No original binary, Release V1.0, or working libfreenect2 setup was modified.
