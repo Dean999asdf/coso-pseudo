@@ -212,3 +212,16 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 - Localizar posibles conexiones externas a signal `+0x90`; su emisión en el idle path sí está confirmada.
 - Mapear vtable slot `+0x08` de los objetos del árbol recorrido por `FUN_18051d500`; posible update `FUN_180510d40`, todavía no probado.
 - Mantener pendiente la unidad del timeout `1000` y el destructor/stop real de `fs::Thread`.
+
+
+## Sensor derivado y polling — actualización 2026-11-28
+
+1. Nuevo ancla confirmada: FUN_18050b770 construye fs::MSKinectSensor, llama a la base fs::Sensor (FUN_180516ee0), instala fs::MSKinectSensor::vftable y crea el helper de streams en offset +0x2A0.
+2. FUN_180506250 descubre el dispositivo Microsoft Kinect, construye/obtiene el sensor compartido vía FUN_18050f680 → FUN_18050b770, registra/actualiza el objeto en el árbol del driver y emite signal +0x50.
+3. FUN_18051d500 recorre ese árbol y llama al vtable slot +0x08 del objeto sensor activo. Resolver la entrada real de fs::MSKinectSensor::vftable en Ghidra .rdata/RTTI/Listing. Comparar el destino con FUN_180510d40.
+4. FUN_18050c4b0 destruye el helper del derivado y luego la base fs::Sensor; mapear teardown/start/stop de ese objeto contra FUN_18050f000 y FUN_18050fac0.
+5. Inspeccionar las referencias a fs::MSKinectSensor::vftable y obtener al menos las entradas +0x00, +0x08, +0x10, +0x18, +0x20. No inferir slot por orden de funciones en pseudocódigo.
+6. Después de confirmar update/lifecycle, cerrar contrato C++ del adapter libfreenect2: objeto sensor persistente, update thread/serialización, recepción depth+color, conversión calibrada y entrega RGBD. No implementar todavía resize o depth scaling por analogía con el SDK original.
+7. Mantener el objetivo fijo: plugin nativo FaceShift + libfreenect2; OpenNI2 y Unity descartados.
+
+Corrección de histórico: una nota anterior de este archivo proponía reexaminar FUN_1805049e0 como mantenimiento de un árbol. Esa hipótesis fue refutada: FUN_1805049e0 es el dispatch/emisor interno de Boost.Signals2. El árbol de sensores real es el recorrido de FUN_18051d500. No volver a usar la interpretación antigua.
