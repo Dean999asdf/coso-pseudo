@@ -674,3 +674,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The three FrameCombiner mask bits originate from three locked bool settings at sensor offsets +0x30, +0x50 and +0x70, contributing values 1, 2 and 4. Their semantic stream names remain unknown.
 - Distinguished per-sensor FrameCombiner instances (array stride 0x210, base +0x200) from the downstream image queue at context +0x28. Sensor callbacks are dispatched through a separate executor-like object at context +0x18 after the downstream queue reaches its batch count.
 - This prevents conflating stream combination, image delivery, and callback notification in the future native plugin architecture. Global estimate remains **~55%**.
+
+
+## 2026-11-29 — FrameCombiner construction path and tolerance source narrowed
+- Connected legacy sensor startup FUN_18050f000 to FUN_180517a50, then to shared fs::FrameCombiner construction through FUN_180515830 / FUN_180522520 / FUN_180522570.
+- Confirmed that the 32-bit value passed from startup is stored at combiner +0xC4 and consumed as a float timestamp tolerance by FUN_180522f80. Its source is global data DAT_1805cbb80; the numerical value and time unit remain unresolved.
+- Confirmed FUN_180522dc0 inserts a shared-pointer copy into the ring/deque queue and increments the queue element count. This is evidence about internal ownership, not a complete queue-pop/eviction model.
+- No native plugin build, FaceShift load, Kinect hardware test, or tracking milestone. Overall estimate remains **~55%**.
