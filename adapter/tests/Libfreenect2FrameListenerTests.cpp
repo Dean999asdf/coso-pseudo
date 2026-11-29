@@ -38,6 +38,17 @@ int main() {
     assert(pair->depth.width == 2 && pair->depth.height == 2);
     assert(pair->color.width == 2 && pair->color.height == 1);
 
+
+    // Alternate supported color backend format.
+    depth.timestamp = 108;
+    color.timestamp = 109;
+    color.format = libfreenect2::Frame::RGBX;
+    assert(!depth_listener.onNewFrame(libfreenect2::Frame::Depth, &depth));
+    assert(!color_listener.onNewFrame(libfreenect2::Frame::Color, &color));
+    auto rgbx_pair = synchronizer.try_take();
+    assert(rgbx_pair);
+    assert(rgbx_pair->color.layout == PixelLayout::RGBX32);
+
     // Invalid frame status and wrong pixel format are ignored.
     depth.status = 1;
     assert(!depth_listener.onNewFrame(libfreenect2::Frame::Depth, &depth));
