@@ -633,3 +633,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The driver's 0x130 config object contains a blocking queue, mutex, several signals, and a string-argument signal. Worker teardown releases both connections and invokes the embedded fs::Thread destructor, but the destructor's actual stop/join behavior is unresolved.
 - Repository inspection found no raw .rdata vtable dump or PE image in the active branch, so exact virtual slots remain blocked on Ghidra data export.
 - No plugin binary, FaceShift load, Kinect runtime, or tracking milestone has been achieved. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Legacy device discovery routine mapped
+- FUN_180506250 now establishes the legacy driver's enumeration sequence: count via Ordinal_5, indexed device lookup via Ordinal_6, then device-vtable calls at byte offsets +0xD0 and +0x10. A successful object is wrapped and registered through FUN_18050f680 / FUN_18051b490.
+- The driver's derived +0x18 member is used as the device-holder output for enumeration. Exact SDK import names, ownership, and vtable method semantics remain unresolved.
+- This is useful for reconstructing the FaceShift sensor-registration path, but it is still the legacy Microsoft Kinect SDK implementation, not the replacement libfreenect2 backend.
+- No native plugin build/load, FaceShift enumeration, or hardware tracking milestone. Overall estimate remains **~55%**.
