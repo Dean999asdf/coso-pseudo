@@ -1375,3 +1375,11 @@ Implementation correction:
 - GitHub Actions run `46266414816` completed successfully on commit `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`: all four portable CTest targets passed (frame pairing, timestamp unwrap, plane conversion, RGB-D plane validation). GCC 15.2; strict warnings treated as errors.
 - Added a separate CI job on commit `771b392ab2928ee1c9b025ae9d5df46914ccd37b` that checks out the upstream `OpenKinect/libfreenect2` tag `v0.2.0` and compiles the listener test translation unit against that tag's exact public `frame_listener.hpp`. It stages only a minimal generated `config.h` export-macro shim because the public header includes the CMake-generated config header. This is a compile-only ABI/API check, not a linked SDK test or device test.
 - Header-compile workflow run `46266516772` was queued when recorded; do not mark it passed until its job result is inspected.
+
+
+## libfreenect2 v0.2.0 listener header compile result — 2026-11-29
+- CI run `46266584011` completed successfully. Both `portable-tests` and `libfreenect2-header-compile` jobs passed.
+- The compile job checked out upstream tag `OpenKinect/libfreenect2@v0.2.0`, staged its exact public `frame_listener.hpp`, supplied only the generated config/export macro shim, and successfully compiled `Libfreenect2FrameListenerTests.cpp` as an object target with strict warnings.
+- An initial attempt (run `46266516772`) failed because the shell-generated config shim contained literal escape sequences; corrected the workflow to write the two-line header via heredoc. This was a CI harness issue, not a listener source/API mismatch.
+- Scope: proves the adapter's callback signature, Frame fields/enums, and listener translation unit compile against the upstream v0.2.0 public header. It does **not** link the libfreenect2 library, execute the test, verify backend frame storage at runtime, or test Kinect hardware.
+- Workflow fix commit: `8c421ba01f341d72957482e06e6d7b0c6927eac5`; successful run: `46266584011`.
