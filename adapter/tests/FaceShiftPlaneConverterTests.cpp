@@ -34,6 +34,29 @@ int main() {
     assert(depth.millimeters[2] == 0.0f);
     assert(depth.millimeters[3] == 0.0f);
 
+    // All non-finite values and negative zero normalize to positive zero.
+    OwnedPlane exceptional_depth;
+    exceptional_depth.width = 3;
+    exceptional_depth.height = 1;
+    exceptional_depth.stride_bytes = 12;
+    exceptional_depth.bytes_per_pixel = 4;
+    exceptional_depth.layout = PixelLayout::DepthF32;
+    const float exceptional_samples[3] = {
+        std::numeric_limits<float>::infinity(),
+        -std::numeric_limits<float>::infinity(),
+        -0.0f
+    };
+    exceptional_depth.bytes.resize(sizeof(exceptional_samples));
+    std::memcpy(exceptional_depth.bytes.data(), exceptional_samples,
+                sizeof(exceptional_samples));
+    FaceShiftDepthPlane exceptional_out;
+    assert(convert_depth_to_faceshift(exceptional_depth, exceptional_out));
+    assert(exceptional_out.millimeters.size() == 3);
+    for (float value : exceptional_out.millimeters) {
+        assert(value == 0.0f);
+        assert(!std::signbit(value));
+    }
+
     // BGRX -> RGB; the fourth byte is discarded.
     OwnedPlane color_src;
     color_src.width = 2;
