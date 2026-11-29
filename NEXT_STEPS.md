@@ -682,3 +682,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 
 
 - Exporter update: `analysis/ExportWorkerLifecycle.py` now includes `FUN_18051c4c0`, raw instruction bytes, and outgoing instruction references. Run it in Ghidra and commit the actual output; do not treat the code change as evidence that any thunk/vtable has been resolved.
+
+
+## 2026-11-29 — MSKinectSensorDriver signal-emission follow-up
+- FUN_1804fee90 is the shared-pointer factory for fs::MSKinectSensorDriver; derived constructor FUN_180503a10 calls the base SensorDriver constructor, installs the derived vptr and allocates an extra member at +0x18.
+- FUN_180506250 (source metadata MSKinectSensorDriver.cpp:0x52) performs Kinect SDK ordinal enumeration, constructs/registers fs::MSKinectSensor, then dispatches state signal +0x50 via implementation holder +0x60.
+- Both worker-loop candidates dispatch state signal +0x90 via implementation holder +0xA0. This is not the +0x50 subscription.
+- The second worker subscription at +0xD0 (implementation +0xE0) still has no mapped emitter. Resolve its call sites, both callback thunks, and the driver/thread vtables. No lifecycle or native implementation claims; retain ~55%.
