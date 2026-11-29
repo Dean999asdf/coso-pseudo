@@ -76,3 +76,23 @@
 2. Inspect FUN_1805283f0 and FUN_180528310, plus the virtual update method at accessor slot +0x20, to establish whether image data is copied, shared, or referenced.
 3. Inspect the three dimension/stride arguments passed into FUN_180509460 and FUN_180509370 and map them to Image<float,1> and Image<unsigned_char,3> constructors.
 4. Trace the frame virtual getter +0x40 to the Image<float,1> accessor created by the depth setter. This is the direct route to proving whether the invalid-depth assertion can arise from absent depth image state.
+
+
+## Authoritative architecture / implementation plan — 2026-11-28
+- Selected: native FaceShift plugin consuming libfreenect2 directly.
+- Excluded: OpenNI2 bridge, freenect2-openni2.dll, NiViewer validation path, Unity.
+- Preserve original FaceShift downstream frame processing where possible; replace/reimplement device-specific MSKinect acquisition and synchronization.
+- Target current planning estimate: ~55% overall (MSKinect architecture 85%, buffers/synchronization 80%, bridge design 70%, bridge implementation 0%, integration tests 0%).
+
+### Next native-plugin tasks
+1. Resolve which of FUN_18050f3e0 and FUN_18050f2e0 corresponds to depth vs color by tracing device vtable slot +0x48 setup, stream handles, and callers. Confirm exact helper buffer/flag/metadata offsets in Listing.
+2. Map FUN_180510990 synchronization semantics, timestamp units, tolerance global DAT_1805cbb70, and reset/clear lifecycle for flags +0x40/+0x41.
+3. Trace creation/destruction and worker-thread ownership for the acquisition state object at param_1 + 0x2a0; identify where the two acquisition routines are launched and stopped.
+4. Identify the exact legacy buffer dimensions, stride, pixel formats, and calibration expected by FUN_180510d40 / FUN_18050fb20.
+5. Design the libfreenect2 acquisition worker and frame handoff to populate the legacy-compatible buffers safely; keep frame references alive until copy completion and synchronize paired timestamps.
+6. Verify libfreenect2 depth units/representation and color format, then implement explicit conversions to the verified legacy format. Do not assume the observed ushort >> 3 operation can be reversed without calibration evidence.
+7. Preserve FUN_180510d40 and FUN_18051a3a0 as downstream processing candidates unless further analysis proves they depend on MSKinect-specific state.
+8. Implement in a separate native plugin source tree; do not modify original binaries or Release V1.0.
+9. Compile x64 against the exact FaceShift plugin ABI/runtime dependencies, then test device discovery, RGB, depth, synchronization, and sustained tracking.
+
+Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file are obsolete for the selected architecture.
