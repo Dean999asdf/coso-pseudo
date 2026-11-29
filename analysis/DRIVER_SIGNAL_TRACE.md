@@ -56,3 +56,14 @@ The first subscription (+0x50) is structurally associated with device discovery/
 5. Actual adapter/plugin implementation, Windows x64/MSVC build, FaceShift load and hardware integration.
 
 Progress remains approximately 55%. This trace adds reverse-engineering evidence only; no native implementation, build, or runtime test was performed. Original binary and Release V1.0 remain untouched.
+
+
+## Additional confirmed signal role — 2026-11-29
+
+FUN_180506250 calls FUN_180504760 with driver-state +0x120 and a string on both the SDK-enumeration-failure and no-compatible-device branches. The state constructor maps +0x120 to the implementation holder for signal<void(const std::string&)> at state +0x110. This confirms +0x110 is used for user-facing status/error messages.
+
+The two void() dispatch paths remain distinct:
+- state +0x50 (implementation +0x60): invoked after successful legacy sensor discovery/registration.
+- state +0x90 (implementation +0xA0): invoked by the periodic worker loops.
+
+The worker's second subscription at +0xD0 (implementation +0xE0) still has no mapped emitter. No member-function pointer from either callback thunk has been decoded.
