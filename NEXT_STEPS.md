@@ -225,3 +225,12 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 7. Mantener el objetivo fijo: plugin nativo FaceShift + libfreenect2; OpenNI2 y Unity descartados.
 
 Corrección de histórico: una nota anterior de este archivo proponía reexaminar FUN_1805049e0 como mantenimiento de un árbol. Esa hipótesis fue refutada: FUN_1805049e0 es el dispatch/emisor interno de Boost.Signals2. El árbol de sensores real es el recorrido de FUN_18051d500. No volver a usar la interpretación antigua.
+
+
+## Refinamiento de registro/estado del sensor — 2026-11-28
+
+- FUN_18051b540 no es un chequeo genérico de shared_ptr: toma el mutex del estado base del sensor y lee el byte +0x6D. Tratarlo como gate enabled/active.
+- FUN_18051d500 solo llama al slot virtual +0x08 cuando ese byte está activo. Comparar con el check equivalente de FUN_180510d40.
+- FUN_18051b490 es asociación/configuración del objeto sensor con un contexto del driver; no etiquetarlo como inserción en el árbol.
+- La modificación del árbol por clave "Microsoft Kinect" está inline en FUN_180506250, que busca/crea nodo y almacena el shared sensor antes de emitir signal +0x50.
+- Próximo: resolver la estructura del estado base sensor+0x298, el significado de +0x6D y +0xA0; recuperar vtable MSKinectSensor para mapear +0x08.
