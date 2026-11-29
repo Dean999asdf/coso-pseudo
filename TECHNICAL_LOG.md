@@ -1258,3 +1258,18 @@ Implementation correction:
 - The 32-scalar FUN_18050b320 copy shape carries the 23-scalar base camera transform/projection record plus the additional distortion coefficient region at +0x68..+0x84 (with the +0x64 gap/padding). The 23-scalar FUN_18050b000 copy intentionally stops before the distortion block. This reconciles the two copy lengths at least structurally.
 - The three values at +0x28..+0x30 in the base record remain unused by these projection/distortion helpers; do not assign semantics yet.
 - This is a major step toward the correct calibration model, but we still need to establish which stream record supplies which camera, coordinate frame conventions, exact constants, and how the remap table is consumed downstream. No production adapter code changed.
+
+
+## 2026-11-29 — Remap-table consumer format and bilinear weights decoded
+
+- Traced the caller chain FUN_180526a80 -> FUN_180526df0 -> FUN_180526b40 (part-048).
+- FUN_180526a80 creates a temporary float-coordinate grid, fills it using FUN_180526df0, then converts it into a compact per-pixel remap table with FUN_180526b40.
+- FUN_180526b40 writes an 8-byte record per output pixel:
+  - signed 16-bit source x coordinate;
+  - signed 16-bit source y coordinate;
+  - four 8-bit bilinear interpolation weights for the surrounding 2x2 source samples.
+- The four weights are computed from fractional x/y offsets and corrected after quantization so their integer sum targets 0x80 (128). The exact floating scale constant DAT_1805ce9c0 remains unresolved; the observed correction target is 128.
+- Source coordinates are clamped to [0,width-2] and [0,height-2], and fractions are clamped to [0,1]. This confirms a 2x2 bilinear sampling contract, including a one-pixel border clamp.
+- The temporary coordinate grid is generated at the camera parameter's width/height, using the intrinsic/distortion mapping pipeline. This is a genuine per-pixel rectification/remap path, not just metadata.
+- Practical implication for the Kinect adapter: do not implement an arbitrary depth/color resize. The Faceshift path uses calibrated per-pixel remap tables with bilinear weights. We must determine which stream each map belongs to and reproduce/consume the same mapping semantics after the calibration blocks are correctly populated.
+- No production adapter code changed; no exact constant values or full stream association inferred.
