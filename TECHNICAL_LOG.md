@@ -1343,3 +1343,11 @@ Implementation correction:
 - The next CI run compiled all three test executables, then correctly rejected an inconsistent extreme-timestamp assertion: the test expected acceptance when the delta equaled the maximum threshold, while the recovered strict contract requires `delta < max_delta`. Adjusted the fixture to test `UINT64_MAX - 1` against a `UINT64_MAX` threshold. Commit: `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d`.
 - Clean GitHub Actions run on commit `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d`: GCC 15.2.0, CMake configure succeeded, all targets built with `-Wall -Wextra -Wpedantic -Werror`, and CTest passed **3/3** portable tests. This is verified host CI only; no Windows/MSVC, libfreenect2 SDK listener, FaceShift ABI, or Kinect runtime validation was performed.
 - The workflow's first two failed runs are retained as useful defect evidence; the latest run is the passing one. No original DLL, Ghidra evidence, or Release V1.0 was modified.
+
+
+## 2026-11-29 — Depth exceptional-value regression coverage
+
+- Extended `adapter/tests/FaceShiftPlaneConverterTests.cpp` with a three-sample depth plane containing +Inf, -Inf, and negative zero. The regression asserts that each output is numerically zero and has no sign bit, matching the converter's normalization to positive 0.0f. Commit: `02a76a197357659522c5540845cda9505fd52ed8`.
+- Clean GitHub Actions run `46265343247` on that commit: configure succeeded, all portable targets compiled, and CTest passed **3/3**. The existing RGB-D pair test also covers mismatched depth/color dimensions and transactional destination preservation on conversion failure.
+- Updated CI path filters so ordinary documentation-only commits do not rebuild the adapter; adapter source/tests and the workflow itself still trigger the job. Workflow commit: `81bbbaf7bf6364746836eb23d276f12ad2b8fbb2`.
+- Coverage remains host-only. No actual libfreenect2 SDK headers/library, MSVC toolchain, FaceShift binary ABI, or Kinect device was involved in this CI run.
