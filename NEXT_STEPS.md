@@ -530,3 +530,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Resolve the nested device vtable +0x60 implementation and compare its coordinate direction/calibration with libfreenect2 Registration. Preserve pixel-center offsets and camera intrinsics when targeting the legacy 640x480 output.
 5. Continue the primary ABI gate in parallel: obtain raw .rdata QWORD arrays and RTTI for `fs::SensorPlugin`, `fs::SensorPluginInterface`, `fs::MSKinectSensorPlugin`, and `fs::MSKinectSensor`. The pseudocode chunks contain vtable references but not the required pointer arrays.
 6. Keep the existing ~55% planning estimate. This map analysis is reverse-engineering progress only; no ABI proof, plugin build, FaceShift load, or hardware validation milestone has changed.
+
+
+## 2026-11-29 — SDK v0.2.0 contract verification follow-up
+
+1. Build the existing `Libfreenect2FrameListener.hpp` unchanged against the user's exact installed libfreenect2 v0.2.0 headers and libraries; record compiler, backend, and build flags.
+2. Confirm which RGB processor/backend the target build selects. The tagged CPU depth and TurboJPEG color paths are tightly packed, but VAAPI/Tegra/other paths still need independent output-pitch verification because the public Frame API has no stride field.
+3. Add a small runtime capture diagnostic that logs callback type, format, dimensions, bytes_per_pixel, timestamp, sequence, status, and first/last row samples without retaining Frame ownership. Verify depth invalid values and BGRX/RGBX on the actual Kinect.
+4. Keep one shared `TimestampUnwrapper32` for both stream listeners; derive and test synchronization tolerance only after observing paired v0.2.0 timestamp deltas. One tick is documented as approximately 0.1 ms; do not equate legacy Win32 wait timeouts with the pair tolerance.
+5. Continue the ABI and remap blockers: raw FaceShift plugin/interface vtable arrays; consumer and stream identity of the three packed camera remap maps; nested device vtable +0x60 implementation.
+6. Do not claim a native FaceShift plugin build or raise the ~55% estimate until ABI proof, compilation, FaceShift enumeration, both stable streams, and sustained tracking are demonstrated.
