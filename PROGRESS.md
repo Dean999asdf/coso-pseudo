@@ -511,3 +511,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Two camera-parameter blocks are copied from sensor-state offsets +0x08 and +0x90. Their exact semantic association/field meanings remain unproven, but their presence shows that image planes alone are not the complete FaceShift frame contract.
 - No geometric registration/remap is visible in this publication path. Current adapter remains a plane conversion layer, not yet a full RGBDFrame producer.
 - No code change or new test in this step. Overall estimate remains **~55%**: the frame data contract is better understood, but calibration interpretation, ABI/vtables, SDK build, plugin load and hardware validation remain blockers.
+
+
+## 2026-11-29 — Camera parameter scaling operation partially understood
+
+- Found FUN_1805266c0: it scales integer fields +0x08/+0x0C with nearest-integer rounding, scales floats +0x10/+0x20 directly, and scales +0x18/+0x24 with a half-pixel coordinate correction.
+- This strongly suggests dimensions, focal lengths and principal-point coordinates, but those names remain hypotheses until getter/call-site evidence confirms them.
+- Confirmed two distinct copy shapes: FUN_18050b000 copies 23 scalar words through +0x60; FUN_18050b320 copies 32 through +0x84. Do not merge them into one guessed struct.
+- No code change. Overall estimate remains **~55%**; calibration schema and full RGBDFrame ABI are still unresolved.
