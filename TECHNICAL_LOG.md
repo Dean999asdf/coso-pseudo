@@ -857,3 +857,16 @@ New adapter source:
 - Host-side g++ C++17 ASan/UBSan tests passed for synchronizer and uint32 timestamp unwrapper. No Windows/MSVC, library-link, or runtime test.
 - Overall estimate remains ~55%.
 
+
+
+## Frame listener bridge follow-up — ownership, pixel formats, and test — 2026-11-28
+
+- Added adapter/Libfreenect2FrameListener.hpp and adapter/tests/Libfreenect2FrameListenerTests.cpp.
+- Corrected PixelLayout to distinguish BGRX32/RGBX32; X is an unused byte, not an alpha channel.
+- Checked v0.2.0 processing sources: TurboJPEG allocates 1920x1080x4 and marks Frame::BGRX; Tegra marks Frame::RGBX; VAAPI marks Frame::BGRX. The CPU depth processor allocates 512x424x4 and marks Frame::Float. The listener accepts BGRX or RGBX for color and Float for depth.
+- The listener validates type/status/format/BPP/dimensions/size arithmetic, uses one shared TimestampUnwrapper32, copies through FramePairSynchronizer, and returns false unconditionally because the bool means ownership transfer, not "accepted frame".
+- Host-side C++17 syntax/logic smoke test passed with warnings-as-errors and ASan/UBSan against an SDK-shaped stub interface. This does NOT replace compilation against the actual v0.2.0 headers/library.
+- Important limitation: Frame has no stride field. The bridge currently treats rows as tightly packed (stride = width * bytes_per_pixel), consistent with the public Frame metadata and normal CPU/TurboJPEG paths. Any custom backend with padded row pitch cannot be safely supported through this generic bridge unless its pitch is known separately; validate the selected pipeline on target hardware.
+- Timestamp note: the v0.2.0 API says roughly or exactly 0.1 ms per tick. Do not translate the earlier mistaken 0.125 ms statement into a threshold.
+- No device test, Windows/MSVC build, or FaceShift integration. Overall estimate remains ~55%.
+
