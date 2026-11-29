@@ -53,7 +53,7 @@ struct OwnedPlane {
 struct FramePair {
     OwnedPlane depth;
     OwnedPlane color;
-    std::int64_t timestamp_delta = 0; // color.timestamp - depth.timestamp
+    std::uint64_t timestamp_delta_abs = 0;\n    bool color_is_newer = false;
 };
 
 class FramePairSynchronizer {
