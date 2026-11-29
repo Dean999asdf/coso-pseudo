@@ -292,3 +292,8 @@ No code/build/runtime test is claimed by the ABI discovery. Overall planning est
 - Inspect FUN_1804ff8e0 (0x1804FF8E0) as the likely driver-provider virtual implementation: it queries plugin state at +0x68, creates/caches fs::MSKinectSensorDriver through FUN_1804fee90 on a miss, and returns a shared pointer to the caller.
 - Recover the fs::SensorPlugin vtable array and callers to establish the exact slot, method name, and C++ prototype before implementing it.
 - Trace the two cache-key arguments (param_3/param_4) into FUN_180519c60 and identify their real types/meaning; do not assume they are device IDs or strings without evidence.
+
+
+### Correction to FUN_1804ff8e0 interpretation
+
+FUN_180519c60 only copies a shared_ptr-like pair; it does not inspect trailing arguments. Treat FUN_1804ff8e0 as lazy creation/caching of one driver in plugin members +0x68/+0x70, not a keyed lookup. The trailing arguments are not proven to be IDs or keys. Exact vtable slot/prototype remain pending.
