@@ -297,3 +297,8 @@ This section supersedes conflicting historical route descriptions above. Preserv
 - `part-052` contiene únicamente una referencia unwind `Unwind_1805c1c2c` a `fs::Thread::~Thread` sobre el subobjeto +0x28. No permite afirmar join/stop/detach.
 - Siguiente entrada necesaria: export de Ghidra .rdata/RTTI/Listing con punteros de vtable y dispatch real de `fs::Thread`; luego cerrar ABI de carga FaceShift antes de implementar el plugin.
 - Sin cambios de código, compilación o prueba runtime. No se tocaron binarios originales ni Release V1.0. Estimación global permanece ~55%.
+
+
+## 2026-11-28 — SensorPlugin driver factory candidate
+
+FUN_1804ff8e0 (part-047, 0x1804FF8E0) queries plugin member +0x68; on a miss it creates an fs::MSKinectSensorDriver via FUN_1804fee90 and caches shared ownership in plugin members +0x68/+0x70 before returning the shared object. This is a high-confidence behavioral candidate for the SensorPlugin driver-provider method, but its C++ name, prototype and vtable slot remain unknown until the interface vtable is recovered. The chain to FUN_180503a10 and the SensorDriver worker constructor is now linked. No implementation/build/runtime test; estimate remains ~55%.
