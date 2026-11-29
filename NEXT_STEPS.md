@@ -234,3 +234,13 @@ Corrección de histórico: una nota anterior de este archivo proponía reexamina
 - FUN_18051b490 es asociación/configuración del objeto sensor con un contexto del driver; no etiquetarlo como inserción en el árbol.
 - La modificación del árbol por clave "Microsoft Kinect" está inline en FUN_180506250, que busca/crea nodo y almacena el shared sensor antes de emitir signal +0x50.
 - Próximo: resolver la estructura del estado base sensor+0x298, el significado de +0x6D y +0xA0; recuperar vtable MSKinectSensor para mapear +0x08.
+
+
+## Start/configuración diferida del sensor — 2026-11-28
+
+1. FUN_18050f000 marca helper +0x64 tras crear eventos/configurar streams; FUN_180510d40 detecta esa marca y llama a FUN_18050fb20 antes de sincronizar frames.
+2. FUN_18050fb20 consume las opciones RGB/Depth en sensor+0x2A8 offsets +0x28/+0x2C; admite 80×60, 320×240, 640×480 y 1280×960. Actualiza parámetros de cámara y genera datos geométricos/calibración; consulta dispositivo por vtable +0x60 y al final llama sensor vtable +0x10 con argumento 3, luego limpia +0x64.
+3. Resolver semántica de las entradas SDK/device vtable +0x18, +0x20, +0x30, +0x38 y +0x60 usando interfaz/RTTI/Listing. No bautizarlas todavía.
+4. Recuperar fs::MSKinectSensor::vftable desde .rdata y confirmar slot +0x08 contra FUN_180510d40.
+5. Diseñar inicialización libfreenect2 sin copiar tamaños legacy: el adaptador debe usar geometría Kinect v2, calibración y formatos nativos, y exponer el formato/resolución que realmente requiere FaceShift.
+6. Mantener separado el camino one-shot de configuración/calibración (FUN_18050fb20) del camino continuo de captura/sync/entrega RGB-D (FUN_180510d40/FUN_180510990).
