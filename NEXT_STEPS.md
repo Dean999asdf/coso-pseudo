@@ -417,3 +417,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - If the required compiler cannot use C++17, port the helper to the supported standard (for example, replace optional return with bool plus output parameter and use traditional nested namespace blocks) rather than forcing a toolset change that could break plugin ABI compatibility.
 - The Qt 4.8.6 verification key alone does not identify the exact MSVC compiler version.
 
+
+## RGB-D pixel contract — newly confirmed (2026-11-28)
+1. Keep the listener/staging layer format-preserving; do not feed `DepthF32` directly into the original FaceShift producer conversion.
+2. Design a separate conversion from libfreenect2 float-mm depth to the uint16 encoded representation consumed by `FUN_180510d40` (`sample >> 3`). Validate invalid samples, non-finite values, range/clamping and calibration first. `mm << 3` is only a candidate, not a confirmed encoding.
+3. Resolve FaceShift color channel order from downstream image consumers or a known-good original Kinect frame. The producer copies source bytes [2,1,0] into a 3-channel image; handle BGRX and RGBX explicitly and test both.
+4. Preserve separate depth/color dimensions: `FUN_180510d40` reads them from distinct state fields (+0x98/+0x9c vs +0x10/+0x14).
+5. Inspect `DAT_1805cbb70` and trace timestamp writes to helper +0x50/+0x58 to establish the original synchronization threshold and timestamp units.
+6. Confirm constructor argument semantics of `FUN_18050f910` and `FUN_18050f760`, and map RGBDFrame depth/color accessors.
+7. ABI blocker remains the real `fs::MSKinectSensor::vftable` array and concrete target of SensorDriver dispatch slot +0x08. No plugin-load/build milestone has been reached.
+
