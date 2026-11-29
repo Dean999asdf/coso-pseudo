@@ -210,3 +210,10 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - Corrección: el análisis anterior que clasificaba `FUN_1805049e0` como árbol/registro de sensores era erróneo; el árbol visible es la estructura interna de conexiones/slots de Boost.Signals2.
 - `FUN_18051bf60` conecta callbacks a +0x50 y +0xd0; falta localizar subscribers de +0x90.
 - No hay bridge nativo, build ni prueba runtime; progreso global se mantiene ~55%.
+
+
+## Checkpoint 2026-11-28 — Boost.Signals2 connections
+
+Se confirmó el camino de conexión de dos callbacks del `fs::SensorDriverThread`: `LAB_18051d9f0` → señal driver state `+0x50`, y `LAB_18051da00` → señal `+0xD0`. Los helpers `FUN_18051cdb0`/`FUN_18051ce20` pasan por `FUN_1805194b0` → `FUN_1805194e0` → `FUN_180519f00`, consistente con registro interno de slots Boost.Signals2. El destino miembro del primer callable sigue sin resolverse y la señal `+0x90` todavía no tiene una conexión/subscriber identificado en los chunks disponibles.
+
+**Estimación global: ~55% (sin cambio).** El reverse engineering de arquitectura/lifecycle está avanzado, pero la implementación nativa, compilación e integración runtime siguen pendientes y no se contabilizan como realizadas. Arquitectura obligatoria: Kinect v2 → libfreenect2 → plugin nativo FaceShift → procesamiento original FaceShift; OpenNI2 descartado.
