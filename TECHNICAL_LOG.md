@@ -42,3 +42,31 @@ For every new finding, record:
 - exact observation or relevant excerpt;
 - interpretation, clearly marked as hypothesis if not proven;
 - next test that would falsify/confirm it.
+
+## 2026-11-28 — Direct inspection of split pseudocode (GitHub, part-047)
+Source: `coso.pseudo.part-047`, fetched from the repository; functions and excerpts below were inspected directly.
+
+### `FUN_18050b770` — `fs::MSKinectSensor` construction
+- Sets the object's vtable to `fs::MSKinectSensor::vftable`.
+- Allocates a `0x68`-byte helper object.
+- Calls `FUN_18050b880` to initialize that helper object. Ghidra's displayed callee prototype only shows two parameters, while the caller passes more arguments; this signature/ABI discrepancy needs rechecking in Ghidra before interpreting the extra values.
+- Stores the returned helper pointer at `param_1[0x54]`.
+- Initializes several synchronization/state members through `FUN_1805212e0`, `FUN_1805213a0`, and repeated `FUN_18051de70` calls.
+- This is constructor/setup code, not evidence by itself of a listening thread or callback registration.
+
+### `FUN_18050b880` — helper object + frame buffer allocation
+- Stores its second argument at `*param_1`, initializes two integer mode fields to `2` at offsets `+0x28` and `+0x2C`, and clears surrounding fields.
+- The mode switch maps index `2` to width `0x280` (640) and height `0x1e0` (480); index `3` maps to 1280x960; indices 0 and 1 map to 80x60 and 320x240.
+- Allocates one buffer at `param_1[6]` sized `width * height * 2` bytes and another at `param_1[7]` sized `width * height * 4` bytes.
+- Strong interpretation: the helper defaults to 640x480 for both configured dimensions and allocates 16-bit and 32-bit per-pixel buffers. Exact semantic identity (depth vs color, pixel formats, whether these modes correspond to sensor outputs) still needs corroboration from consumers/callers.
+- This is a concrete clue for the previously seen 640x480 request, but it does NOT yet prove a mismatch with libfreenect2's native 512x424 depth mode or identify the crash root cause.
+
+### Cross-reference / caller clue
+- In the same chunk, another function at approximately `18050c...` allocates a `0x2a8`-byte object and calls `FUN_18050b770`; inspect the complete function header and call context in Ghidra to identify the owning factory/constructor path.
+- The chunk contains only the constructor's direct caller reference for `FUN_18050b770` and its internal call to `FUN_18050b880` in the inspected text.
+- The previously noted instruction `MOV dword ptr [RCX + 0x28], 2` is consistent with the mode field initialized to 2 here, but address/function context must still be matched exactly before claiming they are the same instruction.
+
+### Confidence
+- Confirmed from pseudocode: vtable assignment, helper allocation, mode defaults, dimensions selected by mode, buffer allocation sizes.
+- Hypothesis: first buffer is a 16-bit depth buffer and second is a 32-bit color/RGBA buffer.
+- Not established: listener lifecycle, sensor enumeration, actual stream formats, runtime crash causality.
