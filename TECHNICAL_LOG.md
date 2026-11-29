@@ -679,3 +679,14 @@ Interpretation (high confidence for behavior, not for virtual slot/name):
 - Do not implement a guessed method signature. Recover the fs::SensorPlugin vtable and the caller/interface header before defining the replacement class.
 
 No code, build, or runtime test was performed. Overall estimate remains ~55%; implementation and integration are still incomplete.
+
+
+## Correction — FUN_1804ff8e0 cache semantics (2026-11-28)
+
+A follow-up read of FUN_180519c60 in part-047 corrects the prior description of FUN_1804ff8e0:
+- FUN_180519c60 has a two-argument body and only copies the shared_ptr-like pair from its first argument to its output. It does not inspect param_3/param_4 or perform a keyed lookup.
+- Therefore FUN_1804ff8e0 is best described as a lazy singleton-style driver provider: it copies the cached shared driver from plugin member +0x68 (object pointer) / +0x70 (control block); if empty, it constructs one through FUN_1804fee90 and caches it; then returns a shared_ptr copy to the caller.
+- The trailing param_3/param_4 passed at the call site are ignored by the recovered callee body and must not be interpreted as cache keys.
+- The exact virtual slot and public method signature are still unknown. Behavioral confidence: high for lazy cached driver creation/return; method name and ABI remain unconfirmed.
+
+This correction supersedes the preceding log entry's wording that suggested a cache keyed by the trailing arguments.
