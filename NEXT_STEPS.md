@@ -459,3 +459,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Sensor object constructor `FUN_18050b770` installs `fs::MSKinectSensor::vftable` and stores the allocated 0x68-byte stream helper at `this+0x2a0`; deleting destructor `FUN_18050c4b0` releases helper buffers +0x30/+0x38 and calls base/member cleanup `FUN_1805182e0`.
 - Do not confuse the nested device-interface virtual slots (+0x18 query, +0x30 configure, +0x38 start, +0x20 stop) with the outer MSKinectSensor vtable.
 - Next: obtain the actual vtable address point and raw QWORD entries from Ghidra `.rdata`; if +0x08 is `FUN_180510d40`, this resolves the main sensor dispatch ABI blocker. Then extract signatures/slots for all remaining entries and RTTI.
+
+
+## RGBDFrame accessor mapping — 2026-11-29
+- The concrete frame allocates a 0x248-byte CameraData block with accessor blocks at +0x60, +0xe8 and +0x170.
+- Confirmed Kinect producer mapping: depth `Image<float,1>` → +0x60 (setter wrapper `FUN_180524190`, getter `FUN_180524130`); color `Image<unsigned_char,3>` → +0xe8 (setter wrapper `FUN_180525a80`, getter `FUN_180524ea0`).
+- The third block +0x170 is real but its semantic type is unresolved; do not call it IR or confidence without proof. The Kinect producer inspected here does not populate it.
+- Mirror only the proven depth/color pair in the first native producer implementation; retain shared image lifetime. This does not remove the unresolved RGBDFrame construction/vtable ABI requirement.
