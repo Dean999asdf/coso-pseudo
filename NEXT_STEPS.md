@@ -451,3 +451,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 ## Depth cutoff behavior — part-048 cross-check (2026-11-28)
 - `FUN_180527c90` applies the FaceShift cutoff in-place: samples greater than the cutoff become 0.0f; samples at/below remain. Base Sensor's default cutoff is 3000. This supports float-mm compatibility with libfreenect2, but verify runtime calibration/range.
 - Do not rely on FaceShift cutoff code to sanitize NaN/Inf/negative values: the visible comparison does not clear NaNs. Define explicit invalid-sample normalization in the native conversion layer and test it.
+
+
+## MSKinectSensor dispatch candidate — 2026-11-28
+- `FUN_18051d500` confirms the periodic call is a no-explicit-argument virtual call at sensor vtable byte offset +0x08.
+- `FUN_180510d40(this)` is the strongest current candidate for that slot: it has the matching one-argument decompiled signature (this only) and implements the complete per-frame RGB-D acquisition/build/submit path. Keep it marked candidate until `.rdata` vtable QWORD +0x08 resolves to its address.
+- Sensor object constructor `FUN_18050b770` installs `fs::MSKinectSensor::vftable` and stores the allocated 0x68-byte stream helper at `this+0x2a0`; deleting destructor `FUN_18050c4b0` releases helper buffers +0x30/+0x38 and calls base/member cleanup `FUN_1805182e0`.
+- Do not confuse the nested device-interface virtual slots (+0x18 query, +0x30 configure, +0x38 start, +0x20 stop) with the outer MSKinectSensor vtable.
+- Next: obtain the actual vtable address point and raw QWORD entries from Ghidra `.rdata`; if +0x08 is `FUN_180510d40`, this resolves the main sensor dispatch ABI blocker. Then extract signatures/slots for all remaining entries and RTTI.
