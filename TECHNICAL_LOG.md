@@ -1439,3 +1439,17 @@ Sources: coso.pseudo.part-047, FUN_18050b770, FUN_18050b880, FUN_18050f000, FUN_
 - The legacy implementation therefore has a clear conceptual split: driver enumeration -> construct MSKinectSensor wrapper -> bind SDK device -> configure two streams -> callback/worker -> convert/publish FaceShift planes. Reproduce the FaceShift-facing stages with libfreenect2, not the legacy SDK calls or its 640x480 internal buffers by assumption.
 
 No claim is made that the libfreenect2 adapter currently reproduces this lifecycle. The native plugin factory, FaceShift vtable, sensor ABI and frame object construction remain unresolved.
+
+
+## FaceShift sensor frame-consumer path narrowed — 2026-11-29
+
+Source: coso.pseudo.part-047, FUN_180510d40 and FUN_18051a3a0 (the latter contains the original source-path diagnostics from Sensor.cpp).
+
+- FUN_180510d40 finishes conversion of the legacy sensor's depth and color buffers, then calls FUN_18051a3a0(param_1, &local_1a0, 3). The second argument is a shared sensor/frame-side object; the third argument is a flags/mask value of 3 for this call site.
+- FUN_18051a3a0 calls virtual methods on the object behind param_2 at several byte offsets. The first calls at +0xC8, +0xA8, +0xE0 and +0xD8 participate in sensor identification and timestamp/global-clock synchronization. In particular, a timestamp-like value from +0xA8 is paired with a clock value from +0xE0 through fs::GlobalClockSynchronizer::add_time_sample; do not assign exact public method names without the vtable.
+- It consults per-stream enable/configuration flags on the driver/sensor context and invokes additional virtual methods at +0x68, +0x28, +0x48, +0x08 and +0xF0. Depending on these flags it obtains sensor data through helpers and applies camera-parameter/configuration transforms. The concrete helper paths include FUN_180514de0, FUN_180515030 and FUN_180515280.
+- It then calls FUN_1805256b0 on the sensor object, computes per-stream flags and calls FUN_180522f80 for a per-sensor frame/stream bookkeeping object. Finally, FUN_180519c60 retrieves the image queue at driver/config +0x28 and the queue's virtual +0x08 method is invoked with a shared object. The queue's counter is incremented and FUN_18051b190 is called when the configured batch threshold is reached.
+- This is the strongest current evidence for the FaceShift-facing consumer: the native backend must ultimately provide the expected sensor virtual interface, participate in global-clock synchronization, populate the per-stream data/configuration paths, and enqueue the shared frame object into the image queue. It is not sufficient to implement only a FrameListener and a pair synchronizer.
+- The exact RGBDFrame layout, ownership contract, and interface vtable slot map remain unresolved. The call path does not justify treating the adapter's current plane structs as the final FaceShift ABI.
+
+This consumer path is the next ABI priority: recover the concrete sensor interface's raw vtable and identify the shared object passed to the image queue, then map the legacy depth/color helpers to the equivalent libfreenect2 planes.
