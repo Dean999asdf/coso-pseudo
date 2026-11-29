@@ -384,3 +384,28 @@ Sources: `coso.pseudo.part-048` (`FUN_18051d500`, `FUN_18051b540`) and `coso.pse
 - High-confidence candidate: MSKinect slot +0x08 dispatches to `FUN_180510d40`.
 - Unresolved: exact vtable pointer-array proof; sensor registration source; how driver periodic pass is scheduled relative to queue worker; shutdown ordering.
 - No native libfreenect2 bridge code, build, or runtime test completed. Planning estimate remains ~55%.
+
+
+## 2026-11-28 — Worker loop and shutdown semantics refined
+
+Sources: `coso.pseudo.part-048` (`FUN_18051bf60`, `FUN_18051d7e0`, `FUN_18051d990`, `FUN_18051c600`, `FUN_18051c7b0`, `FUN_18051c1d0`) and `coso.pseudo.part-047` (`FUN_1805049e0`).
+
+### Worker loop
+- `FUN_18051c1d0` initializes driver state and sets integer field +0x48 to 1000. `FUN_18051c4c0` passes this value into `FUN_18051bf60`; the thread constructor stores it at thread-object +0x40.
+- `FUN_18051d7e0` obtains the queue interface from thread +8 / driver state and calls its virtual +0x10 wait/dequeue method with the +0x40 timeout value.
+- When a queued callable is returned, the worker invokes callable virtual +0x10, releases it through virtual +0x20, sets local wait value to zero, and calls `FUN_1805049e0(driver_state + 0xa0)`.
+- After the queue wait/processing branch, if stop flag at thread owner +0x21 is still false, it calls `FUN_18051d500` to update registered sensors.
+- The queue interface wait receives 1000 as its timeout/config value. Treat this as a 1000-unit wait parameter (likely milliseconds by API convention, but units are not proven by this pseudocode alone).
+- The alternate `FUN_18051d990` loop is structurally similar but has a different owner/queue offset arrangement; which one is the actual SensorDriverThread vtable entry still requires vtable inspection.
+
+### Thread construction and teardown
+- `FUN_18051bf60` constructs `fs::Thread` at thread object +0x28, installs `fs::SensorDriverThread::vftable`, stores SensorDriver owner at +0x38 and timeout/config at +0x40.
+- Constructor prepares two Boost.Bind callable objects using labels `LAB_18051d9f0` and `LAB_18051da00`, then connects callbacks/signals through `FUN_18051cdb0` and `FUN_18051ce20`. RTTI helper `FUN_18051d3c0` identifies one callable as `bind_t<void, mf0<void, fs::SensorDriver>, value<fs::SensorDriver*>>`; the precise member target behind the local label is not recovered.
+- `FUN_18051c600` releases two shared callback/connection objects and calls `fs::Thread::~Thread` on the Thread subobject. It does not expose the internals of the Thread destructor, so do not claim a proven join/stop sequence from this function alone.
+- `FUN_18051c7b0` destroys the worker object first via `FUN_18051c600`, then destroys driver state via `FUN_18051c6b0`. This establishes worker-object teardown precedes driver-state teardown in the SensorDriver destructor path, but not the exact underlying thread join guarantees.
+- `FUN_18051c6b0` releases signals, mutex, shared objects, and registry storage after worker teardown.
+
+### Revised interpretation
+- The worker is a general task-queue consumer with periodic sensor-registry dispatch. It is not evidence of a separate Kinect capture thread.
+- Sensor update should remain a bounded callback that consumes available synchronized frames; a libfreenect2 listener/producer can run independently, but ownership, stop order, and queue handoff must be designed explicitly.
+- Shutdown order proven only at object destruction level: worker object teardown before driver-state destruction. Exact device stop (`FUN_18050fac0`) relative to sensor unregister and thread join remains unresolved.
