@@ -145,3 +145,11 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - FUN_18050fac0 is a strong stop candidate: invokes device vtable slot +0x20 and closes both event handles.
 - The acquisition routines wait on the two event handles and retrieve frame/accessor data; no explicit CreateThread/_beginthreadex was found in this pseudocode chunk. The thread/dispatch owner and exact MSKinectSensor vtable mapping remain unresolved.
 - No implementation code, compilation, or runtime integration test was performed. Overall estimate remains ~55%; no milestone completion is claimed.
+
+
+## Stream-role identification — 2026-11-28
+- **Resolved with high confidence:** `FUN_18050f3e0` is the depth acquisition routine and `FUN_18050f2e0` is the color acquisition routine. Their destination buffers are +0x30 and +0x38 respectively; the constructor allocates these as 2-byte and 4-byte-per-pixel buffers; `FUN_180510d40` consumes +0x30 as ushort depth samples and +0x38 as four-byte color pixels before installing depth and color images.
+- Setup order in `FUN_18050f000` associates selector 4 with the first/depth path and selector 1 with the second/color path. Underlying device SDK enum meaning remains unverified.
+- `FUN_180510d40` is confirmed as the synchronized update path: `FUN_180510990` obtains a paired frame; it converts both payloads, clears ready flags +0x40/+0x41, then calls `FUN_18051a3a0`.
+- Actual MSKinectSensor vtable pointer array and outer update scheduler/caller are not present in the text pseudocode export; continue from Ghidra Listing/Data or additional call-reference exports.
+- Estimate unchanged at ~55%. No native bridge code, build, or integration test has been completed.
