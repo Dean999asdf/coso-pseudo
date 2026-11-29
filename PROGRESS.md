@@ -586,3 +586,12 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The thunk jumps through IAT `0x1805c9608` / `EXTERNAL:0000000e`; imported DLL/name and stop/join semantics remain unresolved.
 - The derived vtable +0x08 entry `0x18051d7d0` is `RET 0`; loop body begins at `0x18051d7e0`. This corrects the earlier assumption that +0x08 directly pointed to the loop body.
 - These are static reverse-engineering findings only. No native implementation, build, FaceShift load, or Kinect hardware test; overall remains ~55%.
+
+
+## 2026-11-29 — Thread base/import follow-up V3 completed
+
+- V3 export confirms `FUN_18051bf60` calls imported base constructor `Thread` through IAT `0x1805c9600` on subobject `worker+0x28`, then installs the derived `SensorDriverThread` vftable.
+- `FUN_18051c820` calls imported `~Thread` through IAT `0x1805c9608`. The supplying DLL and implementation semantics remain unknown; no join/wait/stop guarantee is established.
+- No explicit start call appears in the derived constructor, but the imported base constructor may perform it internally.
+- `FUN_18051c840` is a shared-ownership assignment helper, not a thread shutdown routine.
+- Static analysis only; no native implementation/build/runtime milestone. Overall remains ~55%.
