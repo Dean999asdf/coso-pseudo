@@ -633,3 +633,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Identify the three auxiliary values at +0x28/+0x2C/+0x30 by finding other CameraParameters methods/call sites; do not call them distortion terms yet.
 4. Decode the 3x4 transform's coordinate convention, units and source/destination frame from callers before converting libfreenect2 extrinsics.
 5. Keep the 23-scalar projection/transform object separate from the 32-scalar CameraParameters copy shape until their enclosing object layouts are reconciled.
+
+
+## 2026-11-29 — Lens distortion model and remap grid
+
+1. Recover DAT_1805ce510 and confirm the tangential cross-term multiplier rather than assuming it is 2.
+2. Identify the exact source of all eight distortion coefficients at +0x68..+0x84 and confirm the rational Brown-Conrady field ordering against the SDK calibration format.
+3. Trace who calls FUN_180526df0, what image stream its remap grid targets, and how the generated map is consumed (CPU image remap, GPU texture map, or another stage).
+4. Reconcile the 23-scalar projection/transform block with the 32-scalar full intrinsic+distortion copy. Keep +0x28..+0x30 marked unknown.
+5. Determine the per-stream camera coordinate conventions and extrinsics before converting libfreenect2 calibration into these records.
