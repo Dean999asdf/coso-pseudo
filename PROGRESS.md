@@ -589,3 +589,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Fixed two issues exposed by actual CI: a literal escaped newline in an RGB-D fixture and an extreme-timestamp test that contradicted the strict `delta < max_delta` boundary.
 - Latest clean CI commit `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d` built all portable targets with warnings-as-errors and passed **3/3 CTest tests** using GCC 15.2.0.
 - This is a verified portable-host test milestone only. SDK listener compilation, Windows/MSVC build, plugin ABI/load, and Kinect streaming remain unverified. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Expanded portable converter tests
+- Added explicit +Inf, -Inf, and negative-zero depth normalization regression coverage.
+- Latest clean CI on commit `02a76a197357659522c5540845cda9505fd52ed8` passed **3/3** portable CTest tests after a clean configure and warnings-as-errors build.
+- CI now filters push events to adapter/workflow changes. SDK listener, Windows plugin, FaceShift load, and Kinect runtime remain unverified; overall estimate stays **~55%**.
