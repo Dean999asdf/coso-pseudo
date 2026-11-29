@@ -492,3 +492,9 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Helper `FUN_1805128f0` is a 3×3 matrix inverse (cofactor/determinant form). The map path therefore contains actual geometric transform math, not merely width/height conversion.
 - Exact slot +0x60 ABI, mapping direction/units, global constant values, and package semantics remain unresolved. Next: identify the device vtable target and compare its mapping with libfreenect2 registration.
 - Kinect v2 integration must use calibrated registration then resample to legacy 640×480 modes; do not independently resize depth and color.
+
+
+## Lens distortion follow-up — 2026-11-29
+- Located `FUN_180523e50`: projects a 3D point (divide x/y by z), applies a nonlinear radial polynomial ratio plus tangential/cross terms, then focal/principal-point-like scaling/offset. This is consistent with a Brown-Conrady-style lens distortion model; exact coefficient layout and direction remain to be proven.
+- `FUN_1805267d0` is a centered ROI/crop rectangle calculation with image-bound clamping, not the RGB-depth registration function.
+- Use Kinect v2 calibration/registration rather than naive resizing or pinhole-only projection. Cross-reference CameraParameters constructors/setters to map coefficient offsets before implementing conversions.
