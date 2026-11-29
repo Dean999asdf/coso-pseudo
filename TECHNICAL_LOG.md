@@ -1362,3 +1362,12 @@ The messages include “No MS Kinect SDK compatible 3D sensor available. Please 
 This also distinguishes the two signal-dispatch helpers: FUN_1805049e0 is used with void() signal implementation holders (+0x60 for state signal +0x50 in the discovery-success path; +0xA0 for state signal +0x90 in periodic worker loops), while FUN_180504760 is used with the string-argument signal implementation holder (+0x120 for state signal +0x110). Keep all remaining signal semantics provisional unless their call sites show the emitted arguments and context.
 
 No source/build/runtime milestone; overall estimate remains ~55%.
+
+
+## 2026-11-29 — MSKinectSensorDriver SDK interface cleanup candidate
+
+Inspected FUN_180506be0 in coso.pseudo.part-047. It locks the base driver-state mutex at state +0x40, checks the derived object's pointer-holder at full-object +0x18, and when the stored SDK interface pointer is non-null calls that interface's virtual slot +0x10 and clears the stored pointer. This is consistent with releasing/clearing the legacy SDK interface reference, but the interface type and exact virtual method name are not recovered; treat “Release” as a hypothesis based on the common COM vtable layout, not a confirmed symbol.
+
+This complements FUN_180506250: the derived MSKinectSensorDriver owns a pointer-holder at +0x18, uses imported SDK ordinals and SDK virtual slot +0xD0 during discovery, and creates/registers the legacy MSKinectSensor. The SDK-facing interface lifecycle is therefore a separate concern from FaceShift's SensorDriver worker and its Boost.Signals2 signals.
+
+Extended analysis/ExportWorkerLifecycle.py (commit 76be620) to include the derived driver factory/constructor, discovery method, interface-release candidate, deleting destructor, and both signal-dispatch helpers. This exporter update is not a Ghidra execution; no output has yet been collected. Progress remains ~55%; no native implementation/build/runtime milestone.
