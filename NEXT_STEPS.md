@@ -479,3 +479,9 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Original pairing loop always waits first on the older-timestamp stream (depth +0x50 vs color +0x58), with 0x33 ms timeout, then falls back to the other stream with 0x11 ms timeout if needed.
 - It accepts a pair only when both ready flags are set and absolute timestamp delta is strictly below global double `DAT_1805cbb70`. The numeric threshold and timestamp units remain unresolved; do not infer the pair tolerance from the Win32 wait timeouts.
 - Each stream's acquisition path copies into FaceShift-owned memory and releases the mapped/device frame before downstream processing. This supports the adapter's copy-and-release ownership model.
+
+
+## Default mode target recovered — 2026-11-29
+- Original MS Kinect sensor helper constructor initializes both depth and color mode selectors to 2, which maps to **640×480** for both streams.
+- The initial implementation target is therefore FaceShift-compatible 640×480 depth and 640×480 color, not libfreenect2 native dimensions. Resampling/registration must preserve depth units, invalid values, and camera intrinsics; independent image scaling is not sufficient proof of registration.
+- Legacy staging buffers use 2 bytes/pixel for depth and 4 bytes/pixel for color at the selected mode. These are intermediate legacy formats, not necessarily the best internal representation for the new adapter.
