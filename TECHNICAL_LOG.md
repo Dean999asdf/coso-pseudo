@@ -1482,3 +1482,14 @@ Source: `analysis/ExportThreadTeardown.txt`; Ghidra Java script `ExportThreadTea
 - Derived `SensorDriverThread` vtable slot +0x08 target `0x18051d7d0` is a two-byte `RET 0`; the worker loop body begins at `0x18051d7e0`. Slot +0x10 remains `FUN_18051d990`, which branches to the loop body when its `[this+0x10]` pointer is non-null.
 - This confirms object destruction order, not safe thread shutdown. No explicit stop, wake, or join is proven. Do not implement teardown based on this alone.
 - Next: inspect full function at `0x18051c840`, decode PE import/IAT `0x1805c9608`, export the `fs::Thread` base vftable and constructor/start references. No native implementation/build/runtime milestone; overall remains ~55%.
+
+
+## 2026-11-29 — Thread base/import follow-up V3
+
+Source: `analysis/ExportThreadBaseV3.txt`; V3 script completed. The log contains a stale compile error for the old V1 teardown script, but V3 itself reached its completion marker.
+
+- `FUN_18051bf60` passes `worker+0x28` to imported IAT `0x1805c9600`, external symbol `Thread`; immediately afterward it writes derived vftable `0x1805cd3d8` at the same subobject address.
+- `FUN_18051c820` tail-jumps through IAT `0x1805c9608`, external symbol `~Thread`. Thus base construction and destruction are both imported. Supplying DLL and implementation semantics remain unknown; destructor naming alone does not prove join/wait/stop.
+- The derived constructor then stores owner at +0x38 and 32-bit argument at +0x40 and installs two signal connections. No explicit thread-start call appears in this derived constructor; imported base-constructor behavior remains unknown.
+- `FUN_18051c840` is a shared-pointer-like member assignment/ownership helper operating at +0x18, not a thread shutdown routine. `FUN_18051c830` is the `_Mtx_destroy` import thunk.
+- Next: resolve import-library metadata for `Thread`/`~Thread` at IAT `0x1805c9600/0x1805c9608` and inspect the provider's implementation/exports. Keep shutdown implementation blocked until stop/wakeup/join semantics are evidenced. No native build/runtime milestone; estimate remains ~55%.
