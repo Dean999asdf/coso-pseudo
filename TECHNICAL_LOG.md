@@ -460,3 +460,16 @@ Source: `coso.pseudo.part-048` (`FUN_18051c4c0`, `FUN_18051c1d0`, `FUN_18051bf60
 - Constructor connects two callable objects to state signals +0x50 and +0xd0 through `FUN_18051cdb0` and `FUN_18051ce20`. State constructor initializes several additional signals at +0x70,+0x90,+0xb0,+0xf0, plus a string-argument signal at +0x110. This confirms +0x50/+0xd0 are two members of a larger signal set; their semantic names are not recoverable from offsets alone.
 - `FUN_18051c600` releases two shared/callable fields then invokes `fs::Thread::~Thread`. `FUN_18051c7b0` destroys the worker object before driver state. No explicit join/stop call is visible in these wrapper functions; the behavior of `fs::Thread::~Thread` must be inspected before designing teardown guarantees.
 - No thunk body/member pointer target, signal emission site, actual worker vtable mapping, or queue producer path has been resolved. No native bridge implementation/build/runtime test. Estimate remains ~55%.
+
+
+
+## 2026-11-28 — Revisión de FUN_1805049e0 y límite de fs::Thread::~Thread
+
+Fuente: `coso.pseudo.part-047` (`FUN_1805049e0`, `FUN_180506130`, `FUN_1804ffe20`, `FUN_180505d90`) y `coso.pseudo.part-048` (`FUN_18051d7e0`, `FUN_18051d990`, `FUN_18051c600`, `FUN_18051c820`).
+
+- Corrección importante: `FUN_1805049e0` no debe describirse como una simple señal/evento de wake-up. Su cuerpo entra en una `CRITICAL_SECTION` en `param_1 + 0x18), accede a un contenedor ordenado/tree y a referencias compartidas, inspecciona elementos mediante llamadas virtuales (+0x10 y +0x18), y actualiza/recorre la estructura.
+- `FUN_180506130`, llamada desde `FUN_1805049e0`, vuelve a tomar la misma sección crítica, puede inicializar/reconstruir el contenedor y recorre nodos consultando estado de objetos. `FUN_180505d90` realiza búsqueda/inserción/ajuste de nodos por clave. `FUN_1804ffe20` recorre un rango y llama helpers de actualización/limpieza de flags. Esto apoya que el objeto en `SensorDriver state +0xa0` es una estructura de mantenimiento/registro/cache con acceso sincronizado; su tipo/nombre semántico exacto sigue sin estar probado.
+- Ambos worker-loop candidatos llaman esta rutina solo cuando el timed dequeue no devuelve item (`iVar6 == 0` / `iVar7 == 0`), y luego hacen el pase periódico `FUN_18051d500`. No traducir esta llamada directamente a condition_variable/event en el bridge.
+- `fs::Thread::~Thread` aparece como un thunk/dispatch no recuperado en `FUN_18051c820` (“Could not recover jumptable… Too many branches”). El wrapper `FUN_18051c600` solo demuestra que el destructor base se invoca; no revela stop/join/detach. La inspección textual de part-047/048 y 049-052 no resolvió el cuerpo concreto.
+- Los dos loops `FUN_18051d7e0` y `FUN_18051d990` siguen siendo variantes estructuralmente equivalentes; sin datos de vtable no se selecciona uno como entry point definitivo.
+- No se implementó código nativo ni se hizo build/runtime test. Estimación global permanece ~55%.
