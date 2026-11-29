@@ -12,7 +12,10 @@ TARGETS = [
     ("Worker loop candidate B", 0x18051d990),
     ("Periodic sensor dispatch", 0x18051d500),
     ("Queue enqueue", 0x18051d6c0),
+    ("SensorDriver state constructor and signal layout", 0x18051c1d0),
     ("SensorDriverThread constructor", 0x18051bf60),
+    ("First signal subscription helper", 0x18051cdb0),
+    ("Second signal subscription helper", 0x18051ce20),
     ("Thread object cleanup", 0x18051c600),
     ("SensorDriver destructor", 0x18051c7b0),
 ]
