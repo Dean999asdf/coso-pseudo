@@ -616,3 +616,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 
 - The concrete CameraParameters<float> copy path carries 23 consecutive 32-bit values at offsets +0x08 through +0x60; an ICameraParameters interface subobject begins at +0x68.
 - This is not yet a semantic schema. Continue tracing getters and call sites to identify each field and its units; do not map libfreenect2 calibration into a guessed array order.
+
+
+## 2026-11-29 — Camera parameter scaling clues
+
+1. Use FUN_1805266c0 as the starting point for semantic mapping: +0x08/+0x0C behave like integer image extents; +0x10/+0x20 behave like scale-dependent focal terms; +0x18/+0x24 behave like pixel-center coordinates with a half-pixel correction. These are hypotheses pending corroboration.
+2. Find call sites/getters for each CameraParameters field and compare actual constants/data against Kinect v2 calibration to establish names and units.
+3. Keep the 23-word FUN_18050b000 copy shape distinct from the 32-word FUN_18050b320 shape; establish which object is attached to RGBDFrame and which is an internal camera record.
+4. Trace the 0x210-byte per-camera record fully. The +0x08 and +0x90 getter sources and +0x118 local-copy source should be reconciled before building the C++ struct.
