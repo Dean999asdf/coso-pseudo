@@ -593,3 +593,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 1. Use LIBFREENECT2_INCLUDE_DIR alone first to compile the listener object against the exact v0.2.0 headers without requiring link symbols.
 2. For runtime listener tests, also set LIBFREENECT2_LIBRARY to the matching v0.2.0 library file; do not mix headers and binaries from different builds.
 3. Verify the backend used by that library (CPU/TurboJPEG vs VAAPI/Tegra) before relying on the tight-row assumption. The public Frame struct has no stride field.
+
+
+## 2026-11-29 — Source artifact availability
+
+1. Continue using the available split coso.pseudo.part-NNN exports for decompilation evidence.
+2. If the standalone fs-1_MSKinectSensorPlugin.dll.c or original PE is needed for raw .rdata/vtable extraction, locate or add that artifact in a safe research-only location/branch; preserve Release V1.0 and all originals unchanged.
+3. Do not infer raw vtable entries from the pseudocode-only export.
