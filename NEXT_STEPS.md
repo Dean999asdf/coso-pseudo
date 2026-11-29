@@ -718,3 +718,12 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 3. Implement calibrated depth-to-color registration/remapping from libfreenect2's native 512x424 float-mm depth and 1920x1080 BGRX color to the configured FaceShift plane only after the intended calibration path and output geometry are established. Do not substitute independent nearest-neighbor resizing.
 4. Add focused converter tests using synthetic asymmetric images so horizontal mirroring, channel permutation, row order, and depth shift are unambiguous.
 5. Keep the ABI/lifecycle gate active in parallel: execute the two committed Ghidra exporters and commit their output before implementing native FaceShift virtual dispatch or teardown. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — SensorDriverThread constructor/destructor findings
+
+- `FUN_18051c4c0`: SensorDriver constructor allocates state (0x130 bytes) and worker (0x68 bytes).
+- `FUN_18051bf60`: Thread base at worker +0x28; derived `fs::SensorDriverThread::vftable` written there; owner pointer +0x38; argument +0x40. Two Boost.Signals2 callback closures are connected into worker members +0x48 and +0x58 using `FUN_18051cdb0` and `FUN_18051ce20`.
+- `FUN_18051c600`: releases callback/shared-pointer members then calls Thread destructor at worker +0x28. `FUN_18051c7b0` destroys worker before state.
+- `FUN_18051d7e0` and `FUN_18051d990` are two similar but distinct worker-loop bodies; they process queue callables and periodically invoke sensor registry dispatch. Their mapping to SensorDriverThread virtual slots is not proven.
+- Immediate next step requires Ghidra Listing evidence: raw QWORD vtables associated with SensorDriverThread and Thread TypeDescriptors, Thread start/stop/join target addresses, constructor/start xrefs, and all writes to nested stop byte +0x21. Execute both existing exporters and provide full output. Do not implement lifecycle based on the callback labels `LAB_18051d9f0` / `LAB_18051da00`; those are Boost closure callables, not yet proven run() entries.
