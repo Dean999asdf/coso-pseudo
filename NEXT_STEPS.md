@@ -400,3 +400,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Validate invalid depth pixels (non-positive/NaN/Inf) and choose an explicit policy only after inspecting the original FaceShift depth conversion and downstream expectations.
 6. Do not connect these planes to FaceShift until original expected depth scale, color channel order, image dimensions, registration/calibration and vtable/ABI are resolved.
 
+
+
+## Listener bridge test and backend caveat
+
+- A host-side syntax/logic smoke test passed against an SDK-shaped stub; the committed test is ready to compile against the actual libfreenect2 v0.2.0 installation.
+- Validate the selected packet pipeline's actual memory layout. Frame exposes no stride; the current listener assumes tightly packed rows. CPU depth and TurboJPEG color use width * BPP allocation/output; VAAPI/Tegra backends should be checked for their mapped row pitch on the target.
+- Check both BGRX and RGBX paths. The unused fourth byte must not be treated as alpha unless a later consumer contract proves that.
+- Always return false from onNewFrame because this adapter copies and does not take ownership. Stop device streams before destroying listener state.
+
