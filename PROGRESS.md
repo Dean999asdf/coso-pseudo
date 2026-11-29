@@ -179,3 +179,11 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - Constructor wires Boost.Bind callbacks; exact member targets behind `LAB_18051d9f0` / `LAB_18051da00` remain unresolved.
 - This is a generic queue worker plus periodic sensor dispatch, not proof of a dedicated Kinect acquisition thread.
 - Global estimate remains ~55%; no native libfreenect2 implementation, build, or runtime test.
+
+
+## Worker dispatch cross-check — 2026-11-28
+- Confirmed that both candidate worker loops (`FUN_18051d7e0`, `FUN_18051d990`) call the periodic sensor registry pass `FUN_18051d500` while the stop-state byte remains clear. Which loop is actually installed in `SensorDriverThread::vftable` remains unknown.
+- Corrected a prior interpretation: `FUN_18051b2c0` → `FUN_18051a230` appends a `SensorSettingBase` pointer to a contiguous vector; it is not a BlockingQueue producer and is not the sensor tree traversed by `FUN_18051d500`. `FUN_18051dcd0` confirms the setting-registration call path.
+- The true BlockingQueue insertion function remains `FUN_18051d6c0`; no direct caller appears in the available part-048 text export. The two Boost.Bind labels in `FUN_18051bf60` remain unresolved.
+- The earlier stale bullet claiming depth-vs-color roles were unresolved is superseded by the later high-confidence stream-role finding: `FUN_18050f3e0` depth, `FUN_18050f2e0` color.
+- No native bridge code was implemented, compiled, or runtime-tested. Estimate remains ~55%.
