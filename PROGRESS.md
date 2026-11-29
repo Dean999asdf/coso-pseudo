@@ -394,3 +394,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Pairing waits first on the older stream (0x33 ms), falls back to the other (0x11 ms), and accepts only when both streams are ready and timestamp delta is strictly below `DAT_1805cbb70`.
 - The threshold's numeric value and time units are still unknown; keep the adapter tolerance configurable/calibrated. The timeout values are wait durations, not synchronization tolerance.
 - No implementation/build/test milestone completed; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Default output dimensions identified
+- Recovered the original sensor constructor defaults: depth selector=2 and color selector=2, both mapping to **640×480**.
+- Initial FaceShift integration should target two 640×480 planes. Kinect v2 native planes must be resampled/registered with consistent calibration; simply passing native sizes or resizing each plane independently is not sufficient.
+- No code, ABI, build, load, or hardware milestone completed; overall estimate remains **~55%**.
