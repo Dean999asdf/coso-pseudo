@@ -297,3 +297,13 @@ No code/build/runtime test is claimed by the ABI discovery. Overall planning est
 ### Correction to FUN_1804ff8e0 interpretation
 
 FUN_180519c60 only copies a shared_ptr-like pair; it does not inspect trailing arguments. Treat FUN_1804ff8e0 as lazy creation/caching of one driver in plugin members +0x68/+0x70, not a keyed lookup. The trailing arguments are not proven to be IDs or keys. Exact vtable slot/prototype remain pending.
+
+
+## Immediate priority — close the native plugin interface ABI (2026-11-28)
+1. In Ghidra Listing/Data view, export the full pointer arrays for `fs::SensorPlugin::vftable`, `fs::SensorPluginInterface::vftable`, and `fs::MSKinectSensorPlugin::vftable`. The pseudocode chunks only show vptr assignments, not the arrays.
+2. Include the complete address-point labels, each 8-byte entry, resolved function target, RTTI/base-class descriptors, and cross-references to every array entry.
+3. Trace candidate adjustment functions `FUN_180513600` (+0x48) and `FUN_180513610` (+0x28) from their vtable references before assigning interface meaning.
+4. Trace `FUN_1804ff8e0` into the concrete plugin vtable and record its exact slot, arguments, return ABI, and caller behavior. Its lazy cached driver creation is known; its interface position is not.
+5. Only after the table is mapped, write a header/interface shim matching the original MSVC x64 ABI. Keep the libfreenect2 capture adapter independent until then.
+
+Do not treat metacast success or the IID string alone as a complete plugin contract. Preserve the current ~55% planning estimate; this interface-layout finding is useful reverse-engineering progress but does not complete implementation or integration milestones.
