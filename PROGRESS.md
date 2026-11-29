@@ -464,3 +464,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - State cleanup destroys signal-related members and the blocking queue. Queue destruction calls FUN_18051cce0, which drains/destroys queued nodes and releases each callable and sensor shared_ptr, then destroys mutex/condition variables. This does not prove that a worker was woken or joined first.
 - FUN_180506be0 separately stops the enumerated SDK device under its mutex and clears its pointer; this is not the per-sensor stream stop routine.
 - Shutdown ordering is still unsafe to reproduce until the base thread destructor and worker dispatch vtable are resolved. No build/load/runtime milestone; global estimate remains **~55%**.
+
+
+### 2026-11-29 update — driver signal map
+- Driver state has seven Boost.Signals2 signals; worker subscribes to +0x50 and +0xD0 and stores both connection holders.
+- Worker teardown releases the two connections before invoking unresolved `fs::Thread::~Thread`; safe stop/join remains unproven.
+- Queue teardown drains queued callable/sensor ownership, but does not establish worker synchronization.
+- Overall planning estimate remains ~55%; native FaceShift plugin build/load/runtime milestones remain uncompleted.
