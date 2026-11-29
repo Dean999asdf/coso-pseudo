@@ -897,3 +897,18 @@ Integration implications (not implemented):
 - Keep staging format-preserving and add a separate conversion stage.
 - No code changed in this audit; no actual SDK/MSVC/plugin/hardware build. Overall estimate remains ~55%.
 
+
+## 2026-11-28 — Original MS Kinect stream selector mapping confirmed
+
+Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; inspected `FUN_18050f000`, `FUN_18050f3e0`, `FUN_18050f2e0`, and `FUN_18050fac0`.
+
+- `FUN_18050f000` creates the first event at helper +0x18 and calls device vtable slot +0x30 with selector 4 and the first configured mode. It then creates the second event at helper +0x20 and calls the same slot with selector 1 and the second configured mode.
+- The first setup uses helper fields +0x08 (device selector argument), +0x10 (configured mode), +0x18 (event), and +0x30 (owned 16-bit buffer). The second uses +0x10? [see caveat below] and helper +0x38 (owned four-byte buffer); retain exact field mapping from the decompilation rather than assigning SDK enum meanings.
+- `FUN_18050f3e0` waits on helper event +0x18, acquires using device slot +0x48 and selector stored at helper +0x08, copies into helper buffer +0x30, sets flag +0x40, stores a timestamp at +0x50, then releases via device slot +0x50.
+- `FUN_18050f2e0` waits on helper event +0x20, acquires using device slot +0x48 and selector stored at helper +0x10, copies into helper buffer +0x38, sets flag +0x41, stores a timestamp at +0x58, then releases via device slot +0x50.
+- Cross-check with `FUN_180510d40`: +0x30 is read as uint16 depth and +0x38 as four-byte color. Therefore selector 4 is the depth-associated stream and selector 1 the color-associated stream **inside this FaceShift wrapper**. Do not equate these selector integers with libfreenect2 stream enums or Kinect SDK constants.
+- `FUN_18050fac0` invokes device vtable slot +0x20 (stop candidate) and closes the two event handles at helper +0x18/+0x20. The exact virtual method ABI and shutdown guarantees still depend on resolving the concrete device vtable.
+- This maps the legacy wrapper's stream identity and event/buffer pairing. It does not establish the exact device implementation, timestamp unit, or libfreenect2 conversion.
+
+Correction for field interpretation: `FUN_18050f000` uses pointer arithmetic in decompiler output; rely on the explicit call arguments and offsets above. The second selector is read from helper +0x10; the second mode from helper +0x20? Verify raw Listing before assigning all helper mode offsets. The confirmed conclusions are selector 4 → depth buffer +0x30, selector 1 → color buffer +0x38, event handles +0x18/+0x20, and timestamps +0x50/+0x58.
+
