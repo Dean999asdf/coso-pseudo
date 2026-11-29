@@ -286,3 +286,11 @@ OpenNI2, freenect2-openni2.dll, NiViewer, and Unity are explicitly out of scope.
 - No native source implementation, FaceShift plugin build, or runtime integration test has been completed as of this update.
 
 This section supersedes conflicting historical route descriptions above. Preserve those entries as session history, not current instructions.
+
+
+## 2026-11-28 — Auditoría adicional de fragments 049–052
+
+- Se descargaron e inspeccionaron los cuatro chunks desde `main`; no contienen las tablas .rdata de `fs::MSKinectSensor` o `fs::SensorDriverThread` ni nuevos cuerpos de las funciones Kinect/lifecycle buscadas.
+- `part-052` contiene únicamente una referencia unwind `Unwind_1805c1c2c` a `fs::Thread::~Thread` sobre el subobjeto +0x28. No permite afirmar join/stop/detach.
+- Siguiente entrada necesaria: export de Ghidra .rdata/RTTI/Listing con punteros de vtable y dispatch real de `fs::Thread`; luego cerrar ABI de carga FaceShift antes de implementar el plugin.
+- Sin cambios de código, compilación o prueba runtime. No se tocaron binarios originales ni Release V1.0. Estimación global permanece ~55%.
