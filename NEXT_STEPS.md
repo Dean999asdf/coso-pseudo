@@ -764,3 +764,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Continue searching for the actual fs::MSKinectSensorDriver::vftable and fs::MSKinectSensor::vftable pointer arrays/RTTI. The current repository snapshot contains pseudocode exports but no raw .rdata dump.
 5. Trace the +0x18 derived driver allocation and its consumers; it is a separate 8-byte state/handle slot and must not be modeled until call sites identify it.
 6. Keep native libfreenect2 as the only acquisition backend. Do not resume OpenNI2. No plugin build/load milestone has been crossed; global estimate remains approximately 55%.
+
+
+## 2026-11-29 — Legacy MS Kinect device discovery path
+
+1. Recover the import names behind Ordinal_5 and Ordinal_6 (or inspect their import-library/DLL binding) to identify the legacy SDK enumeration API and its device-holder ownership contract.
+2. Obtain the raw device interface vtable/RTTI and identify the methods at byte offsets +0xD0 and +0x10. Current evidence only supports a boolean-like gate followed by a second call.
+3. Trace FUN_18050f680 and FUN_18051b490 to recover how the discovered device wrapper enters the FaceShift sensor registry at config +0x30, including sensor identity, lifecycle callbacks, and the path that publishes frames.
+4. Compare the registry insertion/notification sequence with the native plugin's intended libfreenect2 sensor wrapper. Reproduce the FaceShift-facing contract, not the old MS Kinect SDK enumeration calls.
+5. Keep the global estimate at ~55%; this is legacy-driver reverse-engineering evidence, not a working libfreenect2 plugin or a tested sensor.
