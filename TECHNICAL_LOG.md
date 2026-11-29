@@ -1480,3 +1480,14 @@ Sources: coso.pseudo.part-048, FUN_180522570, FUN_180522e80 and FUN_180522f80; c
 - The FaceShift combiner is therefore a three-stream mask-aware timestamp combiner with bounded per-stream history and a combined-frame queue. Our libfreenect2 color/depth pairer remains a lower-level device synchronization stage; a future FaceShift adapter must feed the combiner's expected sensor/frame interface and preserve its three stream bits rather than treating the combiner as a two-plane pairing API.
 
 Caution: stream labels for the three bits are not yet recovered from the sensor vtable. The exact queued payload class and method names remain unresolved.
+
+
+## Sensor stream-mask provenance and queue separation — 2026-11-29
+
+Additional source: coso.pseudo.part-047, FUN_18051a3a0; coso.pseudo.part-048, FUN_180521c80 and FUN_180522dc0.
+
+- The three-bit mask passed into FUN_180522f80 is constructed explicitly in FUN_18051a3a0 from three independently locked boolean settings: FUN_180521c80(param_1+0x30) contributes bit 0 (value 1), FUN_180521c80(param_1+0x50) contributes bit 1 (value 2), and FUN_180521c80(param_1+0x70) contributes bit 2 (value 4). FUN_180521c80 locks the setting mutex at setting+0x08, reads the bool at the pointed value +0x18, then unlocks. This proves the bit provenance, but the setting names/stream labels are not present in the pseudocode.
+- The per-sensor FrameCombiner instance is selected from an array using sensor index iVar12 and stride 0x210, at owner base +0x200. This is not the same queue as the image queue stored under the sensor context at +0x28.
+- After FUN_180522f80 updates the per-sensor combiner, FUN_18051a3a0 separately retrieves the image queue from context +0x28, creates/copies a shared payload, and calls that queue's virtual +0x08 method. Its counter at owner +0x88 is compared with the configured batch value at +0x8C; equality triggers FUN_18051b190, which dispatches the bound fs::Sensor callback through FUN_18051b000.
+- Thus there are at least two distinct queues/stages: per-sensor stream combination (FrameCombiner array) and downstream image delivery (context +0x28). Do not collapse their ownership, buffering, or notification semantics into one queue in the native plugin design.
+- The callback dispatch route retrieves a shared dispatcher object from context +0x18 and calls its virtual +0x18 method with the callable. The code proves an executor-style interface but not whether the callback runs on the caller thread or another thread.
