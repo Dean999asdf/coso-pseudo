@@ -152,3 +152,35 @@ Source: direct fetch of `coso.pseudo.part-047` from the repository default branc
 - Fetched `coso.pseudo.part-046` and `coso.pseudo.part-048` from the default branch and searched their contents for `fs::MSKinectSensor::vftable`, `PTR_fs::MSKinectSensor`, and the constructor/destructor symbols.
 - Neither adjacent chunk contained the MSKinectSensor vtable declaration/pointer array. Part-048 contains unrelated references into the `0x1805c...` address range, which are not sufficient to identify the table.
 - Conclusion: the vtable cannot be reconstructed reliably from the currently inspected adjacent text chunks. The required next evidence is a direct Ghidra Listing/Data export or a dump of the global symbol's pointer entries.
+
+## 2026-11-28 — Generic frame-processing path and invalid-depth assertion
+
+Source: coso.pseudo.part-047, full decompilation of FUN_18051a3a0 at address 0x18051a3a0.
+
+### FUN_18051a3a0 — frame ingestion / generic Sensor processing
+- Takes param_2 as a shared-pointer-like frame object; obtains a frame sequence/index through virtual slot +0xC8 on its frame interface and uses it to select/update per-frame camera-parameter state.
+- Samples the frame timestamp through virtual slot +0xA8, calls GlobalClockSynchronizer::add_time_sample, and invokes another frame-interface method at +0xD8.
+- Locks the sensor-state mutex at param_1 + 0x298 + 0xA0.
+- Checks stream/settings state and conditionally accesses color/IR/depth-related frame interfaces. In particular, the depth path calls virtual slot +0x40 on the frame interface to obtain depth data.
+- If depth processing is enabled and the depth cutoff value is positive, a null result from virtual slot +0x40 triggers the explicit release assertion: assert data failed. invalid depth at Sensor.cpp line 0x28f, followed by dump generation.
+- When depth data is non-null, the function obtains frame width and height from virtual slots +0x10 and +0x18, then calls FUN_180527c90(depth, width*height, cutoff).
+- The function later builds/queues processed images and signals a completion path when queue counters match.
+
+### Consequence for the Kinect v2 bridge
+- Concrete failure contract: if FaceShift depth processing is active, its frame object must return a valid depth pointer through interface vtable slot +0x40; dimensions from +0x10 and +0x18 must agree with the allocated/returned depth buffer.
+- The invalid-depth dump is consistent with a missing/null depth plane at the FaceShift frame abstraction boundary. It does not yet prove whether the cause is a disabled/unsupported stream, adapter returning null, failed acquisition, or bad lifetime.
+- For the OpenNI2/libfreenect2 route, wrap each valid OpenNI depth frame in the FaceShift-compatible RGBD frame contract and keep backing memory alive for the complete consumer call. Do not pass a pointer to a temporary buffer.
+- Do not disable the assertion or force a non-null dummy pointer; that would conceal a producer/consumer contract violation and risk invalid reads.
+
+### FUN_180515b30 / FUN_180515bc0 — configuration callbacks
+- Both lock the helper mutex at this[0x53] + 0xA0, update setting storage via FUN_180521340 or FUN_1805213a0, and dispatch virtual slot +0x10 on the sensor object.
+- Confirms slot +0x10 is called when settings change; likely an apply/reconfigure callback, but exact implementation remains unknown until the vtable target is resolved.
+
+### FUN_180516c20 — event/state object refinement
+- Constructs a GlobalClockSynchronizer with nominal argument 100 and initializes a mutex at offset +0xA0.
+- Constructs four Boost.Signals2 signal objects: two zero-argument void() signals and two void(const std::string&) signals. Their exact semantic names/consumers are not established by this function alone.
+
+### Confidence and remaining gaps
+- Confirmed: depth getter slot +0x40, width slot +0x10, height slot +0x18, and exact invalid-depth assertion condition in the generic processing path.
+- Not established: concrete frame class vtable implementation, which adapter constructs the frame, or whether OpenNI2 driver currently returns null depth.
+- Next: identify the concrete frame implementation behind param_2, inspect its vtable slots +0x10, +0x18, +0x40, +0xA8, +0xC8, +0xD8; then map the sensor vtable slot +0x10 and frame callback connection.
