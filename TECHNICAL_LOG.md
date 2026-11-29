@@ -1327,3 +1327,7 @@ New structural evidence:
 4. The worker constructor still has no visible explicit start call. The construction chain shown here only establishes allocation and initialization.
 
 This narrows the next investigation to the callers/continuation around SensorDriver construction and the exact thread-start dispatch, rather than guessing signal meanings. Ghidra raw vtable entries and the callback/destructor thunk output are still required. No Ghidra execution, native code change, build, or runtime test is claimed. Original DLL/Release V1.0 untouched; overall estimate remains ~55%.
+
+
+## 2026-11-29 — Lifecycle exporter strengthened
+Updated `analysis/ExportWorkerLifecycle.py` (commit `9b203e8`) to include the `FUN_18051c4c0` SensorDriver owner constructor, print raw instruction bytes beside disassembly, and enumerate outgoing references for each dumped instruction. This should make the callback-thunk and destructor-jump inspection more actionable and expose direct calls in the construction path. The script remains unexecuted in Ghidra; API compatibility and output are unverified. No reverse-engineering conclusions are upgraded solely by this exporter change.
