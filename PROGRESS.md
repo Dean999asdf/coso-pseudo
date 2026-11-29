@@ -573,3 +573,6 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The first path can use either a full CameraParameters copy or a short copy that zeros distortion fields +0x68..+0x84. The second and third paths similarly choose between full copies and the short zero-distortion form.
 - Enable bits in the function argument are confirmed: bit 0 / bit 1 / bit 2 independently gate remap paths 1 / 2 / 3. Separate state checks control the copy mode.
 - Stream identities and downstream map readers remain unknown. Overall estimate stays **~55%**.
+
+
+- New reverse-engineering result: the three synchronized 32-bit values at sensor offsets `+0x90/+0xD0/+0x110` are float camera scale factors. They are applied by `FUN_1805266c0` to focal lengths, principal points, and image dimensions (with half-pixel correction and integer rounding). The paired byte-valued settings at `+0x150/+0x170/+0x190` are boolean-like controls. Overall estimate remains **~55%**.
