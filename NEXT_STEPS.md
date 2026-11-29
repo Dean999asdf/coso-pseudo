@@ -575,3 +575,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Trace the two callback connections initialized at worker offsets +0x48/+0x58 and find the callsites that start and stop the worker. Establish actual shutdown order before designing listener stop, callback exclusion, queue drain, and buffer release.
 6. Concurrency design warning: the original sensor traversal invokes virtual +0x08 while holding the registry mutex. The new adapter should not hold its registry/container lock across libfreenect2 calls or downstream frame processing unless a proven lock-order analysis permits it.
 7. No code/build/runtime milestone was completed; keep the overall planning estimate at ~55%.
+
+
+## 2026-11-29 — Teardown path findings
+
+1. `FUN_18051c7b0` destroys the SensorDriver-owned worker and registry/queue state objects.
+2. `FUN_18051c600` reaches `fs::Thread::~Thread` on the worker's Thread subobject (+0x28); the actual stop/join semantics remain unresolved because the destructor target is not decoded in the pseudo export.
+3. `FUN_18051c6b0` disconnects/releases several Boost.Signals2 connection objects and tears down worker-owned state. Do not assume this alone stops a running thread.
+4. `FUN_18051c8b0` calls `FUN_18051cce0` to clear the BlockingQueue and release queued callback/shared ownership before destroying queue synchronization primitives.
+5. `FUN_18051cb90` is another queue-removal/cleanup loop, but its caller and lifecycle role are not established.
+6. For the libfreenect2 adapter, enforce a safe explicit shutdown sequence: request stop, wake waits, join worker, disconnect callbacks, drain queued frames/callbacks, then stop/close device and free buffers. Validate against actual FaceShift lifecycle once vtable and callsite evidence is available.
+7. Obtain the raw Thread vtable/destructor target and references to `FUN_18051cb90`; do not claim join-before-destroy based on current pseudo evidence.
