@@ -1,5 +1,5 @@
 //@category FaceShift
-// V10: focused disassembly of the unresolved fs::Thread creation backend and its callers.
+// V10 fixed: focused disassembly of fs::Thread creation backend and callers.
 
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -9,6 +9,7 @@ import ghidra.program.model.listing.Listing;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.ReferenceIterator;
 import ghidra.program.model.symbol.Symbol;
+import ghidra.program.model.symbol.SymbolIterator;
 
 public class ExportCommonThreadV10 extends GhidraScript {
     private static final String[] TARGETS = {
@@ -20,7 +21,7 @@ public class ExportCommonThreadV10 extends GhidraScript {
 
     @Override
     public void run() throws Exception {
-        println("=== FS-1_COMMON thread backend V10 ===");
+        println("=== FS-1_COMMON thread backend V10 (fixed) ===");
         println("Program: " + currentProgram.getName());
         println("Image base: " + currentProgram.getImageBase());
 
@@ -50,10 +51,15 @@ public class ExportCommonThreadV10 extends GhidraScript {
         String[] names = {"_Thrd_create", "_Thrd_start", "_Thrd_join",
             "_Thrd_detach", "CreateThread", "_beginthreadex",
             "_Thrd_sleep", "_Cnd_init", "_Cnd_timedwait"};
-        for (String n : names) {
-            Symbol s = getSymbolTable().getExternalSymbol(n);
-            println(n + " => " + (s == null ? "<not imported under this name>" :
-                s.getAddress() + " / " + s.getName()));
+        SymbolIterator symbols = currentProgram.getSymbolTable().getAllSymbols(true);
+        while (symbols.hasNext()) {
+            Symbol sym = symbols.next();
+            for (String n : names) {
+                if (sym.getName().equalsIgnoreCase(n)) {
+                    println(n + " => " + sym.getAddress() + " / " +
+                        sym.getName() + " / " + sym.getSymbolType());
+                }
+            }
         }
         println("\n=== V10 complete ===");
     }
