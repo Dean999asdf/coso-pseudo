@@ -537,3 +537,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - FUN_180526df0 evaluates this composition over every pixel of a 2D grid to build a remap table. Faceshift therefore has an explicit lens-distortion remap stage; our adapter must preserve calibration and should not assume raw color/depth buffers are already rectified.
 - The model matches rational Brown-Conrady structure. The cross-term multiplier is still an unresolved binary constant, and stream/coordinate-frame semantics are not fully identified.
 - Major reverse-engineering progress, but no adapter code or runtime validation yet. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Bilinear remap-table format recovered
+
+- FUN_180526a80 composes the distortion-coordinate grid with FUN_180526b40 to create a compact remap table.
+- Each pixel entry is 8 bytes: int16 source x, int16 source y, then four uint8 bilinear weights for the 2x2 neighborhood.
+- Coordinates are clamped to the valid 2x2 sampling range; fractional weights are quantized and corrected to sum to 128.
+- This confirms Faceshift's calibrated remap is a real bilinear resampling stage. The scale constant and exact stream association still need proof. No adapter code changed; overall estimate remains **~55%**.
