@@ -1180,3 +1180,23 @@ Confidence: high for the stated v0.2.0 source-level format/ownership behavior. T
 No adapter code changed in this batch; no compile, FaceShift build/load, or Kinect runtime test was performed. Overall estimate remains ~55%.
 
 Next confirmation: identify the exact packet pipeline selected by the user's libfreenect2 build/configuration and add a real listener capture test that records frame type, format, dimensions, bytes-per-pixel, status, timestamp progression and invalid-depth statistics. Keep the primary FaceShift ABI blocker active: raw .rdata QWORD arrays/RTTI for SensorDriverThread, Thread, MSKinectSensor and the nested device interface.
+
+
+## 2026-11-29 — Recheck newly visible MSKinect export and vtable evidence
+
+Repository tree rechecked. `fs-1_MSKinectSensorPlugin.dll.c` IS present on main (blob SHA `7fd6552eabd83d8c893cd2a7aa00f5f35b241400`, 25,498 bytes). Earlier statement that it was absent was incorrect; correction recorded here.
+
+Inspection of the complete C export shows it is a Ghidra type/declaration export, not a function pseudocode or raw .rdata/vtable dump. It contains MSVC RTTI type definitions (`_s__RTTICompleteObjectLocator`, `_s__RTTIClassHierarchyDescriptor`, `_s__RTTIBaseClassDescriptor`), TypeDescriptor, and generic Windows/Qt/FaceShift placeholder structures. Searches in this file find no `MSKinectSensor`, `SensorDriverThread`, or vftable symbol instances; thus it supplies RTTI structure layouts but not the target vtable entries or class-specific RTTI records.
+
+Newly cross-checked evidence in `coso.pseudo.part-047`:
+- `FUN_18050b770` installs `fs::MSKinectSensor::vftable` at object offset 0, allocates a 0x68-byte nested object and initializes it via `FUN_18050b880`; stores its result at `param_1[0x54]` (byte offset 0x2A0). It then initializes several embedded members at offsets corresponding to `param_1 + 0x70`, `+0x110`, `+0x150`, `+0x170`, and `+0x190` (derived from indexed pointer arithmetic in this constructor; precise member types still require cross-reference).
+- `FUN_18050b880` initializes a 0x68-byte nested object and allocates two image buffers. Its resolution selector value is initialized to 2; switch mapping shows selector 2 => 0x280 × 0x1e0 (640×480), selector 3 => 0x500 × 0x3c0 (1280×960), selector 1 => 320×240, selector 0 => 80×60. This is strong evidence about this nested object's buffer allocation, but the semantic identity of the selector and pixel formats is not yet proven.
+- `FUN_1804fef70` constructs `fs::MSKinectSensorPlugin`, initializes QObject, writes the plugin vftable at object offset 0 and again at +0x10 (multiple-inheritance/interface subobject), and sets fields at +0x78 and +0x80 to zero. The embedded strings identify the plugin as "Microsoft Kinect Sensor Plugin".
+- `FUN_1804ff200` is the matching destructor path: rewrites the two plugin vptrs, releases shared ownership at +0x80, destroys the QObject-derived subobject at +0x10, then calls QObject destructor.
+
+Additional evidence in `coso.pseudo.part-048`:
+- `FUN_18051bf60` calls `fs::Thread::Thread` on the subobject at +0x28 and then overwrites that subobject's vptr with `fs::SensorDriverThread::vftable`; stores constructor arguments at +0x38 and +0x40. It initializes two callback/closure pairs through `FUN_180519b40` and `FUN_18051da20`, and creates two associated objects at +0x48 and +0x58 through `FUN_18051cdb0` and `FUN_18051ce20`. This is a concrete constructor/layout lead, not yet a complete thread shutdown/join proof.
+
+Important limitation: the pseudo files show named vtable references in constructors but not the actual ordered function-pointer arrays. No class-specific COL/CHD/BCA records or raw .rdata QWORD entries have yet been recovered from the current repository tree. The C file's generic RTTI structs alone do not close that gap.
+
+No source code changed, no binary/Release V1.0 modified, and no compile or runtime test performed. Overall estimate remains ~55%; confidence increased in plugin/object construction layout, but ABI vtable slots and lifecycle remain unresolved.
