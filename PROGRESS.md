@@ -661,3 +661,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - FUN_180522f80 performs a separate higher-level matching/grouping operation: it checks sensor stream-availability methods and compares timestamp-like values from sensor vtable +0xA8 against a configured tolerance. It is not the same operation as pairing Kinect v2 color and depth callbacks.
 - Architectural implication: keep the adapter's per-device color/depth pairing separate from FaceShift's multi-sensor/frame grouping layer.
 - Exact queue payload, sensor vtable and scheduler behavior remain unresolved. Overall estimate stays **~55%**.
+
+
+## 2026-11-29 — FrameCombiner structure recovered further
+- Identified FrameCombiner.cpp from its embedded source diagnostic. Constructor initializes four ring/deque-like containers, a queue pruning threshold of 5 at +0xC0, a caller-supplied float timestamp tolerance at +0xC4, and a mutex at +0xC8.
+- Per-queue insertion rejects non-increasing timestamps using sensor/frame virtual +0xA8. The combiner uses three stream-presence bits (1, 2, 4), three per-stream histories and a combined queue; it matches candidate frames within the configured tolerance and prunes old queue entries above the threshold.
+- FUN_18051b190 builds an fs::Sensor callback and FUN_18051b000 forwards it through an executor-like virtual +0x18 interface. Actual dispatch thread semantics remain unproven.
+- Stream names, queued frame type and combined queue consumer remain unresolved. Global estimate remains **~55%**.
