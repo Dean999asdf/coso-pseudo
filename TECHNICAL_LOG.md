@@ -1396,3 +1396,17 @@ Recovered construction sequence:
 - `FUN_1804fee90` allocates a shared control block for `MSKinectSensorDriver` (0x30 bytes) and constructs the driver object in the trailing storage; `FUN_1804ff8e0` obtains/caches this shared driver through the member state around `param_1 + 0x68`.
 
 Implications for our adapter: keep the libfreenect2 device/listener worker lifetime separate from FaceShift's `SensorDriverThread` until its start/stop/join virtual calls are identified. Do not reuse the inferred `+0x18` driver member or the worker's `+0x48` onward fields as an ABI layout without raw references and call-site confirmation. This does not yet identify `fs::MSKinectSensor`'s vtable or the RGB-D frame consumer.
+
+
+## SensorDriverThread signal wiring and teardown follow-up — 2026-11-29
+
+Source: coso.pseudo.part-048, FUN_18051bf60, FUN_18051c1d0, FUN_18051cdb0, FUN_18051ce20, FUN_18051c600 and FUN_18051c7b0. Findings are based on constructor/destructor pseudocode; they are not raw vtable data.
+
+- The 0x130-byte SensorDriver configuration/state allocation is more structured than a generic settings blob. Its constructor creates a blocking queue at +0x30, initializes a mutex at +0x40, stores 1000 at +0x48, and initializes Boost.Signals2 signal objects beginning at +0x50, +0x70, +0x90, +0xB0, +0xD0 and +0xF0. The signal at +0x110 carries a const std::string& argument rather than a void signature.
+- SensorDriverThread construction calls FUN_18051cdb0 with the driver/config context and stores the resulting connection-like object at worker +0x48; it calls FUN_18051ce20 and stores a second connection-like object at worker +0x58. Those helpers resolve signals through config offsets +0x50 and +0xD0, respectively. This establishes two signal subscriptions, but their semantic names and emitted event meaning are not recovered.
+- Worker teardown (FUN_18051c600) releases the two reference-counted connection objects at worker +0x60 and +0x50 (the decompiler's param_1[0xc] and [10]), then invokes fs::Thread::~Thread on the embedded subobject at worker +0x28. It also clears its small-string member. The base driver cleanup calls this worker cleanup before releasing the config object.
+- FUN_18051cdb0 and FUN_18051ce20 both use the same signal-connect helper but target different config signal offsets. This gives a reliable object relationship: worker -> two signal connections -> driver config. It does not prove which connection requests start, stop, frame processing, or shutdown.
+- No explicit join/stop call is visible in these constructor/destructor snippets. fs::Thread::~Thread is emitted as an unresolved thunk/jump-table wrapper, so its blocking/join behavior must not be assumed.
+- Repository tree inspection confirms the current branch contains the split pseudocode exports and adapter/docs, but no raw Ghidra .rdata dump, PE image, or vtable pointer-array export. GitHub code search also did not expose the vtable arrays. Therefore exact virtual slots cannot be reconstructed from this repository snapshot alone.
+
+Reverse-engineering consequence: next trace callers that emit config signals at +0x50 and +0xD0, and inspect the full fs::Thread implementation / vtable in Ghidra. Do not label these events as start/stop until a caller or emitted callable establishes that meaning. The +0x48/+0x58 worker fields are now supported as connection objects, not generic queue pointers.
