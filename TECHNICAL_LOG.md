@@ -933,3 +933,13 @@ Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; 
 
 ### Depth conversion design refinement — direct float image is preferable
 The earlier `mm << 3` idea applies only if reproducing the legacy helper's intermediate uint16 buffer byte-for-byte. It is not required by the downstream frame contract. `FUN_180509460` constructs `Image<float,1>`, and `FUN_180510d40` fills it by converting the legacy uint16 samples with `>> 3`. Since libfreenect2 v0.2.0 already supplies `Frame::Depth` as float millimetres, the preferred native path is to populate the FaceShift float image directly from that float plane, subject to validation that units/range and calibration match the original path. Do not quantize to uint16 and shift back unless a later ABI constraint forces reuse of the old helper buffer. Invalid values (<=0, NaN, infinity) need an explicit policy; the non-null-pointer assertion alone does not define how per-pixel invalid samples are handled.
+
+## 2026-11-28 — Depth cutoff units and invalid-sample handling clue
+
+Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; inspected `FUN_180527c90` at 0x180527c90 and its call from `FUN_18051a3a0` in part-047.
+
+- `FUN_18051a3a0` calls `FUN_180527c90(depth_float_ptr, width*height, cutoff)` after obtaining the non-null depth image data pointer. The cutoff is a float derived from the Depth Cutoff setting (default initialized to 3000 in the base Sensor settings constructor).
+- `FUN_180527c90` walks the float depth plane in place and replaces samples greater than the cutoff with 0.0f; values at or below the cutoff are preserved. This supports (but does not independently prove) that the FaceShift depth float values and default cutoff are in millimetres, matching libfreenect2's documented float-mm depth representation.
+- This strengthens the preferred direct path: populate FaceShift `Image<float,1>` from libfreenect2 float-mm depth, then let the existing FaceShift depth-cutoff path operate. Do not insert a uint16 `<<3` round trip unless a later compatibility boundary requires it.
+- The routine does not explicitly reject NaN, infinity, zero, or negative values in the visible comparison path. Since NaN compares false to `cutoff < sample`, NaNs are not converted to zero by this function. Define and test an explicit invalid-depth policy before forwarding raw libfreenect2 samples.
+- This does not resolve color channel semantics, depth-to-color registration, or the exact RGBDFrame/plugin ABI. No code/build/runtime test was performed; overall estimate remains ~55%.
