@@ -1493,3 +1493,17 @@ Source: `analysis/ExportThreadBaseV3.txt`; V3 script completed. The log contains
 - The derived constructor then stores owner at +0x38 and 32-bit argument at +0x40 and installs two signal connections. No explicit thread-start call appears in this derived constructor; imported base-constructor behavior remains unknown.
 - `FUN_18051c840` is a shared-pointer-like member assignment/ownership helper operating at +0x18, not a thread shutdown routine. `FUN_18051c830` is the `_Mtx_destroy` import thunk.
 - Next: resolve import-library metadata for `Thread`/`~Thread` at IAT `0x1805c9600/0x1805c9608` and inspect the provider's implementation/exports. Keep shutdown implementation blocked until stop/wakeup/join semantics are evidenced. No native build/runtime milestone; estimate remains ~55%.
+
+
+## 2026-11-29 — Thread provider resolved by Ghidra import metadata V4/V5
+
+Sources: `analysis/ExportThreadImportsV4.txt` and `analysis/ExportThreadImportOwnersV5.txt`; both exports completed successfully.
+
+- V4 enumerated external libraries and showed `FS-1_COMMON.DLL` as an external library in the plugin's import metadata. Its iterator count was reported as -1, so V4 alone did not enumerate that library's locations reliably.
+- V5 directly queried Ghidra's `EXTERNAL:0000000d` and `EXTERNAL:0000000e` symbol addresses. Each has exactly one FunctionSymbol in namespace `FS-1_COMMON.DLL::fs::Thread`.
+- Constructor: `Thread`, original MSVC decorated import `??0Thread@fs@@QEAA@XZ`, library `FS-1_COMMON.DLL`, Ghidra external address `EXTERNAL:0000000d`.
+- Destructor: `~Thread`, original MSVC decorated import `??1Thread@fs@@UEAA@XZ`, library `FS-1_COMMON.DLL`, Ghidra external address `EXTERNAL:0000000e`.
+- This resolves the provider DLL and exact decorated symbol names. It does not expose the implementation body or establish whether the destructor stops, wakes, joins, or waits for the worker.
+- The `getAddress` values printed by V5 are Ghidra external-location addresses, not proof of executable implementation addresses inside the provider DLL.
+
+Next evidence: obtain the exact matching `FS-1_COMMON.DLL` binary from the same FaceShift installation/version, import it into Ghidra, and inspect the decorated constructor/destructor plus the base `fs::Thread` vftable and related start/stop/wait methods. Do not implement thread teardown until synchronization semantics are established. Static analysis only; no native bridge/build/runtime milestone; estimate remains ~55%.
