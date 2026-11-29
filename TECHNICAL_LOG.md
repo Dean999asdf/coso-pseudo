@@ -1518,3 +1518,16 @@ Sources: coso.pseudo.part-048, FUN_180522c60, FUN_180522c20, FUN_180522d40 and F
 - FUN_180522d40 releases the queue slot's shared-pointer reference, decrements the element count, and advances the circular head index when entries remain; when the queue becomes empty it resets the head index. The returned output keeps its own shared reference, so the item remains alive while the downstream enqueue is performed.
 - This confirms the combined queue is a consumable FIFO-like handoff, not merely a persistent history. The separate per-stream histories remain candidate stores for matching; the combined queue is drained into the downstream image queue.
 - This does not yet reveal whether `FUN_180522f80` can emit multiple combined frames per incoming sensor frame in every path, nor the exact shared payload's concrete dynamic type/ABI.
+
+
+## FrameCombiner candidate selection details — 2026-11-29
+
+Further inspection of FUN_180522f80 in coso.pseudo.part-048 and its caller FUN_18051a3a0 in part-047:
+
+- The caller passes a requested-stream bitmask derived from three settings: bit 0 from sensor setting +0x30, bit 1 from +0x50, bit 2 from +0x70. This is the per-sensor combiner request mask; semantic stream names remain unknown.
+- FUN_180522f80 first asks the incoming frame for three stream-presence predicates at vtable byte offsets +0x48, +0x08, and +0xF0. If all requested bits are present, the incoming frame is placed directly into the combined queue at combiner +0x90.
+- If streams are missing, the function selects the corresponding per-stream history queues at combiner +0x30, +0x60, and the remaining stream queue, then searches stored frames by the frame timestamp virtual at byte offset +0xA8.
+- Candidate matching is nearest-timestamp selection: for each relevant history, it scans queued candidates, computes the difference against the current frame timestamp, and retains the candidate with the smallest nonnegative difference within the current comparison bound. The scan stops when the current frame timestamp exceeds the oldest candidate timestamp plus the tolerance at +0xC4. The chosen candidate's stream payload is copied/merged into the working frame through helper functions before the combined frame is queued.
+- The candidate scan uses global constants DAT_1805cbbe0 and DAT_1805ce508 to initialize/represent a comparison bound. Their exact bit patterns and numeric interpretation have not yet been recovered; do not describe them as a known duration.
+- The timestamp used by the combiner is a `double` returned by the frame's virtual method at byte offset +0xA8. Sensor.cpp also samples this value alongside another clock value returned by virtual +0xE0 and feeds the pair to GlobalClockSynchronizer::add_time_sample. Thus the adapter must preserve a coherent timestamp domain and must not compare raw libfreenect2 timestamps directly to FaceShift clock values without reproducing the clock mapping.
+- Stream predicates remain anonymous pending raw vtable/RTTI evidence. No color/depth/IR assignment is justified yet.
