@@ -510,3 +510,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Resolved types of the two worker subscriptions: both target Boost.Signals2 `signal<void()>` members in SensorDriver state, at +0x50 (first signal) and +0xD0 (fifth signal).
 - State constructor also creates void() signals at +0x70/+0x90/+0xB0/+0xF0 and a string-argument signal at +0x110. Event semantics are not yet known.
 - Still reverse-engineering only; overall estimate ~55%, no plugin build or runtime test.
+
+
+## 2026-11-29 — Worker constructor context clarified
+- `FUN_18051bf60` initializes `fs::Thread` at subobject +0x28, stores the driver pointer at +0x38, and registers two callback closures: `LAB_18051d9f0` -> state signal +0x50 / connection +0x48; `LAB_18051da00` -> state signal +0xD0 / connection +0x58.
+- The constructor does not visibly start the thread. The two worker-loop candidates both show timed queue waits, queued-callable dispatch, and periodic sensor dispatch, but their concrete vtable/entry association remains unresolved.
+- `FUN_18051c960` calls the Thread base destructor but does not resolve the thunk at 0x18051c820 or prove stop/join behavior.
+- Next gate: execute the Ghidra exporter, capture raw thunk and destructor disassembly, and export SensorDriverThread/Thread vtables plus constructor start-call references. No code/build/runtime milestone; overall remains ~55%.
