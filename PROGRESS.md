@@ -217,3 +217,12 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 Se confirmó el camino de conexión de dos callbacks del `fs::SensorDriverThread`: `LAB_18051d9f0` → señal driver state `+0x50`, y `LAB_18051da00` → señal `+0xD0`. Los helpers `FUN_18051cdb0`/`FUN_18051ce20` pasan por `FUN_1805194b0` → `FUN_1805194e0` → `FUN_180519f00`, consistente con registro interno de slots Boost.Signals2. El destino miembro del primer callable sigue sin resolverse y la señal `+0x90` todavía no tiene una conexión/subscriber identificado en los chunks disponibles.
 
 **Estimación global: ~55% (sin cambio).** El reverse engineering de arquitectura/lifecycle está avanzado, pero la implementación nativa, compilación e integración runtime siguen pendientes y no se contabilizan como realizadas. Arquitectura obligatoria: Kinect v2 → libfreenect2 → plugin nativo FaceShift → procesamiento original FaceShift; OpenNI2 descartado.
+
+
+## Checkpoint adicional 2026-11-28 — worker loop
+
+El análisis de `FUN_18051d7e0`/`FUN_18051d990` confirma dequeue temporizado mediante cola vtable `+0x10`, ejecución del callable por `+0x10`, liberación por `+0x20`, emisión de signal `+0x90` cuando no hay item y polling del árbol de sensores mediante `FUN_18051d500`. Este último invoca vtable slot `+0x08` de cada sensor activo. Su posible correspondencia con `FUN_180510d40` sigue sin prueba de vtable.
+
+El argumento de espera se inicializa en 1000, pero no está confirmada la unidad. La entrada real del worker, los callbacks type-erased y el stop/join siguen pendientes.
+
+**Estimación global: ~55% (sin cambio).** Sin implementación nativa, compilación o runtime test. Arquitectura fija: Kinect v2 → libfreenect2 → plugin nativo FaceShift; OpenNI2 descartado.
