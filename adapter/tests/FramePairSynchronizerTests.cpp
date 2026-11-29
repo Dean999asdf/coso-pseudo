@@ -20,9 +20,9 @@ int main() {
     PlaneView depth{depth_bytes, sizeof(depth_bytes), 2, 2, 6, 2,
                     PixelLayout::DepthU16, 100};
 
-    const std::uint8_t color_bytes[] = {10, 11, 12, 13, 14, 15};
-    PlaneView color{color_bytes, sizeof(color_bytes), 2, 1, 6, 3,
-                    PixelLayout::RGB24, 104};
+    const std::uint8_t color_bytes[] = {10, 11, 12, 13, 14, 15, 16, 17};
+    PlaneView color{color_bytes, sizeof(color_bytes), 2, 1, 8, 4,
+                    PixelLayout::BGRX32, 104};
 
     assert(sync.publish_depth(depth));
     assert(sync.publish_color(color));
