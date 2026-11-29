@@ -491,3 +491,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The worker's queue call is a virtual method at queue vptr+0x10 with a timeout argument and output item; on success it invokes the queued callable at callable vptr+0x10. This confirms queued-task execution plus timed waiting and periodic sensor iteration. Do not confuse these queue/callable vtable slots with `SensorDriverThread` slots.
 - Thread teardown remains unresolved: `fs::Thread::~Thread` at `0x18051c820` is emitted as a thunk/jump with an unrecovered target. `FUN_18051c600` releases two signal connection holders and then calls that destructor; no evidence yet proves wakeup/join ordering. Keep shutdown implementation blocked pending actual base-thread destructor target and thread-start/run dispatch.
 - No source code or binary modified, no build/runtime test. Overall remains ~55%.
+
+
+## Latest continuation — 2026-11-29
+- Re-audited the worker and acquisition pseudocode in parts 047–048. Stream roles remain high-confidence: `FUN_18050f3e0` depth and `FUN_18050f2e0` color; they are not the current unresolved task.
+- `FUN_18051d3c0` reveals the Boost.Bind callback's RTTI type: zero-argument member-function bind on `fs::SensorDriver`. Actual bound member and signal meaning remain unknown.
+- Added two Ghidra evidence exporters: `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py`. Both are committed but neither has been run in Ghidra yet.
+- Current blocker: obtain raw QWORD vtables/COL/CHD/BCA, resolve callback target thunks and prove base Thread stop/wakeup/join. Do not implement teardown before that.
+- Overall planning estimate remains ~55%; native bridge implementation, Windows x64/MSVC build, FaceShift load, and hardware integration remain uncompleted.
