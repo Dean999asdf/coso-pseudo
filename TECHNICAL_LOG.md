@@ -690,3 +690,26 @@ A follow-up read of FUN_180519c60 in part-047 corrects the prior description of 
 - The exact virtual slot and public method signature are still unknown. Behavioral confidence: high for lazy cached driver creation/return; method name and ABI remain unconfirmed.
 
 This correction supersedes the preceding log entry's wording that suggested a cache keyed by the trailing arguments.
+
+
+## 2026-11-28 — SensorPlugin interface-layout follow-up (part-047)
+
+Source: fetched `coso.pseudo.part-047` from the repository default branch and inspected the Qt metacast, SensorPlugin construction/destruction, and nearby helper functions.
+
+### Confirmed observations
+- `FUN_180513440` constructs the `fs::SensorPlugin` subobject and writes `fs::SensorPlugin::vftable` at its offset zero. It initializes three string-like metadata members at subobject offsets `+0x08`, `+0x28`, and `+0x48` (each appears as a 0x20-byte MSVC string object in this layout).
+- The constructor is called for the plugin object at `QObject + 0x10`; `FUN_180513390` returns this `+0x10` subobject for the metacast names `SensorPlugin` and `com.faceshift.Plugin.SensorPluginInterface`.
+- `FUN_180513500` is the matching cleanup path: it frees the three string members, and its final vptr write names `fs::SensorPluginInterface::vftable`. `FUN_180513590` also explicitly installs that interface vtable during interface cleanup.
+- `FUN_180513600` and `FUN_180513610` are tiny pointer-adjustment functions returning their input plus `0x48` and `0x28`, respectively. They are candidate this-adjustor/interface thunks based on their shape and location, but their exact interface/slot ownership is not proven without the vtable pointer arrays and XREFs.
+- The plugin class constructor `FUN_1804fef70` installs `fs::MSKinectSensorPlugin::vftable` at both the QObject root and the SensorPlugin subobject at `+0x10`. This is consistent with a QObject/plugin multiple-inheritance layout, but does not disclose the virtual method ordering.
+
+### What this does not establish
+- No contents of `fs::SensorPlugin::vftable`, `fs::SensorPluginInterface::vftable`, or `fs::MSKinectSensorPlugin::vftable` were recovered from these pseudocode chunks.
+- The three strings are observed storage members; their precise semantic labels should not be assigned from offsets alone.
+- The `+0x28` and `+0x48` adjustment functions must not yet be mapped to particular interface methods.
+- `FUN_1804ff8e0` remains a strong candidate for lazy driver-provider behavior, but its virtual slot and exact public method name are still unknown.
+
+### Next confirmation step
+Use Ghidra Listing/Data view (not decompiler pseudocode) to export the complete pointer arrays for all three plugin-related vtables, including symbol addresses, entry order, relocation/target addresses, and any RTTI/base-class descriptors. Then resolve each target and identify which vtable entries point to `FUN_1804ff8e0`, `FUN_180513600`, and `FUN_180513610`. Do not define the replacement C++ interface until this is done.
+
+Confidence: high for the constructor/destructor writes and metacast offset; medium for interpreting the +0x28/+0x48 functions as adjustor thunks; unresolved for vtable slot order and ABI method signatures.
