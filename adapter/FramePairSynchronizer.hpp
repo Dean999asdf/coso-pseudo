@@ -79,9 +79,11 @@ public:
 
         const auto d = depth_->timestamp;
         const auto c = color_->timestamp;
+        // Unsigned subtraction after signed ordering avoids signed overflow
+        // even for timestamps spanning the full int64_t range.
         const auto delta = c >= d
-            ? static_cast<std::uint64_t>(c - d)
-            : static_cast<std::uint64_t>(d - c);
+            ? static_cast<std::uint64_t>(c) - static_cast<std::uint64_t>(d)
+            : static_cast<std::uint64_t>(d) - static_cast<std::uint64_t>(c);
 
         if (delta > max_delta_) {
             if (d < c) depth_.reset();
@@ -89,9 +91,7 @@ public:
             return std::nullopt;
         }
 
-        FramePair pair{std::move(*depth_), std::move(*color_),
-                       c >= d ? static_cast<std::int64_t>(delta)
-                              : -static_cast<std::int64_t>(delta)};
+        FramePair pair{std::move(*depth_), std::move(*color_), delta, c >= d};
         depth_.reset();
         color_.reset();
         return pair;
@@ -115,13 +115,22 @@ private:
 
         const std::size_t row_bytes = w * bpp;
         if (view.stride_bytes < row_bytes) return false;
+        if (h - 1 > (std::numeric_limits<std::size_t>::max() - row_bytes) /
+                        view.stride_bytes) return false;
+
+        // The source's final row need not contain trailing padding.
+        const std::size_t required_span = view.stride_bytes * (h - 1) + row_bytes;
+        if (view.data_size < required_span) return false;
+
+        // Preserve a uniform owned stride, zero-filling unused final padding.
         if (h > std::numeric_limits<std::size_t>::max() / view.stride_bytes)
             return false;
-
         const std::size_t total = view.stride_bytes * h;
-        if (view.data_size < total) return false;
-
-        out.bytes.assign(view.data, view.data + total);
+        out.bytes.assign(total, 0);
+        for (std::size_t row = 0; row < h; ++row) {
+            std::memcpy(out.bytes.data() + row * view.stride_bytes,
+                        view.data + row * view.stride_bytes, row_bytes);
+        }
         out.width = view.width;
         out.height = view.height;
         out.stride_bytes = view.stride_bytes;
