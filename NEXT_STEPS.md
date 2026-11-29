@@ -791,3 +791,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Inspect FUN_18051b190 and FUN_180522f80 to understand queue batching and per-sensor stream bookkeeping.
 4. Follow FUN_180514de0, FUN_180515030 and FUN_180515280 to map each stream-specific data path and camera-parameter transform.
 5. Build the native libfreenect2 sensor wrapper against this FaceShift consumer contract only after the vtable and frame object are grounded. The current listener/pair/plane adapter is staging code, not the final ABI.
+
+
+## 2026-11-29 — Queue batching and higher-level frame matching
+
+1. Trace FUN_18051b000 and the callable created by FUN_18051b190 to establish the scheduler/executor and callback thread semantics.
+2. Complete FUN_180522f80 analysis: identify the owner structure, configured timestamp tolerance at +0xC4, stream flags at sensor vtable offsets +0x48/+0x08/+0xF0, and all candidate-queue mutations.
+3. Keep two synchronization layers distinct: libfreenect2 color/depth pairing inside one Kinect v2 device, then FaceShift's higher-level sensor/frame grouping layer represented by FUN_180522f80.
+4. Recover the exact shared frame type passed to the image queue and the sensor vtable before attempting to implement either FaceShift queue layer.
