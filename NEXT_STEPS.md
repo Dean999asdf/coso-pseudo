@@ -154,3 +154,13 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 4. Find registry insertion/removal routines for the tree traversed by `FUN_18051d500`; establish whether entries own shared_ptrs and when unregister happens.
 5. Trace `FUN_18050fac0` callers and the sensor destructor path to establish actual device-stop vs worker-stop ordering.
 6. Only then specify libfreenect2 listener shutdown, queue drain, frame ownership, and sensor unregister order. No implementation/build/test yet; keep estimate ~55%.
+
+
+## Worker/registry cross-check — 2026-11-28
+1. Obtain the read-only `fs::SensorDriverThread::vftable` data and map the concrete entry to `FUN_18051d7e0` or `FUN_18051d990`; do not infer from similar bodies.
+2. Find insertion/removal for the tree at driver-state offsets +0x20/+0x40 traversed by `FUN_18051d500`. Keep this distinct from the SensorSetting vector at driver/owner +0x38 populated by `FUN_18051b2c0` → `FUN_18051a230`.
+3. Find callers/xrefs for `FUN_18051d6c0` (the actual BlockingQueue insertion routine). The textual part-048 export has no direct call site; inspect other chunks, indirect dispatches, and Ghidra Xrefs.
+4. Resolve `LAB_18051d9f0` / `LAB_18051da00` by inspecting their thunk bytes/Listing and identify the bound SensorDriver member methods.
+5. Inspect `fs::Thread` vtable and destructor implementation to establish start, stop, wake, and join guarantees; object destruction order alone is insufficient.
+6. Confirm the concrete registered sensor type and vtable slot +0x08 target; current match to `FUN_180510d40` remains high-confidence but not formally proven.
+7. Only after lifecycle/ownership is clear, specify the libfreenect2 listener shutdown, pending-frame drain, callback exclusion, unregister, and buffer release sequence. Keep estimate ~55%; no implementation/build/runtime test.
