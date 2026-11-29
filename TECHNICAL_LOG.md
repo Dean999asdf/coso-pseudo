@@ -1320,3 +1320,15 @@ Additional inspection of `coso.pseudo.part-047`:
 - A textual scan of `coso.pseudo.part-045` through `part-052` still finds no caller references for `FUN_180506250`, `FUN_180506be0`, `FUN_18050f000`, or `FUN_18050fac0` outside their own definitions in part-047. This does not rule out indirect vtable dispatch or references in unscanned data/raw disassembly.
 
 Do not label these container/callback routines as the sensor scheduler without vtable, RTTI, or raw control-flow evidence. Next investigation should pivot to constructor/vtable data and registration of the driver callback object. Progress remains **~55%**; no production plugin code or FaceShift ABI integration was added in this pass.
+
+
+## 2026-11-29 — MSKinectSensorDriver construction and owned interface slot
+
+New evidence from `coso.pseudo.part-047`:
+- `FUN_180503a10` is the `fs::MSKinectSensorDriver` constructor: it first calls base initialization `FUN_18051c4c0`, installs `fs::MSKinectSensorDriver::vftable`, allocates an 8-byte holder, initializes the holder to null, and stores it at object offset `+0x18` (`param_1[3]`).
+- `FUN_1804fee90` allocates a shared-control/object block (`0x30` bytes), marks its control block as `std::_Ref_count_obj<fs::MSKinectSensorDriver>`, constructs the driver at `puVar1 + 2` via `FUN_180503a10`, and packages it through `FUN_180524bf0`. This confirms the driver is created as a shared-owned object in this path, rather than being a bare stack object.
+- `FUN_180504d60` is the driver deleting-destructor-style routine: it restores the driver vtable, deletes the holder stored at `+0x18`, calls base cleanup `FUN_18051c7b0`, and conditionally deletes the driver allocation when bit 0 of its flags is set.
+- This explains the storage shape used by `FUN_180506250`/`FUN_180506be0`: offset `+0x18` is a separately allocated pointer holder whose contained pointer is populated/cleared by the discovery/release routines. The holder's allocation and null initialization are now directly evidenced. The exact device-interface type and method at vtable `+0x10` remain unknown.
+- The constructor alone does not reveal where `FUN_180506250` is registered or invoked. `FUN_1804fee90` is a shared-object construction helper; its own presence is not proof of scheduler registration. Textual xref scans across parts 045–052 still show no external callsite for `FUN_180506250` or `FUN_180506be0`.
+
+Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initialization/destruction path to find where the driver shared pointer is stored and how its callbacks are connected. Preserve the raw function names and offsets until the vtable contents/call targets are recovered. Project estimate remains **~55%**; no native backend or ABI bridge has been implemented.
