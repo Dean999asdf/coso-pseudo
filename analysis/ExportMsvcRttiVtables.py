@@ -1,5 +1,5 @@
 #@category FaceShift
-#@runtime Jython
+#@runtime PyGhidra
 # Export candidate x64 MSVC vftables and RTTI records from the currently
 # loaded FaceShift PE. Run inside Ghidra's Script Manager.
 #
