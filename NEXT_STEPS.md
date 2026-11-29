@@ -285,3 +285,10 @@ Next tasks, ordered:
 6. Only after the interface and lifecycle contracts are established, create a new x64 native plugin project in a separate directory/branch. Keep original DLL, pseudocode exports and Release V1.0 untouched.
 
 No code/build/runtime test is claimed by the ABI discovery. Overall planning estimate remains ~55%.
+
+
+## Candidate SensorPlugin driver-provider method
+
+- Inspect FUN_1804ff8e0 (0x1804FF8E0) as the likely driver-provider virtual implementation: it queries plugin state at +0x68, creates/caches fs::MSKinectSensorDriver through FUN_1804fee90 on a miss, and returns a shared pointer to the caller.
+- Recover the fs::SensorPlugin vtable array and callers to establish the exact slot, method name, and C++ prototype before implementing it.
+- Trace the two cache-key arguments (param_3/param_4) into FUN_180519c60 and identify their real types/meaning; do not assume they are device IDs or strings without evidence.
