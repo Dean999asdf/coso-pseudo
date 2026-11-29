@@ -120,3 +120,29 @@ Source: `coso.pseudo.part-047`, fetched from the repository; functions and excer
 - The inspected functions around `0x18050c0e0–0x18050c590` are mostly copy/destructor and math/geometry helpers; they do not expose the MSKinectSensor virtual method table.
 - The only direct vtable evidence in this chunk is assignment of `fs::MSKinectSensor::vftable` in the constructor `FUN_18050b770` and destructor `FUN_18050c4b0`. The actual vtable slot contents are not present in the extracted pseudocode section, so do not infer the implementation of slot `+0x10` yet.
 - To resolve slots, obtain the Ghidra Listing/data view for the global `fs::MSKinectSensor::vftable` (pointer array and target addresses), or export the vtable/data symbols separately. Then map each target address to its decompiled function.
+
+
+## 2026-11-28 — Follow-up: factory path and constructor argument audit
+
+Source: direct fetch of `coso.pseudo.part-047` from the repository default branch; inspected function bodies and exact call site.
+
+### `FUN_18050f680` — factory/shared ownership path
+- Allocates `0x2a8` bytes with `operator_new`.
+- Calls `FUN_18050b770(local_18,param_2,param_3,param_4,param_5)`.
+- Wraps/forwards the resulting object through `FUN_180506d10`, `FUN_180524bf0`, and `FUN_18051b230`.
+- This confirms a factory/shared-pointer-style construction path for `fs::MSKinectSensor`; it does not prove stream startup or listener registration.
+
+### `FUN_18050b770` → `FUN_18050b880` argument discrepancy
+- The constructor calls `FUN_18050b880(local_18,param_5,param_3,param_4,uVar2,uVar3,uVar4,uVar5,uVar6)`.
+- The exported decompilation prototype/body for `FUN_18050b880` declares and uses only `param_1` and `param_2`; it stores `param_2` at the helper object's first pointer-sized field and uses the mode fields initialized to 2 for buffer sizing.
+- Therefore, only the first two formal parameters are evidenced as consumed by this decompilation. The additional apparent call arguments must not be treated as effective configuration until the Ghidra Listing/calling convention and function boundary are checked.
+- The two mode fields are set to 2 at helper offsets `+0x28` and `+0x2C`; both mode branches select 640x480. Allocations are width*height*2 and width*height*4 bytes respectively.
+
+### Vtable status
+- `fs::MSKinectSensor::vftable` occurs as a symbol reference in the constructor and destructor bodies in part-047, but the pointer array itself is not present in this chunk.
+- No virtual slot targets are confirmed by this fetch. In particular, slot `+0x10` must not yet be named as a start/stop/listener method.
+- Next decisive evidence: export the global vtable data from Ghidra Listing/Data view (pointer array and target addresses), then map targets to decompilations.
+
+### Confidence / limits
+- Confirmed: factory allocation and constructor call chain above; helper initialization call and stored helper pointer at `this[0x54]`; apparent prototype/call-site discrepancy.
+- Not established: listener lifecycle, stream startup, callback registration, actual semantics of both helper buffers, or crash causality.
