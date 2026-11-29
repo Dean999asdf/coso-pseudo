@@ -409,3 +409,30 @@ Sources: `coso.pseudo.part-048` (`FUN_18051bf60`, `FUN_18051d7e0`, `FUN_18051d99
 - The worker is a general task-queue consumer with periodic sensor-registry dispatch. It is not evidence of a separate Kinect capture thread.
 - Sensor update should remain a bounded callback that consumes available synchronized frames; a libfreenect2 listener/producer can run independently, but ownership, stop order, and queue handoff must be designed explicitly.
 - Shutdown order proven only at object destruction level: worker object teardown before driver-state destruction. Exact device stop (`FUN_18050fac0`) relative to sensor unregister and thread join remains unresolved.
+
+
+## 2026-11-28 — Worker dispatch cross-check and registry distinction
+
+Sources: `coso.pseudo.part-048` (`FUN_18051d500`, `FUN_18051d7e0`, `FUN_18051d990`, `FUN_18051bf60`, `FUN_18051dcd0`, `FUN_18051b2c0`, `FUN_18051d6c0`) and `coso.pseudo.part-047` (`FUN_18051a230`, `FUN_180510d40`).
+
+### Confirmed cross-reference
+- Both worker-loop candidates `FUN_18051d7e0` and `FUN_18051d990` contain a call to `FUN_18051d500` after their queue wait/processing path, guarded by the worker stop-state byte. This confirms that the periodic sensor-registry pass is part of both candidate loop bodies; it does not identify which loop is installed in `fs::SensorDriverThread::vftable`.
+- The two loops use different owner/queue offsets and similar queue-wait/callable-release logic. Actual vtable data remains required before selecting one as the concrete thread entry.
+- `FUN_18051d500` is defined only once in this text export and its only textual call sites are the two worker-loop candidates. This is evidence about the exported chunk's call references, not proof that no indirect or omitted caller exists elsewhere in the binary.
+
+### Important correction: do not conflate two registries
+- `FUN_18051b2c0(settingOwner, setting)` wraps a call to `FUN_18051a230(*(settingOwner + 8) + 0x38, &local)`.
+- The body of `FUN_18051a230` in part-047 performs an append into a dynamically growing contiguous array/vector (copies one 8-byte element and advances the end pointer; grows storage through `FUN_180519140` when full). It is not the linked-tree registry traversed by `FUN_18051d500`.
+- `FUN_18051dcd0` constructs a `fs::SensorSettingBase` object and, when its owner argument is non-null, calls `FUN_18051b2c0`. Therefore this vector is a SensorSetting registration collection, distinct from the tree of sensor objects polled by `FUN_18051d500`.
+- Previous shorthand that described `FUN_18051b2c0` as a queue/callback producer was inaccurate. It appends a setting object to the owner's vector. Do not use it as evidence for the `BlockingQueue` producer path.
+- The actual queue insertion routine remains `FUN_18051d6c0`; no caller was found in the available part-048 text by direct textual search. Its caller may be in another pseudocode chunk or represented by an indirect/interface dispatch.
+
+### Constructor callbacks
+- `FUN_18051bf60` creates two callable objects around `LAB_18051d9f0` and `LAB_18051da00`, then passes them through `FUN_18051da20` and connection helpers `FUN_18051cdb0` / `FUN_18051ce20`.
+- The label bodies are not present as ordinary function sections in the available export, so their bound member targets are still unknown. The constructor's use of the same `param_2` owner pointer is visible, but callback meaning must not be guessed.
+- `FUN_18051c7b0` still establishes destruction order at the object level: worker object teardown (`FUN_18051c600`) precedes driver-state teardown (`FUN_18051c6b0`). It does not expose whether `fs::Thread::~Thread` joins, requests stop, or merely releases a handle.
+
+### Confidence and status
+- High confidence: both candidate worker loops invoke the periodic registry pass; the setting vector populated by `FUN_18051b2c0` is separate from the sensor tree traversed by `FUN_18051d500`.
+- Still unresolved: actual SensorDriverThread vtable mapping, concrete sensor tree insertion/removal, queue producer call path, callback thunk targets, and Thread join/stop semantics.
+- No native libfreenect2 source implementation, build, or runtime test was performed. Overall planning estimate remains ~55%.
