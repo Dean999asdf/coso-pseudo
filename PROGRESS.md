@@ -138,3 +138,10 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 **Recordkeeping rule:** after each substantive analysis batch, append dated evidence to TECHNICAL_LOG.md (source/function/address, observation, confidence, unresolved points), update NEXT_STEPS.md with the next evidence-driven tasks, and update this file only when a milestone or estimate genuinely changes. Explicitly state whether code was implemented, compiled, or runtime-tested. Chat analysis is not automatically committed; successful GitHub updates are the durable record.
 
 **Next active task:** trace creation/destruction and ownership of the two acquisition workers around the acquisition state object at param_1 + 0x2a0, while resolving which routine is depth vs color.
+
+## Acquisition lifecycle follow-up — 2026-11-28
+- Directly inspected FUN_18050f000 and FUN_18050fac0 in coso.pseudo.part-047.
+- FUN_18050f000 is a strong start/stream-setup candidate: under the sensor mutex it queries device vtable slot +0x18 with 0x22, creates two manual-reset events at helper offsets +0x18 and +0x20, opens two device streams through vtable slot +0x30 using stream arguments 4 and 1, invokes device slot +0x38 with the device object and 0x20000, clears timestamp fields +0x50/+0x58, enqueues a type-3 event/command, and sets helper active byte +0x64.
+- FUN_18050fac0 is a strong stop candidate: invokes device vtable slot +0x20 and closes both event handles.
+- The acquisition routines wait on the two event handles and retrieve frame/accessor data; no explicit CreateThread/_beginthreadex was found in this pseudocode chunk. The thread/dispatch owner and exact MSKinectSensor vtable mapping remain unresolved.
+- No implementation code, compilation, or runtime integration test was performed. Overall estimate remains ~55%; no milestone completion is claimed.
