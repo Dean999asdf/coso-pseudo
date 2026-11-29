@@ -1,0 +1,385 @@
+C:\ghidra\coso hasn't changed, with 1 file failing in previous build(s):
+ExportThreadTeardown.java:42: error: incompatible types: ghidra.program.model.symbol.Symbol[] cannot be converted to ghidra.program.model.symbol.SymbolIterator
+            SymbolIterator symbols = currentProgram.getSymbolTable().getSymbols(address);
+                                                                               ^
+
+ExportThreadTeardownV2.java> Running...
+=== Focused FaceShift thread teardown export V2 ===
+Program: fs-1_MSKinectSensorPlugin.dll
+
+===== SensorDriverThread vtable slot +0x08 @ 18051d7d0 =====
+Function: FUN_18051d7d0 [18051d7d0 - 18051d7d2]
+  18051d7d0 c20000                   RET 0x0
+  18051d7e0 4c8bdc                   MOV R11,RSP
+  18051d7e3 57                       PUSH RDI
+  18051d7e4 4881ec80000000           SUB RSP,0x80
+  18051d7eb 49c74398feffffff         MOV qword ptr [R11 + -0x68],-0x2
+      -> Stack[-0x68] WRITE
+  18051d7f3 49895b10                 MOV qword ptr [R11 + 0x10],RBX
+      -> Stack[0x10] WRITE
+  18051d7f7 49897318                 MOV qword ptr [R11 + 0x18],RSI
+      -> Stack[0x18] WRITE
+  18051d7fb 488b054ee51200           MOV RAX,qword ptr [0x18064bd50]
+      -> 18064bd50 READ
+  18051d802 4833c4                   XOR RAX,RSP
+  18051d805 4889442478               MOV qword ptr [RSP + 0x78],RAX
+      -> Stack[-0x10] WRITE
+  18051d80a 488bd9                   MOV RBX,RCX
+  18051d80d 0f57c0                   XORPS XMM0,XMM0
+  18051d810 f30f7f442428             MOVDQU xmmword ptr [RSP + 0x28],XMM0
+      -> Stack[-0x60] WRITE
+  18051d816 33f6                     XOR ESI,ESI
+  18051d818 448bc6                   MOV R8D,ESI
+  18051d81b 498973c8                 MOV qword ptr [R11 + -0x38],RSI
+      -> Stack[-0x38] WRITE
+  18051d81f 488b4110                 MOV RAX,qword ptr [RCX + 0x10]
+  18051d823 40387021                 CMP byte ptr [RAX + 0x21],SIL
+  18051d827 0f85fa000000             JNZ 0x18051d927
+      -> 18051d927 CONDITIONAL_JUMP
+  18051d82d 0f1f00                   NOP dword ptr [RAX]
+  18051d830 8b7840                   MOV EDI,dword ptr [RAX + 0x40]
+  18051d833 80782100                 CMP byte ptr [RAX + 0x21],0x0
+  18051d837 0f85ac000000             JNZ 0x18051d8e9
+      -> 18051d8e9 CONDITIONAL_JUMP
+  18051d83d 0f1f00                   NOP dword ptr [RAX]
+  18051d840 488b4308                 MOV RAX,qword ptr [RBX + 0x8]
+  18051d844 488b4830                 MOV RCX,qword ptr [RAX + 0x30]
+  18051d848 488b01                   MOV RAX,qword ptr [RCX]
+  18051d84b 4533c9                   XOR R9D,R9D
+  18051d84e 448bc7                   MOV R8D,EDI
+  18051d851 488d542428               LEA RDX,[RSP + 0x28]
+      -> Stack[-0x60] DATA
+  18051d856 ff5010                   CALL qword ptr [RAX + 0x10]
+  18051d859 84c0                     TEST AL,AL
+Incoming references:
+  1805c284d UNCONDITIONAL_CALL from Unwind@1805c2838
+  1805bfe68 UNCONDITIONAL_CALL from Unwind@1805bfe3c
+  1805bfe9f UNCONDITIONAL_CALL from Unwind@1805bfe73
+  1805bff04 UNCONDITIONAL_CALL from Unwind@1805bfef0
+  1805bff23 UNCONDITIONAL_CALL from Unwind@1805bff0f
+  1805bfde1 UNCONDITIONAL_CALL from Unwind@1805bfdd0
+  1805bfa4d UNCONDITIONAL_CALL from Unwind@1805bfa3c
+  1805c0c61 UNCONDITIONAL_CALL from Unwind@1805c0c50
+  1805c0c7d UNCONDITIONAL_CALL from Unwind@1805c0c6c
+  1805c06ad UNCONDITIONAL_CALL from Unwind@1805c0698
+  1805c064d UNCONDITIONAL_CALL from Unwind@1805c0638
+  1805c0501 UNCONDITIONAL_CALL from Unwind@1805c04f0
+  1805c0fbd UNCONDITIONAL_CALL from Unwind@1805c0fa8
+  1805c0ec1 UNCONDITIONAL_CALL from Unwind@1805c0eb0
+  1805c1b61 UNCONDITIONAL_CALL from Unwind@1805c1b50
+  1805c212d UNCONDITIONAL_CALL from Unwind@1805c211c
+  1805c2441 UNCONDITIONAL_CALL from Unwind@1805c2430
+  1805c2481 UNCONDITIONAL_CALL from Unwind@1805c2470
+  1805c291d UNCONDITIONAL_CALL from Unwind@1805c2908
+  1805c28b0 UNCONDITIONAL_CALL from Unwind@1805c2898
+  1805c3bf1 UNCONDITIONAL_CALL from Unwind@1805c3be0
+  1805c4661 UNCONDITIONAL_CALL from Unwind@1805c4650
+  1805c42e1 UNCONDITIONAL_CALL from Unwind@1805c42d0
+  1805c4321 UNCONDITIONAL_CALL from Unwind@1805c4310
+  1805c4361 UNCONDITIONAL_CALL from Unwind@1805c4350
+  1805c43a1 UNCONDITIONAL_CALL from Unwind@1805c4390
+  1805c43e1 UNCONDITIONAL_CALL from Unwind@1805c43d0
+  1805c4421 UNCONDITIONAL_CALL from Unwind@1805c4410
+  1805c4461 UNCONDITIONAL_CALL from Unwind@1805c4450
+  1805c44a1 UNCONDITIONAL_CALL from Unwind@1805c4490
+  1805c44e1 UNCONDITIONAL_CALL from Unwind@1805c44d0
+  1805c4621 UNCONDITIONAL_CALL from Unwind@1805c4610
+  1805c4521 UNCONDITIONAL_CALL from Unwind@1805c4510
+  1805c4561 UNCONDITIONAL_CALL from Unwind@1805c4550
+  1805c45a1 UNCONDITIONAL_CALL from Unwind@1805c4590
+  1805c45e1 UNCONDITIONAL_CALL from Unwind@1805c45d0
+  1805c4aa1 UNCONDITIONAL_CALL from Unwind@1805c4a90
+  1805c4a31 UNCONDITIONAL_CALL from Unwind@1805c4a20
+  1805c46d1 UNCONDITIONAL_CALL from Unwind@1805c46c0
+  1805c4711 UNCONDITIONAL_CALL from Unwind@1805c4700
+  1805c4751 UNCONDITIONAL_CALL from Unwind@1805c4740
+  1805c4791 UNCONDITIONAL_CALL from Unwind@1805c4780
+  1805c47d1 UNCONDITIONAL_CALL from Unwind@1805c47c0
+  1805c4811 UNCONDITIONAL_CALL from Unwind@1805c4800
+  1805c4851 UNCONDITIONAL_CALL from Unwind@1805c4840
+  1805c4891 UNCONDITIONAL_CALL from Unwind@1805c4880
+  1805c49f1 UNCONDITIONAL_CALL from Unwind@1805c49e0
+  1805c48f1 UNCONDITIONAL_CALL from Unwind@1805c48e0
+  1805c4931 UNCONDITIONAL_CALL from Unwind@1805c4920
+  1805c4971 UNCONDITIONAL_CALL from Unwind@1805c4960
+  1805c49b1 UNCONDITIONAL_CALL from Unwind@1805c49a0
+  1805c4b01 UNCONDITIONAL_CALL from Unwind@1805c4af0
+  1805c8a90 UNCONDITIONAL_CALL from FUN_1805c8a60
+  1805c8b00 UNCONDITIONAL_CALL from FUN_1805c8ad0
+  1805c8b70 UNCONDITIONAL_CALL from FUN_1805c8b40
+  1805c8c20 UNCONDITIONAL_CALL from FUN_1805c8bf0
+  1805c8c90 UNCONDITIONAL_CALL from FUN_1805c8c60
+  1805cb390 DATA from <no function>
+  1805cc860 DATA from <no function>
+  1805cc880 DATA from <no function>
+  1805cd3e0 DATA from <no function>
+  1805bfb11 UNCONDITIONAL_CALL from <no function>
+
+===== Thread destructor thunk @ 18051c820 =====
+Function: ~Thread [18051c820 - 18051c826]
+  18051c820 48ff25e1cd0a00           JMP qword ptr [0x1805c9608]
+      -> 1805c9608 INDIRECTION
+      -> EXTERNAL:0000000e COMPUTED_JUMP
+  18051c830 48ff2551ca0a00           JMP qword ptr [0x1805c9288]
+      -> 1805c9288 INDIRECTION
+      -> EXTERNAL:00000056 COMPUTED_JUMP
+  18051c840 48895c2408               MOV qword ptr [RSP + 0x8],RBX
+      -> Stack[0x8] WRITE
+  18051c845 57                       PUSH RDI
+  18051c846 4883ec20                 SUB RSP,0x20
+  18051c84a 488bfa                   MOV RDI,RDX
+  18051c84d 488bd9                   MOV RBX,RCX
+  18051c850 483bca                   CMP RCX,RDX
+  18051c853 744d                     JZ 0x18051c8a2
+      -> 18051c8a2 CONDITIONAL_JUMP
+  18051c855 488b4918                 MOV RCX,qword ptr [RCX + 0x18]
+  18051c859 4885c9                   TEST RCX,RCX
+  18051c85c 7414                     JZ 0x18051c872
+      -> 18051c872 CONDITIONAL_JUMP
+  18051c85e 488b01                   MOV RAX,qword ptr [RCX]
+  18051c861 483bcb                   CMP RCX,RBX
+  18051c864 0f95c2                   SETNZ DL
+  18051c867 ff5020                   CALL qword ptr [RAX + 0x20]
+Incoming references:
+  1805c1c37 UNCONDITIONAL_CALL from Unwind@1805c1c2c
+
+===== Thread deleting-destructor wrapper @ 18051c960 =====
+Function: FUN_18051c960 [18051c960 - 18051c98f]
+  18051c960 48895c2408               MOV qword ptr [RSP + 0x8],RBX
+      -> Stack[0x8] WRITE
+  18051c965 57                       PUSH RDI
+  18051c966 4883ec20                 SUB RSP,0x20
+  18051c96a 8bda                     MOV EBX,EDX
+  18051c96c 488bf9                   MOV RDI,RCX
+  18051c96f ff1593cc0a00             CALL qword ptr [0x1805c9608]
+      -> 1805c9608 READ
+      -> EXTERNAL:0000000e COMPUTED_CALL
+  18051c975 f6c301                   TEST BL,0x1
+  18051c978 7408                     JZ 0x18051c982
+      -> 18051c982 CONDITIONAL_JUMP
+  18051c97a 488bcf                   MOV RCX,RDI
+  18051c97d e86e010a00               CALL 0x1805bcaf0
+      -> 1805bcaf0 UNCONDITIONAL_CALL
+  18051c982 488bc7                   MOV RAX,RDI
+  18051c985 488b5c2430               MOV RBX,qword ptr [RSP + 0x30]
+      -> Stack[0x8] READ
+  18051c98a 4883c420                 ADD RSP,0x20
+  18051c98e 5f                       POP RDI
+  18051c98f c3                       RET
+  18051c990 4883ec38                 SUB RSP,0x38
+  18051c994 48c7442420feffffff       MOV qword ptr [RSP + 0x20],-0x2
+      -> Stack[-0x18] WRITE
+  18051c99d b950000000               MOV ECX,0x50
+  18051c9a2 e843010a00               CALL 0x1805bcaea
+      -> 1805bcaea UNCONDITIONAL_CALL
+  18051c9a7 4889442448               MOV qword ptr [RSP + 0x48],RAX
+      -> Stack[0x10] WRITE
+  18051c9ac 4885c0                   TEST RAX,RAX
+  18051c9af 7507                     JNZ 0x18051c9b8
+      -> 18051c9b8 CONDITIONAL_JUMP
+  18051c9b1 ff1581c80a00             CALL qword ptr [0x1805c9238]
+      -> 1805c9238 READ
+      -> EXTERNAL:0000004c COMPUTED_CALL_TERMINATOR
+  18051c9b8 488900                   MOV qword ptr [RAX],RAX
+  18051c9bb 488d4808                 LEA RCX,[RAX + 0x8]
+  18051c9bf 4885c9                   TEST RCX,RCX
+  18051c9c2 7403                     JZ 0x18051c9c7
+      -> 18051c9c7 CONDITIONAL_JUMP
+  18051c9c4 488901                   MOV qword ptr [RCX],RAX
+  18051c9c7 488d4810                 LEA RCX,[RAX + 0x10]
+  18051c9cb 4885c9                   TEST RCX,RCX
+  18051c9ce 7403                     JZ 0x18051c9d3
+      -> 18051c9d3 CONDITIONAL_JUMP
+  18051c9d0 488901                   MOV qword ptr [RCX],RAX
+  18051c9d3 66c740180101             MOV word ptr [RAX + 0x18],0x101
+  18051c9d9 4883c438                 ADD RSP,0x38
+  18051c9dd c3                       RET
+  18051c9e0 4057                     PUSH RDI
+  18051c9e2 4883ec30                 SUB RSP,0x30
+  18051c9e6 48c7442420feffffff       MOV qword ptr [RSP + 0x20],-0x2
+      -> Stack[-0x18] WRITE
+  18051c9ef 48895c2440               MOV qword ptr [RSP + 0x40],RBX
+      -> Stack[0x8] WRITE
+  18051c9f4 498bf8                   MOV RDI,R8
+Incoming references:
+  1806607fc DATA from <no function>
+  1805cd3d8 DATA from <no function>
+
+===== Worker cleanup @ 18051c600 =====
+Function: FUN_18051c600 [18051c600 - 18051c6a8]
+  18051c600 48894c2408               MOV qword ptr [RSP + 0x8],RCX
+      -> Stack[0x8] WRITE
+  18051c605 57                       PUSH RDI
+  18051c606 4883ec30                 SUB RSP,0x30
+  18051c60a 48c7442420feffffff       MOV qword ptr [RSP + 0x20],-0x2
+      -> Stack[-0x18] WRITE
+  18051c613 48895c2448               MOV qword ptr [RSP + 0x48],RBX
+      -> Stack[0x10] WRITE
+  18051c618 4889742450               MOV qword ptr [RSP + 0x50],RSI
+      -> Stack[0x18] WRITE
+  18051c61d 488bd9                   MOV RBX,RCX
+  18051c620 488b7960                 MOV RDI,qword ptr [RCX + 0x60]
+  18051c624 4885ff                   TEST RDI,RDI
+  18051c627 741d                     JZ 0x18051c646
+      -> 18051c646 CONDITIONAL_JUMP
+  18051c629 f0ff4f08                 DEC.LOCK dword ptr [RDI + 0x8]
+  18051c62d 7517                     JNZ 0x18051c646
+      -> 18051c646 CONDITIONAL_JUMP
+  18051c62f 488b07                   MOV RAX,qword ptr [RDI]
+  18051c632 488bcf                   MOV RCX,RDI
+  18051c635 ff10                     CALL qword ptr [RAX]
+  18051c637 f0ff4f0c                 DEC.LOCK dword ptr [RDI + 0xc]
+  18051c63b 7509                     JNZ 0x18051c646
+      -> 18051c646 CONDITIONAL_JUMP
+  18051c63d 488b07                   MOV RAX,qword ptr [RDI]
+  18051c640 488bcf                   MOV RCX,RDI
+  18051c643 ff5008                   CALL qword ptr [RAX + 0x8]
+  18051c646 488b7b50                 MOV RDI,qword ptr [RBX + 0x50]
+  18051c64a 4885ff                   TEST RDI,RDI
+  18051c64d 741d                     JZ 0x18051c66c
+      -> 18051c66c CONDITIONAL_JUMP
+  18051c64f f0ff4f08                 DEC.LOCK dword ptr [RDI + 0x8]
+  18051c653 7517                     JNZ 0x18051c66c
+      -> 18051c66c CONDITIONAL_JUMP
+  18051c655 488b07                   MOV RAX,qword ptr [RDI]
+  18051c658 488bcf                   MOV RCX,RDI
+  18051c65b ff10                     CALL qword ptr [RAX]
+  18051c65d f0ff4f0c                 DEC.LOCK dword ptr [RDI + 0xc]
+  18051c661 7509                     JNZ 0x18051c66c
+      -> 18051c66c CONDITIONAL_JUMP
+  18051c663 488b07                   MOV RAX,qword ptr [RDI]
+  18051c666 488bcf                   MOV RCX,RDI
+  18051c669 ff5008                   CALL qword ptr [RAX + 0x8]
+  18051c66c 488d4b28                 LEA RCX,[RBX + 0x28]
+  18051c670 ff1592cf0a00             CALL qword ptr [0x1805c9608]
+      -> 1805c9608 READ
+      -> EXTERNAL:0000000e COMPUTED_CALL
+  18051c676 90                       NOP
+  18051c677 48837b1810               CMP qword ptr [RBX + 0x18],0x10
+  18051c67c 7208                     JC 0x18051c686
+      -> 18051c686 CONDITIONAL_JUMP
+  18051c67e 488b0b                   MOV RCX,qword ptr [RBX]
+  18051c681 e86a040a00               CALL 0x1805bcaf0
+      -> 1805bcaf0 UNCONDITIONAL_CALL
+  18051c686 48c743180f000000         MOV qword ptr [RBX + 0x18],0xf
+  18051c68e 48c7431000000000         MOV qword ptr [RBX + 0x10],0x0
+  18051c696 c60300                   MOV byte ptr [RBX],0x0
+  18051c699 488b5c2448               MOV RBX,qword ptr [RSP + 0x48]
+      -> Stack[0x10] READ
+  18051c69e 488b742450               MOV RSI,qword ptr [RSP + 0x50]
+      -> Stack[0x18] READ
+  18051c6a3 4883c430                 ADD RSP,0x30
+  18051c6a7 5f                       POP RDI
+  18051c6a8 c3                       RET
+  18051c6b0 48894c2408               MOV qword ptr [RSP + 0x8],RCX
+      -> Stack[0x8] WRITE
+  18051c6b5 57                       PUSH RDI
+  18051c6b6 4883ec30                 SUB RSP,0x30
+  18051c6ba 48c7442420feffffff       MOV qword ptr [RSP + 0x20],-0x2
+      -> Stack[-0x18] WRITE
+  18051c6c3 48895c2450               MOV qword ptr [RSP + 0x50],RBX
+      -> Stack[0x18] WRITE
+  18051c6c8 4889742458               MOV qword ptr [RSP + 0x58],RSI
+      -> Stack[0x20] WRITE
+  18051c6cd 488bf9                   MOV RDI,RCX
+  18051c6d0 4881c110010000           ADD RCX,0x110
+  18051c6d7 e8d4b7ffff               CALL 0x180517eb0
+      -> 180517eb0 UNCONDITIONAL_CALL
+  18051c6dc 90                       NOP
+  18051c6dd 488d8ff0000000           LEA RCX,[RDI + 0xf0]
+  18051c6e4 e837b8ffff               CALL 0x180517f20
+      -> 180517f20 UNCONDITIONAL_CALL
+Incoming references:
+  1806607b4 DATA from <no function>
+  18051c7e1 UNCONDITIONAL_CALL from FUN_18051c7b0
+  180614b50 DATA from <no function>
+
+===== SensorDriver destructor @ 18051c7b0 =====
+Function: FUN_18051c7b0 [18051c7b0 - 18051c812]
+  18051c7b0 48894c2408               MOV qword ptr [RSP + 0x8],RCX
+      -> Stack[0x8] WRITE
+  18051c7b5 57                       PUSH RDI
+  18051c7b6 4883ec30                 SUB RSP,0x30
+  18051c7ba 48c7442420feffffff       MOV qword ptr [RSP + 0x20],-0x2
+      -> Stack[-0x18] WRITE
+  18051c7c3 48895c2448               MOV qword ptr [RSP + 0x48],RBX
+      -> Stack[0x10] WRITE
+  18051c7c8 488bd9                   MOV RBX,RCX
+  18051c7cb 488d05260c0b00           LEA RAX,[0x1805cd3f8]
+      -> 1805cd3f8 DATA
+  18051c7d2 488901                   MOV qword ptr [RCX],RAX
+      -> 1805cd3f8 DATA
+  18051c7d5 488b7910                 MOV RDI,qword ptr [RCX + 0x10]
+  18051c7d9 4885ff                   TEST RDI,RDI
+  18051c7dc 7411                     JZ 0x18051c7ef
+      -> 18051c7ef CONDITIONAL_JUMP
+  18051c7de 488bcf                   MOV RCX,RDI
+  18051c7e1 e81afeffff               CALL 0x18051c600
+      -> 18051c600 UNCONDITIONAL_CALL
+  18051c7e6 488bcf                   MOV RCX,RDI
+  18051c7e9 e802030a00               CALL 0x1805bcaf0
+      -> 1805bcaf0 UNCONDITIONAL_CALL
+  18051c7ee 90                       NOP
+  18051c7ef 488b5b08                 MOV RBX,qword ptr [RBX + 0x8]
+  18051c7f3 4885db                   TEST RBX,RBX
+  18051c7f6 7410                     JZ 0x18051c808
+      -> 18051c808 CONDITIONAL_JUMP
+  18051c7f8 488bcb                   MOV RCX,RBX
+  18051c7fb e8b0feffff               CALL 0x18051c6b0
+      -> 18051c6b0 UNCONDITIONAL_CALL
+  18051c800 488bcb                   MOV RCX,RBX
+  18051c803 e8e8020a00               CALL 0x1805bcaf0
+      -> 1805bcaf0 UNCONDITIONAL_CALL
+  18051c808 488b5c2448               MOV RBX,qword ptr [RSP + 0x48]
+      -> Stack[0x10] READ
+  18051c80d 4883c430                 ADD RSP,0x30
+  18051c811 5f                       POP RDI
+  18051c812 c3                       RET
+  18051c820 48ff25e1cd0a00           JMP qword ptr [0x1805c9608]
+      -> 1805c9608 INDIRECTION
+      -> EXTERNAL:0000000e COMPUTED_JUMP
+  18051c830 48ff2551ca0a00           JMP qword ptr [0x1805c9288]
+      -> 1805c9288 INDIRECTION
+      -> EXTERNAL:00000056 COMPUTED_JUMP
+  18051c840 48895c2408               MOV qword ptr [RSP + 0x8],RBX
+      -> Stack[0x8] WRITE
+  18051c845 57                       PUSH RDI
+  18051c846 4883ec20                 SUB RSP,0x20
+  18051c84a 488bfa                   MOV RDI,RDX
+  18051c84d 488bd9                   MOV RBX,RCX
+  18051c850 483bca                   CMP RCX,RDX
+  18051c853 744d                     JZ 0x18051c8a2
+      -> 18051c8a2 CONDITIONAL_JUMP
+  18051c855 488b4918                 MOV RCX,qword ptr [RCX + 0x18]
+  18051c859 4885c9                   TEST RCX,RCX
+  18051c85c 7414                     JZ 0x18051c872
+      -> 18051c872 CONDITIONAL_JUMP
+  18051c85e 488b01                   MOV RAX,qword ptr [RCX]
+  18051c861 483bcb                   CMP RCX,RBX
+  18051c864 0f95c2                   SETNZ DL
+  18051c867 ff5020                   CALL qword ptr [RAX + 0x20]
+  18051c86a 48c7431800000000         MOV qword ptr [RBX + 0x18],0x0
+  18051c872 488b4f18                 MOV RCX,qword ptr [RDI + 0x18]
+  18051c876 4885c9                   TEST RCX,RCX
+  18051c879 7512                     JNZ 0x18051c88d
+      -> 18051c88d CONDITIONAL_JUMP
+  18051c87b 48894b18                 MOV qword ptr [RBX + 0x18],RCX
+  18051c87f 488bc3                   MOV RAX,RBX
+  18051c882 488b5c2430               MOV RBX,qword ptr [RSP + 0x30]
+      -> Stack[0x8] READ
+Incoming references:
+  1806607cc DATA from <no function>
+  1806142a8 DATA from <no function>
+  180504d85 UNCONDITIONAL_CALL from FUN_180504d60
+  1805c00b7 UNCONDITIONAL_CALL from Unwind@1805c00b0
+
+===== Thread import/IAT slot @ 1805c9608 =====
+Function: <none>
+Data: addr 00640772
+Incoming references:
+  18051c670 READ from FUN_18051c600
+  18051c820 INDIRECTION from ~Thread
+  18051c96f READ from FUN_18051c960
+
+=== Export complete. Do not infer stop/join semantics from names alone. ===
+ExportThreadTeardownV2.java> Finished!
