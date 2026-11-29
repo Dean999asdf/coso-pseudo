@@ -614,3 +614,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Portable adapter CI run `46266414816` passed **4/4** CTest targets, including timestamp wraparound and delayed callback ordering. This is verified by the GitHub Actions job log.
 - Added a second CI job to compile the listener adapter/test translation unit against the exact upstream libfreenect2 v0.2.0 public header. Run `46266516772` was queued at the time of this update; result still pending.
 - No plugin binary, FaceShift loader test, or Kinect device integration test has been produced. Overall planning estimate remains **~55%**.
+
+
+## libfreenect2 public-header compatibility — 2026-11-29
+- GitHub Actions run `46266584011` passed the new compile-only job against upstream `OpenKinect/libfreenect2@v0.2.0` public `frame_listener.hpp`; portable suite also passed in the same run.
+- Confirmed at compile time: listener inheritance/callback signature, `Frame::Type`, `Frame::Format`, status/timestamp fields, and the test translation unit are compatible with that header revision.
+- Not verified: link against the actual SDK library, run the listener test executable, actual Kinect callback timing/storage, Windows/MSVC build, FaceShift loader ABI, or tracking.
+- Overall estimate remains **~55%**; no integration milestone was crossed.
