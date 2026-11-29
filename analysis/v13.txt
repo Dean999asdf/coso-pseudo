@@ -1,0 +1,500 @@
+ExportThreadBackendV13.java> Running...
+Program: fs-1_common.dll
+
+===== REQUESTED 18000aa40 =====
+Function: FUN_18000aa40 entry=18000aa40
+Signature: undefined8 * __fastcall FUN_18000aa40(undefined8 * param_1, undefined8 * param_2)
+Body: [[18000aa40, 18000aadb]]
+Thunk: false
+18000aa40  PUSH RDI
+18000aa42  SUB RSP,0x30
+18000aa46  LEA RAX,[RSP + 0x20]
+    REF DATA -> Stack[-0x18]
+18000aa4b  XORPS XMM0,XMM0
+18000aa4e  MOV RDI,RCX
+18000aa51  MOVDQU xmmword ptr [RSP + 0x20],XMM0
+    REF WRITE -> Stack[-0x18]
+18000aa57  CMP RAX,RDX
+18000aa5a  JZ 0x18000aa73
+    REF CONDITIONAL_JUMP -> 18000aa73
+      TARGET_SYMBOL LAB_18000aa73 [Label]
+18000aa5c  MOV R8,qword ptr [RDX + 0x8]
+18000aa60  XOR ECX,ECX
+18000aa62  MOV qword ptr [RDX + 0x8],RCX
+18000aa66  MOV RAX,qword ptr [RDX]
+18000aa69  MOV qword ptr [RDX],RCX
+18000aa6c  MOV qword ptr [RSP + 0x20],RAX
+    REF WRITE -> Stack[-0x18]
+18000aa71  JMP 0x18000aa7d
+    REF UNCONDITIONAL_JUMP -> 18000aa7d
+      TARGET_SYMBOL LAB_18000aa7d [Label]
+18000aa73  MOV R8,qword ptr [RSP + 0x28]
+    REF READ -> Stack[-0x10]
+18000aa78  MOV RAX,qword ptr [RSP + 0x20]
+    REF DATA -> Stack[-0x18]
+18000aa7d  MOV RCX,qword ptr [RDI + 0x8]
+18000aa81  MOV qword ptr [RDI + 0x8],R8
+18000aa85  MOV qword ptr [RDI],RAX
+18000aa88  MOV qword ptr [RSP + 0x28],RCX
+    REF WRITE -> Stack[-0x10]
+18000aa8d  TEST RCX,RCX
+18000aa90  JZ 0x18000aad3
+    REF CONDITIONAL_JUMP -> 18000aad3
+      TARGET_SYMBOL LAB_18000aad3 [Label]
+18000aa92  DEC.LOCK dword ptr [RCX + 0x8]
+18000aa96  MOV qword ptr [RSP + 0x48],RSI
+    REF WRITE -> Stack[0x10]
+18000aa9b  JNZ 0x18000aac5
+    REF CONDITIONAL_JUMP -> 18000aac5
+      TARGET_SYMBOL LAB_18000aac5 [Label]
+18000aa9d  MOV qword ptr [RSP + 0x40],RBX
+    REF WRITE -> Stack[0x8]
+18000aaa2  MOV RBX,qword ptr [RSP + 0x28]
+    REF READ -> Stack[-0x10]
+18000aaa7  MOV RAX,qword ptr [RBX]
+18000aaaa  MOV RCX,RBX
+18000aaad  CALL qword ptr [RAX]
+18000aaaf  DEC.LOCK dword ptr [RBX + 0xc]
+18000aab3  MOV RBX,qword ptr [RSP + 0x40]
+    REF READ -> Stack[0x8]
+18000aab8  JNZ 0x18000aac5
+    REF CONDITIONAL_JUMP -> 18000aac5
+      TARGET_SYMBOL LAB_18000aac5 [Label]
+18000aaba  MOV RCX,qword ptr [RSP + 0x28]
+    REF READ -> Stack[-0x10]
+18000aabf  MOV RAX,qword ptr [RCX]
+18000aac2  CALL qword ptr [RAX + 0x8]
+18000aac5  MOV RAX,RDI
+18000aac8  MOV RSI,qword ptr [RSP + 0x48]
+    REF READ -> Stack[0x10]
+18000aacd  ADD RSP,0x30
+18000aad1  POP RDI
+18000aad2  RET
+18000aad3  MOV RAX,RDI
+18000aad6  ADD RSP,0x30
+18000aada  POP RDI
+18000aadb  RET
+-- INCOMING REFERENCES --
+FROM 18002ac48 type=DATA caller=<none>
+FROM 180021550 type=DATA caller=<none>
+FROM 180021584 type=DATA caller=<none>
+FROM 180012fa5 type=UNCONDITIONAL_CALL caller=start @ 180012ef0
+FROM 18000b7c9 type=UNCONDITIONAL_CALL caller=FUN_18000b5f0 @ 18000b5f0
+
+===== REQUESTED 18000a5c0 =====
+Function: FUN_18000a5c0 entry=18000a5c0
+Signature: undefined8 * __fastcall FUN_18000a5c0(undefined8 * param_1, undefined8 * param_2)
+Body: [[18000a5c0, 18000a660]]
+Thunk: false
+18000a5c0  MOV qword ptr [RSP + 0x8],RCX
+    REF WRITE -> Stack[0x8]
+18000a5c5  PUSH RBX
+18000a5c6  PUSH RSI
+18000a5c7  PUSH RDI
+18000a5c8  SUB RSP,0x30
+18000a5cc  MOV qword ptr [RSP + 0x28],-0x2
+    REF WRITE -> Stack[-0x20]
+18000a5d5  MOV RSI,RDX
+18000a5d8  MOV RDI,RCX
+18000a5db  MOV dword ptr [RSP + 0x20],0x0
+    REF WRITE -> Stack[-0x28]
+18000a5e3  MOV ECX,0x18
+18000a5e8  CALL 0x1800135ee
+    REF UNCONDITIONAL_CALL -> 1800135ee
+      TARGET_FUNCTION operator_new @ 1800135ee
+      TARGET_SYMBOL operator_new [Function]
+18000a5ed  MOV RBX,RAX
+18000a5f0  MOV qword ptr [RSP + 0x60],RAX
+    REF WRITE -> Stack[0x18]
+18000a5f5  TEST RAX,RAX
+18000a5f8  JZ 0x18000a62e
+    REF CONDITIONAL_JUMP -> 18000a62e
+      TARGET_SYMBOL LAB_18000a62e [Label]
+18000a5fa  MOV dword ptr [RAX + 0x8],0x1
+18000a601  MOV dword ptr [RAX + 0xc],0x1
+18000a608  LEA RAX,[0x18001af40]
+    REF DATA -> 18001af40
+      TARGET_SYMBOL vftable [Label]
+18000a60f  MOV qword ptr [RBX],RAX
+    REF DATA -> 18001af40
+      TARGET_SYMBOL vftable [Label]
+18000a612  LEA RAX,[RBX + 0x10]
+18000a616  MOV qword ptr [RSP + 0x68],RAX
+    REF WRITE -> Stack[0x20]
+18000a61b  TEST RAX,RAX
+18000a61e  JZ 0x18000a62c
+    REF CONDITIONAL_JUMP -> 18000a62c
+      TARGET_SYMBOL LAB_18000a62c [Label]
+18000a620  MOV RCX,qword ptr [RSI]
+18000a623  MOV qword ptr [RAX],RCX
+18000a626  CALL 0x180012ef0
+    REF UNCONDITIONAL_CALL -> 180012ef0
+      TARGET_FUNCTION start @ 180012ef0
+      TARGET_SYMBOL start [Function]
+18000a62b  NOP
+18000a62c  JMP 0x18000a630
+    REF UNCONDITIONAL_JUMP -> 18000a630
+      TARGET_SYMBOL LAB_18000a630 [Label]
+18000a62e  XOR EBX,EBX
+18000a630  MOV qword ptr [RDI],0x0
+18000a637  MOV qword ptr [RDI + 0x8],0x0
+18000a63f  MOV dword ptr [RSP + 0x20],0x1
+    REF WRITE -> Stack[-0x28]
+18000a647  LEA RDX,[RBX + 0x10]
+18000a64b  MOV R8,RBX
+18000a64e  MOV RCX,RDI
+18000a651  CALL 0x180012c60
+    REF UNCONDITIONAL_CALL -> 180012c60
+      TARGET_FUNCTION FUN_180012c60 @ 180012c60
+      TARGET_SYMBOL FUN_180012c60 [Function]
+18000a656  MOV RAX,RDI
+18000a659  ADD RSP,0x30
+18000a65d  POP RDI
+18000a65e  POP RSI
+18000a65f  POP RBX
+18000a660  RET
+-- INCOMING REFERENCES --
+FROM 18002ab94 type=DATA caller=<none>
+FROM 180021640 type=DATA caller=<none>
+FROM 18000b589 type=UNCONDITIONAL_CALL caller=garbage_collector @ 18000b560
+
+===== REQUESTED 18000a626 =====
+Function: FUN_18000a5c0 entry=18000a5c0
+Signature: undefined8 * __fastcall FUN_18000a5c0(undefined8 * param_1, undefined8 * param_2)
+Body: [[18000a5c0, 18000a660]]
+Thunk: false
+18000a5c0  MOV qword ptr [RSP + 0x8],RCX
+    REF WRITE -> Stack[0x8]
+18000a5c5  PUSH RBX
+18000a5c6  PUSH RSI
+18000a5c7  PUSH RDI
+18000a5c8  SUB RSP,0x30
+18000a5cc  MOV qword ptr [RSP + 0x28],-0x2
+    REF WRITE -> Stack[-0x20]
+18000a5d5  MOV RSI,RDX
+18000a5d8  MOV RDI,RCX
+18000a5db  MOV dword ptr [RSP + 0x20],0x0
+    REF WRITE -> Stack[-0x28]
+18000a5e3  MOV ECX,0x18
+18000a5e8  CALL 0x1800135ee
+    REF UNCONDITIONAL_CALL -> 1800135ee
+      TARGET_FUNCTION operator_new @ 1800135ee
+      TARGET_SYMBOL operator_new [Function]
+18000a5ed  MOV RBX,RAX
+18000a5f0  MOV qword ptr [RSP + 0x60],RAX
+    REF WRITE -> Stack[0x18]
+18000a5f5  TEST RAX,RAX
+18000a5f8  JZ 0x18000a62e
+    REF CONDITIONAL_JUMP -> 18000a62e
+      TARGET_SYMBOL LAB_18000a62e [Label]
+18000a5fa  MOV dword ptr [RAX + 0x8],0x1
+18000a601  MOV dword ptr [RAX + 0xc],0x1
+18000a608  LEA RAX,[0x18001af40]
+    REF DATA -> 18001af40
+      TARGET_SYMBOL vftable [Label]
+18000a60f  MOV qword ptr [RBX],RAX
+    REF DATA -> 18001af40
+      TARGET_SYMBOL vftable [Label]
+18000a612  LEA RAX,[RBX + 0x10]
+18000a616  MOV qword ptr [RSP + 0x68],RAX
+    REF WRITE -> Stack[0x20]
+18000a61b  TEST RAX,RAX
+18000a61e  JZ 0x18000a62c
+    REF CONDITIONAL_JUMP -> 18000a62c
+      TARGET_SYMBOL LAB_18000a62c [Label]
+18000a620  MOV RCX,qword ptr [RSI]
+18000a623  MOV qword ptr [RAX],RCX
+18000a626  CALL 0x180012ef0
+    REF UNCONDITIONAL_CALL -> 180012ef0
+      TARGET_FUNCTION start @ 180012ef0
+      TARGET_SYMBOL start [Function]
+18000a62b  NOP
+18000a62c  JMP 0x18000a630
+    REF UNCONDITIONAL_JUMP -> 18000a630
+      TARGET_SYMBOL LAB_18000a630 [Label]
+18000a62e  XOR EBX,EBX
+18000a630  MOV qword ptr [RDI],0x0
+18000a637  MOV qword ptr [RDI + 0x8],0x0
+18000a63f  MOV dword ptr [RSP + 0x20],0x1
+    REF WRITE -> Stack[-0x28]
+18000a647  LEA RDX,[RBX + 0x10]
+18000a64b  MOV R8,RBX
+18000a64e  MOV RCX,RDI
+18000a651  CALL 0x180012c60
+    REF UNCONDITIONAL_CALL -> 180012c60
+      TARGET_FUNCTION FUN_180012c60 @ 180012c60
+      TARGET_SYMBOL FUN_180012c60 [Function]
+18000a656  MOV RAX,RDI
+18000a659  ADD RSP,0x30
+18000a65d  POP RDI
+18000a65e  POP RSI
+18000a65f  POP RBX
+18000a660  RET
+-- INCOMING REFERENCES --
+FROM 18002ab94 type=DATA caller=<none>
+FROM 180021640 type=DATA caller=<none>
+FROM 18000b589 type=UNCONDITIONAL_CALL caller=garbage_collector @ 18000b560
+
+===== REQUESTED 18000ac00 =====
+Function: FUN_18000ac00 entry=18000ac00
+Signature: undefined __fastcall FUN_18000ac00(longlong param_1)
+Body: [[18000ac00, 18000ac2c]]
+Thunk: false
+18000ac00  PUSH RBX
+18000ac02  SUB RSP,0x20
+18000ac06  MOV RBX,RCX
+18000ac09  MOV RCX,qword ptr [RCX + 0x10]
+18000ac0d  MOV byte ptr [RCX + 0x10],0x1
+18000ac11  ADD RCX,0x18
+18000ac15  CALL 0x1800124b0
+    REF UNCONDITIONAL_CALL -> 1800124b0
+      TARGET_FUNCTION cancel_sleep @ 1800124b0
+      TARGET_SYMBOL cancel_sleep [Function]
+18000ac1a  MOV RCX,qword ptr [RBX + 0x10]
+18000ac1e  MOV EDX,0x1388
+18000ac23  ADD RSP,0x20
+18000ac27  POP RBX
+18000ac28  JMP 0x180013000
+    REF UNCONDITIONAL_CALL -> 180013000
+      TARGET_FUNCTION wait @ 180013000
+      TARGET_SYMBOL wait [Function]
+-- INCOMING REFERENCES --
+FROM 18002aca8 type=DATA caller=<none>
+FROM 18001af40 type=DATA caller=<none>
+
+===== REQUESTED 18000ac28 =====
+Function: FUN_18000ac00 entry=18000ac00
+Signature: undefined __fastcall FUN_18000ac00(longlong param_1)
+Body: [[18000ac00, 18000ac2c]]
+Thunk: false
+18000ac00  PUSH RBX
+18000ac02  SUB RSP,0x20
+18000ac06  MOV RBX,RCX
+18000ac09  MOV RCX,qword ptr [RCX + 0x10]
+18000ac0d  MOV byte ptr [RCX + 0x10],0x1
+18000ac11  ADD RCX,0x18
+18000ac15  CALL 0x1800124b0
+    REF UNCONDITIONAL_CALL -> 1800124b0
+      TARGET_FUNCTION cancel_sleep @ 1800124b0
+      TARGET_SYMBOL cancel_sleep [Function]
+18000ac1a  MOV RCX,qword ptr [RBX + 0x10]
+18000ac1e  MOV EDX,0x1388
+18000ac23  ADD RSP,0x20
+18000ac27  POP RBX
+18000ac28  JMP 0x180013000
+    REF UNCONDITIONAL_CALL -> 180013000
+      TARGET_FUNCTION wait @ 180013000
+      TARGET_SYMBOL wait [Function]
+-- INCOMING REFERENCES --
+FROM 18002aca8 type=DATA caller=<none>
+FROM 18001af40 type=DATA caller=<none>
+
+===== REQUESTED 18000ac30 =====
+Function: FUN_18000ac30 entry=18000ac30
+Signature: undefined __fastcall FUN_18000ac30(longlong param_1)
+Body: [[18000ac30, 18000ac38]]
+Thunk: false
+18000ac30  ADD RCX,0x10
+18000ac34  JMP 0x18000a920
+    REF UNCONDITIONAL_CALL -> 18000a920
+      TARGET_FUNCTION FUN_18000a920 @ 18000a920
+      TARGET_SYMBOL FUN_18000a920 [Function]
+-- INCOMING REFERENCES --
+FROM 18001af18 type=DATA caller=<none>
+
+===== REQUESTED 18000a750 =====
+Function: PooledAllocator entry=18000a750
+Signature: undefined __thiscall PooledAllocator(PooledAllocator * this)
+Body: [[18000a750, 18000a78a]]
+Thunk: false
+18000a750  PUSH RBX
+18000a752  SUB RSP,0x30
+18000a756  MOV qword ptr [RSP + 0x20],-0x2
+    REF WRITE -> Stack[-0x18]
+18000a75f  MOV RBX,RCX
+18000a762  MOV ECX,0x28
+18000a767  CALL 0x1800135ee
+    REF UNCONDITIONAL_CALL -> 1800135ee
+      TARGET_FUNCTION operator_new @ 1800135ee
+      TARGET_SYMBOL operator_new [Function]
+18000a76c  MOV qword ptr [RSP + 0x40],RAX
+    REF WRITE -> Stack[0x8]
+18000a771  TEST RAX,RAX
+18000a774  JZ 0x18000a77f
+    REF CONDITIONAL_JUMP -> 18000a77f
+      TARGET_SYMBOL LAB_18000a77f [Label]
+18000a776  MOV RCX,RAX
+18000a779  CALL 0x18000a790
+    REF UNCONDITIONAL_CALL -> 18000a790
+      TARGET_FUNCTION FUN_18000a790 @ 18000a790
+      TARGET_SYMBOL FUN_18000a790 [Function]
+18000a77e  NOP
+18000a77f  MOV qword ptr [RBX],RAX
+18000a782  MOV RAX,RBX
+18000a785  ADD RSP,0x30
+18000a789  POP RBX
+18000a78a  RET
+-- INCOMING REFERENCES --
+FROM 1800243b4 type=DATA caller=<none>
+FROM 18002abac type=DATA caller=<none>
+FROM Entry Point type=EXTERNAL caller=<none>
+FROM 180021180 type=DATA caller=<none>
+
+===== REQUESTED 18000a790 =====
+Function: FUN_18000a790 entry=18000a790
+Signature: longlong __fastcall FUN_18000a790(longlong param_1, undefined8 param_2, undefined8 param_3, undefined8 param_4)
+Body: [[18000a790, 18000a83a]]
+Thunk: false
+18000a790  MOV qword ptr [RSP + 0x8],RCX
+    REF WRITE -> Stack[0x8]
+18000a795  PUSH RDI
+18000a796  SUB RSP,0x30
+18000a79a  MOV qword ptr [RSP + 0x20],-0x2
+    REF WRITE -> Stack[-0x18]
+18000a7a3  MOV qword ptr [RSP + 0x50],RBX
+    REF WRITE -> Stack[0x18]
+18000a7a8  MOV qword ptr [RSP + 0x58],RSI
+    REF WRITE -> Stack[0x20]
+18000a7ad  MOV RDI,RCX
+18000a7b0  MOV EDX,0x2
+18000a7b5  CALL qword ptr [0x1800192b0]
+    REF READ -> 1800192b0
+      TARGET_SYMBOL PTR__Mtx_init_1800192b0 [Label]
+    REF COMPUTED_CALL -> EXTERNAL:0000003e
+      TARGET_FUNCTION _Mtx_init @ EXTERNAL:0000003e
+      TARGET_SYMBOL _Mtx_init [Function]
+18000a7bb  TEST EAX,EAX
+18000a7bd  JZ 0x18000a7c8
+    REF CONDITIONAL_JUMP -> 18000a7c8
+      TARGET_SYMBOL LAB_18000a7c8 [Label]
+18000a7bf  MOV ECX,EAX
+18000a7c1  CALL qword ptr [0x180019290]
+    REF READ -> 180019290
+      TARGET_SYMBOL PTR__Throw_C_error_180019290 [Label]
+    REF COMPUTED_CALL -> EXTERNAL:0000003a
+      TARGET_FUNCTION _Throw_C_error @ EXTERNAL:0000003a
+      TARGET_SYMBOL _Throw_C_error [Function]
+18000a7c7  NOP
+18000a7c8  XOR ESI,ESI
+18000a7ca  MOV qword ptr [RDI + 0x8],RSI
+18000a7ce  MOV qword ptr [RDI + 0x10],RSI
+18000a7d2  LEA RCX,[RDI + 0x8]
+18000a7d6  CALL 0x18000ab30
+    REF UNCONDITIONAL_CALL -> 18000ab30
+      TARGET_FUNCTION FUN_18000ab30 @ 18000ab30
+      TARGET_SYMBOL FUN_18000ab30 [Function]
+18000a7db  MOV qword ptr [RDI + 0x8],RAX
+18000a7df  LEA ECX,[RSI + 0x30]
+18000a7e2  CALL 0x1800135ee
+    REF UNCONDITIONAL_CALL -> 1800135ee
+      TARGET_FUNCTION operator_new @ 1800135ee
+      TARGET_SYMBOL operator_new [Function]
+18000a7e7  MOV RBX,RAX
+18000a7ea  MOV qword ptr [RSP + 0x48],RAX
+    REF WRITE -> Stack[0x10]
+18000a7ef  TEST RAX,RAX
+18000a7f2  JZ 0x18000a81d
+    REF CONDITIONAL_JUMP -> 18000a81d
+      TARGET_SYMBOL LAB_18000a81d [Label]
+18000a7f4  MOV RCX,RAX
+18000a7f7  CALL 0x180012a90
+    REF UNCONDITIONAL_CALL -> 180012a90
+      TARGET_FUNCTION Thread @ 180012a90
+      TARGET_SYMBOL Thread [Function]
+18000a7fc  NOP
+18000a7fd  LEA RAX,[0x18001aef8]
+    REF DATA -> 18001aef8
+      TARGET_SYMBOL vftable [Label]
+18000a804  MOV qword ptr [RBX],RAX
+    REF DATA -> 18001aef8
+      TARGET_SYMBOL vftable [Label]
+18000a807  MOV byte ptr [RBX + 0x10],SIL
+18000a80b  LEA RCX,[RBX + 0x18]
+18000a80f  CALL 0x180012420
+    REF UNCONDITIONAL_CALL -> 180012420
+      TARGET_FUNCTION CancelableSleep @ 180012420
+      TARGET_SYMBOL CancelableSleep [Function]
+18000a814  MOV dword ptr [RBX + 0x20],ESI
+18000a817  MOV qword ptr [RBX + 0x28],RDI
+18000a81b  JMP 0x18000a820
+    REF UNCONDITIONAL_JUMP -> 18000a820
+      TARGET_SYMBOL LAB_18000a820 [Label]
+18000a81d  MOV RBX,RSI
+18000a820  MOV qword ptr [RDI + 0x18],RBX
+18000a824  XCHG qword ptr [RDI + 0x20],RSI
+18000a828  MOV RAX,RDI
+18000a82b  MOV RBX,qword ptr [RSP + 0x50]
+    REF READ -> Stack[0x18]
+18000a830  MOV RSI,qword ptr [RSP + 0x58]
+    REF READ -> Stack[0x20]
+18000a835  ADD RSP,0x30
+18000a839  POP RDI
+18000a83a  RET
+-- INCOMING REFERENCES --
+FROM 18002abb8 type=DATA caller=<none>
+FROM 180021340 type=DATA caller=<none>
+FROM 18000a779 type=UNCONDITIONAL_CALL caller=PooledAllocator @ 18000a750
+FROM 18000b8c7 type=UNCONDITIONAL_CALL caller=pooled_allocator @ 18000b890
+
+===== REQUESTED 18000ab30 =====
+Function: FUN_18000ab30 entry=18000ab30
+Signature: undefined __fastcall FUN_18000ab30(void)
+Body: [[18000ab30, 18000ab56] [18000ab58, 18000ab7d]]
+Thunk: false
+18000ab30  SUB RSP,0x38
+18000ab34  MOV qword ptr [RSP + 0x20],-0x2
+    REF WRITE -> Stack[-0x18]
+18000ab3d  MOV ECX,0x38
+18000ab42  CALL 0x1800135ee
+    REF UNCONDITIONAL_CALL -> 1800135ee
+      TARGET_FUNCTION operator_new @ 1800135ee
+      TARGET_SYMBOL operator_new [Function]
+18000ab47  MOV qword ptr [RSP + 0x48],RAX
+    REF WRITE -> Stack[0x10]
+18000ab4c  TEST RAX,RAX
+18000ab4f  JNZ 0x18000ab58
+    REF CONDITIONAL_JUMP -> 18000ab58
+      TARGET_SYMBOL LAB_18000ab58 [Label]
+18000ab51  CALL qword ptr [0x180019378]
+    REF READ -> 180019378
+      TARGET_SYMBOL PTR__Xbad_alloc_180019378 [Label]
+    REF COMPUTED_CALL_TERMINATOR -> EXTERNAL:00000057
+      TARGET_FUNCTION _Xbad_alloc @ EXTERNAL:00000057
+      TARGET_SYMBOL _Xbad_alloc [Function]
+18000ab58  MOV qword ptr [RAX],RAX
+18000ab5b  LEA RCX,[RAX + 0x8]
+18000ab5f  TEST RCX,RCX
+18000ab62  JZ 0x18000ab67
+    REF CONDITIONAL_JUMP -> 18000ab67
+      TARGET_SYMBOL LAB_18000ab67 [Label]
+18000ab64  MOV qword ptr [RCX],RAX
+18000ab67  LEA RCX,[RAX + 0x10]
+18000ab6b  TEST RCX,RCX
+18000ab6e  JZ 0x18000ab73
+    REF CONDITIONAL_JUMP -> 18000ab73
+      TARGET_SYMBOL LAB_18000ab73 [Label]
+18000ab70  MOV qword ptr [RCX],RAX
+18000ab73  MOV word ptr [RAX + 0x18],0x101
+18000ab79  ADD RSP,0x38
+18000ab7d  RET
+-- INCOMING REFERENCES --
+FROM 18002ac90 type=DATA caller=<none>
+FROM 180021408 type=DATA caller=<none>
+FROM 18000a7d6 type=UNCONDITIONAL_CALL caller=FUN_18000a790 @ 18000a790
+
+===== REQUESTED 18000b900 =====
+Function: FUN_18000b900 entry=18000b900
+Signature: undefined __fastcall FUN_18000b900(longlong param_1)
+Body: [[18000b900, 18000b90c]]
+Thunk: false
+18000b900  MOV byte ptr [RCX + 0x10],0x1
+18000b904  ADD RCX,0x18
+18000b908  JMP 0x1800124b0
+    REF UNCONDITIONAL_CALL -> 1800124b0
+      TARGET_FUNCTION cancel_sleep @ 1800124b0
+      TARGET_SYMBOL cancel_sleep [Function]
+-- INCOMING REFERENCES --
+FROM 18001af00 type=DATA caller=<none>
+
+===== V13 COMPLETE =====
+ExportThreadBackendV13.java> Finished!
