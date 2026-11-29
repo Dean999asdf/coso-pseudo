@@ -337,3 +337,25 @@ Source: `coso.pseudo.part-047`, functions `FUN_18050b880` (0x18050b880), `FUN_18
 - Medium confidence: selector 4 maps to the depth stream and selector 1 to color within this wrapper, because the setup order aligns with waiter buffer use. Do not equate these numeric selectors to Kinect SDK constants until device implementation is found.
 - Still unresolved: actual vtable array and slot mapping; outer caller/scheduler for `FUN_180510d40`; event signaling mechanism; device-interface implementations for slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50; timestamp units and tolerance; and exact buffer stride/metadata contract.
 - No native plugin code was written, compiled, or runtime-tested in this batch. Global planning estimate remains ~55%.
+
+
+## 2026-11-28 — Generic SensorDriver thread and queue identified
+
+Source: `coso.pseudo.part-048`, especially `FUN_18051bf60`, `FUN_18051c1d0`, `FUN_18051be10`, `FUN_18051d6c0`, `FUN_18051d5f0`, `FUN_18051d7e0`, `FUN_18051d990`, and `FUN_18051d500`.
+
+### Confirmed framework-level worker infrastructure
+- `FUN_18051c4c0` constructs an `fs::SensorDriver`: allocates a driver-state object with `FUN_18051c1d0` and a worker object with `FUN_18051bf60`.
+- `FUN_18051bf60` constructs a `fs::Thread` subobject at offset +0x28 and replaces its vptr with `fs::SensorDriverThread::vftable`. It also stores the driver/owner pointer at +0x38 and initializes two callbacks/signals through `FUN_18051cdb0` and `FUN_18051ce20`.
+- `FUN_18051c1d0` initializes a `BlockingQueue<pair<shared_ptr<fs::Sensor>, std::function<void()>>>` at offsets +0x30/+0x38, a mutex at +0x40, a 1000-valued field at +0x48, and multiple Boost.Signals2 members.
+- `FUN_18051d6c0` enqueues an item into that blocking queue, increments the queue count, signals its condition variable, and inserts a list node holding the queued item.
+- `FUN_18051d5f0` blocks waiting for an item, removes the head node, and returns the dequeued pair/item. This is real queue consumer infrastructure, not just a task-state flag.
+- `FUN_18051d7e0` and `FUN_18051d990` are worker-loop-shaped routines: they wait/dequeue through the queue interface, process a queued callable object via virtual slot +0x10, release it via slot +0x20, and check the thread stop state at owner/thread offset +0x21. The two loops are structurally similar but their exact relation to the SensorDriverThread vtable has not yet been proven.
+- `FUN_18051d500` walks a registered collection under a mutex, checks each registered sensor-driver object's active state via `FUN_18051b540`, and when active calls virtual slot +0x08 on that object. This is evidence of a framework sensor-driver polling/update pass. It does not yet prove that the call reaches `FUN_180510d40`.
+- `FUN_18051c6b0` tears down the SensorDriver worker and its signals/queue-related state. `FUN_18051c7b0` is the SensorDriver destructor path that destroys its worker and state allocations.
+
+### What this resolves / what remains
+- Resolved: FaceShift has a generic `fs::SensorDriverThread` and a blocking work queue carrying sensor shared pointers plus zero-argument callbacks. The earlier search in part-047 missed it because it was in part-048.
+- Strong candidate: the generic worker loop performs queued callback work and periodically polls registered active sensor-driver objects.
+- Still unproven: which `SensorDriverThread::vftable` entry maps to `FUN_18051d7e0` or `FUN_18051d990`; whether the +0x08 call in `FUN_18051d500` dispatches to the MSKinect update routine `FUN_180510d40`; and the exact callback/queue producer path from MSKinect start/setup.
+- Do not yet claim the worker directly calls `FUN_180510d40`. Need map sensor driver registration and the concrete object's vtable/callers.
+- No libfreenect2 implementation, build, or runtime test was completed. Planning estimate remains ~55%.
