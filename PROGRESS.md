@@ -519,3 +519,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - This strongly suggests dimensions, focal lengths and principal-point coordinates, but those names remain hypotheses until getter/call-site evidence confirms them.
 - Confirmed two distinct copy shapes: FUN_18050b000 copies 23 scalar words through +0x60; FUN_18050b320 copies 32 through +0x84. Do not merge them into one guessed struct.
 - No code change. Overall estimate remains **~55%**; calibration schema and full RGBDFrame ABI are still unresolved.
+
+
+## 2026-11-29 — Camera projection/extrinsic layout decoded
+
+- FUN_180525dd0 proves CameraParameters contains a 3x4 affine transform at +0x34..+0x60 followed by perspective normalization, then a 2x3 projection matrix at +0x10..+0x24 to produce image coordinates.
+- FUN_1805266c0 scales +0x10/+0x20 and half-pixel-adjusts +0x18/+0x24, strongly indicating focal terms and principal-point terms. +0x14/+0x1C are cross-axis projection coefficients.
+- +0x08/+0x0C behave as image extents. Three floats at +0x28..+0x30 remain unknown; no unsupported distortion assumption.
+- This materially narrows the calibration format, but full field semantics, mapping to libfreenect2 calibration, plugin ABI and runtime validation remain outstanding. Overall estimate remains **~55%**.
