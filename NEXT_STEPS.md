@@ -352,3 +352,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Keep the separate thread question open: `FUN_18050fac0` stops the Kinect device interface, whereas `fs::Thread` start/stop/join remains unresolved.
 5. Extract the actual `fs::MSKinectSensor::vftable` QWORD array and resolve the target behind the periodic sensor-update virtual +0x08 call in `FUN_18051d500`.
 6. No implementation/build/runtime progress from this inspection; maintain ~55% overall.
+
+
+## Stream selector mapping — now correlated end-to-end (2026-11-28)
+1. Treat original SDK selector 4 as the depth stream: it uses mode +0x28 and the 2-byte-per-pixel buffer +0x30, consumed as ushort and converted to `Image<float,1>` in `FUN_180510d40`.
+2. Treat original SDK selector 1 as the color stream: it uses mode +0x2C and the 4-byte-per-pixel buffer +0x38, consumed as four-byte pixels and converted to `Image<unsigned_char,3>`.
+3. Keep exact SDK enum labels, color channel/FOURCC identity, depth units/calibration, and stream dimensions to be verified from device-interface documentation or runtime logs.
+4. Use this source-to-plane mapping when designing the libfreenect2 adapter: depth must populate the frame's depth plane and color must populate its RGB plane, with explicit dimension/stride/lifetime handling.
+5. Do not raise the overall estimate until native adapter code is written, compiled, loaded by FaceShift, and both streams are validated.
