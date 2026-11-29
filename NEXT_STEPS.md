@@ -606,3 +606,12 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - This is source verification only; it does not identify the user's runtime packet pipeline or count as a live capture test.
 - Next: (a) export raw Ghidra .rdata QWORD arrays and COL/CHD/BCA RTTI for the four ABI-critical vtables; (b) decode worker callback thunks and Thread stop/join behavior; (c) identify the exact libfreenect2 packet pipeline selected in the user's build and validate real callback metadata/timestamp/invalid-depth behavior.
 - No code changed, compiled or runtime-tested in this batch. Keep ~55% overall.
+
+
+## 2026-11-29 — Recheck MSKinect source exports and constructor evidence
+- Corrected previous checkpoint: `fs-1_MSKinectSensorPlugin.dll.c` exists on main. It is a 25,498-byte Ghidra type/declaration export with generic MSVC RTTI struct layouts, not raw class vtables or decompiled functions.
+- Inspected `coso.pseudo.part-047`: `FUN_18050b770` installs `fs::MSKinectSensor::vftable`, creates a 0x68 nested object, stores it at +0x2A0, and initializes embedded members. `FUN_18050b880` initializes two buffers with default selector 2 => 640×480; selector 3 => 1280×960, selector 1 => 320×240, selector 0 => 80×60. Meaning of selector/pixel format remains unconfirmed.
+- Plugin constructor/destructor pseudocode: `FUN_1804fef70` writes plugin vptrs at +0 and +0x10; `FUN_1804ff200` releases shared ownership at +0x80 and destroys QObject subobject at +0x10.
+- `coso.pseudo.part-048` `FUN_18051bf60` constructs Thread subobject at +0x28, overwrites vptr with SensorDriverThread vtable, stores args at +0x38/+0x40 and creates callback-related state at +0x48/+0x58. Stop/join semantics not yet proven.
+- Next priority: obtain actual .rdata vtable arrays and class-specific RTTI COL/CHD/BCA for MSKinectSensor, SensorDriverThread, Thread, and nested device interface; map constructor/destructor virtual slots to implementations; inspect callback targets `LAB_18051d9f0` and `LAB_18051da00`.
+- No code, binary or Release V1.0 changed; no build/runtime test. Overall remains ~55%.
