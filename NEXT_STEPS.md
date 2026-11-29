@@ -584,3 +584,10 @@ Next active tasks (do not restart earlier work):
 3. Prove base fs::Thread stop/join behavior and the ordered shutdown graph before designing plugin teardown.
 4. Continue the native bridge only after the FaceShift factory/interface ABI and lifecycle contracts are evidenced; keep implementation in a separate adapter/plugin source tree and preserve original DLL/Release V1.0.
 5. Keep overall planning estimate at ~55% until a Windows x64/MSVC plugin build, FaceShift device enumeration, stable RGB/depth delivery, and sustained tracking have evidence.
+
+
+## 2026-11-29 — libfreenect2 v0.2.0 clock-domain check
+
+Completed: inspected the exact upstream v0.2.0 release source (commit 83f88b4). Both RGB and depth processors assign the same packet.timestamp field to their output Frames, supporting one shared 32-bit timestamp unwrapper for the two callbacks. The v0.2.0 header only documents the tick as roughly/exactly 0.1 ms; do not use the 0.125 ms unit found in newer master documentation. Keep synchronization tolerance in raw ticks until DAT_1805cbb70 and timestamp generation are resolved.
+
+Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::timestamp and DepthPacket::timestamp, establish restart/wrap behavior, and compare observed device timestamp deltas against the recovered FaceShift tolerance. This remains source-level analysis; no live capture timing test was performed.
