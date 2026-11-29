@@ -40,7 +40,10 @@ jobs:
         run: |
           mkdir -p build/libfreenect2-headers/libfreenect2
           cp deps/libfreenect2/include/libfreenect2/frame_listener.hpp build/libfreenect2-headers/libfreenect2/
-          printf '#pragma once\\n#define LIBFREENECT2_API\\n' > build/libfreenect2-headers/libfreenect2/config.h
+          cat > build/libfreenect2-headers/libfreenect2/config.h <<'EOF'
+          #pragma once
+          #define LIBFREENECT2_API
+          EOF
       - name: Configure listener compile check
         run: >-
           cmake -S adapter -B build/listener
