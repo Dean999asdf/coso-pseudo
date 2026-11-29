@@ -75,3 +75,40 @@ Source: `coso.pseudo.part-047`, fetched from the repository; functions and excer
 - The direct caller previously noted near `18050c...` is actually `FUN_18050f680` at `18050f680`.
 - It allocates `0x2a8` bytes, calls `FUN_18050b770(local_18,param_2,param_3,param_4,param_5)`, then passes the resulting object through `FUN_180506d10`, `FUN_180524bf0`, and `FUN_18051b230`.
 - This confirms `FUN_18050b770` is reached through a factory/shared-pointer style construction path. It still does not show a listening callback or prove which of the later calls starts streaming; those callees are the next targets.
+
+## 2026-11-28 — Base `fs::Sensor` settings and callback wiring (part-047)
+
+### `FUN_180516ee0` — base Sensor constructor
+- Sets the object's vtable to `fs::Sensor::vftable`.
+- Creates named sensor settings:
+  - `Stream frames.`
+  - `Stream color frames.` / `Stream RGB`
+  - `Stream depth frames.` / `Stream Depth`
+  - `Stream infra-red frames.` / `Stream IR`
+  - `RGB scale`, `Depth scale`, `IR scale`
+  - `Undistort color`, `Undistort depth`, `Undistort IR`
+  - `Rotation`, `Principal Point Offset`, `Depth Cutoff`
+- RGB, depth and IR scaling settings are initialized with defaults represented by float `1.0` and min/max-like values `0.1` (exact UI semantics need checking).
+- Depth cutoff is initialized with `3000` (likely millimeters, but unit needs confirmation from consumers).
+- Registers setting-change callbacks using `FUN_180515b30` and `FUN_180515bc0`.
+
+### `FUN_180515b30` and `FUN_180515bc0` — settings callbacks
+- Both obtain the sensor's helper object via `param_1[0x53]` and lock its mutex at offset `+0xA0`.
+- `FUN_180515b30` calls `FUN_180521340`, then invokes the virtual method at sensor vtable offset `+0x10`.
+- `FUN_180515bc0` calls `FUN_1805213a0`, then invokes the same virtual method at vtable offset `+0x10`.
+- These are setting-change callbacks, not evidence of the frame-listener callback. The vtable method at `+0x10` is now a high-priority target: it likely applies a setting change / triggers reconfiguration, but this must be confirmed from the vtable and implementation.
+
+### `FUN_180516ad0` — helper/state initialization
+- Initializes a state structure, creates a mutex, and fills a rotation-mode list using `fs::RotationMode2String`.
+- Not a listener start routine based on the inspected pseudocode.
+
+### `FUN_180516c20` — additional sensor/device state object
+- Copies three string-like constructor arguments and several scalar arguments into a state object.
+- Constructs a `GlobalClockSynchronizer` with arguments including `100` and a forwarded parameter.
+- Initializes mutexes and multiple Boost.Signals2 signal objects (two void() signals and two string-taking signals are visible in the decompilation).
+- This suggests event/notification plumbing is present in the device/sensor state, but the exact events and consumers still need mapping.
+
+### Interpretation / next pivot
+- We now have direct evidence that the generic FaceShift Sensor API exposes independent RGB, Depth and IR stream toggles, plus scaling/undistortion settings.
+- The next decisive step is to map `fs::MSKinectSensor::vftable`, especially virtual slots `+0x10` and any methods related to start/stop/update/listen; then follow the device-state signal connections.
+- No claim yet that the native Kinect plugin itself starts a listener in any of the functions inspected so far.
