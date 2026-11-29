@@ -498,3 +498,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Located `FUN_180523e50`: projects a 3D point (divide x/y by z), applies a nonlinear radial polynomial ratio plus tangential/cross terms, then focal/principal-point-like scaling/offset. This is consistent with a Brown-Conrady-style lens distortion model; exact coefficient layout and direction remain to be proven.
 - `FUN_1805267d0` is a centered ROI/crop rectangle calculation with image-bound clamping, not the RGB-depth registration function.
 - Use Kinect v2 calibration/registration rather than naive resizing or pinhole-only projection. Cross-reference CameraParameters constructors/setters to map coefficient offsets before implementing conversions.
+
+
+## Camera parameter layout follow-up — 2026-11-29
+- `FUN_180525b20` constructs `fs::CameraParameters<double>`: dimensions at +0x08/+0x0c, parameter groups from +0x10, identity-like matrix defaults and zeroed remaining coefficients. `FUN_180525bc0` compares grouped ranges +0x10, +0x34, +0x58.
+- `FUN_180523fd0` applies a 3×4 affine transform (matrix + translation) to a 3D point, then calls the previously identified nonlinear projection/distortion function `FUN_180523e50` and a subsequent lookup routine.
+- Important layout caveat: `FUN_180523e50` reads offsets +0xb8..+0xf0, beyond the visible CameraParameters<double> constructor block. Determine containing camera structure/call-site before assigning fields.
+- Next: map the +0x58..+0xb0 transform fields to extrinsics; inspect CameraParameters float/double copy/conversion helpers and locate device vtable +0x60 implementation. Keep all units/directions unguessed.
