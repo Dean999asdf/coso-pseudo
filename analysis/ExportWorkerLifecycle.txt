@@ -1,4 +1,93 @@
-       NOP dword ptr [RAX]
+ONAL_CALL  from Unwind@1805bfef0
+      1805bff23  UNCONDITIONAL_CALL  from Unwind@1805bff0f
+      1805bfde1  UNCONDITIONAL_CALL  from Unwind@1805bfdd0
+      1805bfa4d  UNCONDITIONAL_CALL  from Unwind@1805bfa3c
+      1805c0c61  UNCONDITIONAL_CALL  from Unwind@1805c0c50
+      1805c0c7d  UNCONDITIONAL_CALL  from Unwind@1805c0c6c
+      1805c06ad  UNCONDITIONAL_CALL  from Unwind@1805c0698
+      1805c064d  UNCONDITIONAL_CALL  from Unwind@1805c0638
+      1805c0501  UNCONDITIONAL_CALL  from Unwind@1805c04f0
+      1805c0fbd  UNCONDITIONAL_CALL  from Unwind@1805c0fa8
+      1805c0ec1  UNCONDITIONAL_CALL  from Unwind@1805c0eb0
+      1805c1b61  UNCONDITIONAL_CALL  from Unwind@1805c1b50
+      1805c212d  UNCONDITIONAL_CALL  from Unwind@1805c211c
+      1805c2441  UNCONDITIONAL_CALL  from Unwind@1805c2430
+      1805c2481  UNCONDITIONAL_CALL  from Unwind@1805c2470
+      1805c291d  UNCONDITIONAL_CALL  from Unwind@1805c2908
+      1805c28b0  UNCONDITIONAL_CALL  from Unwind@1805c2898
+      1805c3bf1  UNCONDITIONAL_CALL  from Unwind@1805c3be0
+      1805c4661  UNCONDITIONAL_CALL  from Unwind@1805c4650
+      1805c42e1  UNCONDITIONAL_CALL  from Unwind@1805c42d0
+      1805c4321  UNCONDITIONAL_CALL  from Unwind@1805c4310
+      1805c4361  UNCONDITIONAL_CALL  from Unwind@1805c4350
+      1805c43a1  UNCONDITIONAL_CALL  from Unwind@1805c4390
+      1805c43e1  UNCONDITIONAL_CALL  from Unwind@1805c43d0
+      1805c4421  UNCONDITIONAL_CALL  from Unwind@1805c4410
+      1805c4461  UNCONDITIONAL_CALL  from Unwind@1805c4450
+      1805c44a1  UNCONDITIONAL_CALL  from Unwind@1805c4490
+      1805c44e1  UNCONDITIONAL_CALL  from Unwind@1805c44d0
+      1805c4621  UNCONDITIONAL_CALL  from Unwind@1805c4610
+      1805c4521  UNCONDITIONAL_CALL  from Unwind@1805c4510
+      1805c4561  UNCONDITIONAL_CALL  from Unwind@1805c4550
+      1805c45a1  UNCONDITIONAL_CALL  from Unwind@1805c4590
+      1805c45e1  UNCONDITIONAL_CALL  from Unwind@1805c45d0
+      1805c4aa1  UNCONDITIONAL_CALL  from Unwind@1805c4a90
+      1805c4a31  UNCONDITIONAL_CALL  from Unwind@1805c4a20
+      1805c46d1  UNCONDITIONAL_CALL  from Unwind@1805c46c0
+      1805c4711  UNCONDITIONAL_CALL  from Unwind@1805c4700
+      1805c4751  UNCONDITIONAL_CALL  from Unwind@1805c4740
+      1805c4791  UNCONDITIONAL_CALL  from Unwind@1805c4780
+      1805c47d1  UNCONDITIONAL_CALL  from Unwind@1805c47c0
+      1805c4811  UNCONDITIONAL_CALL  from Unwind@1805c4800
+      1805c4851  UNCONDITIONAL_CALL  from Unwind@1805c4840
+      1805c4891  UNCONDITIONAL_CALL  from Unwind@1805c4880
+      1805c49f1  UNCONDITIONAL_CALL  from Unwind@1805c49e0
+      1805c48f1  UNCONDITIONAL_CALL  from Unwind@1805c48e0
+      1805c4931  UNCONDITIONAL_CALL  from Unwind@1805c4920
+      1805c4971  UNCONDITIONAL_CALL  from Unwind@1805c4960
+      1805c49b1  UNCONDITIONAL_CALL  from Unwind@1805c49a0
+      1805c4b01  UNCONDITIONAL_CALL  from Unwind@1805c4af0
+      1805c8a90  UNCONDITIONAL_CALL  from FUN_1805c8a60
+      1805c8b00  UNCONDITIONAL_CALL  from FUN_1805c8ad0
+      1805c8b70  UNCONDITIONAL_CALL  from FUN_1805c8b40
+      1805c8c20  UNCONDITIONAL_CALL  from FUN_1805c8bf0
+      1805c8c90  UNCONDITIONAL_CALL  from FUN_1805c8c60
+      1805cb390  DATA  from <no function>
+      1805cc860  DATA  from <no function>
+      1805cc880  DATA  from <no function>
+      1805cd3e0  DATA  from <no function>
+      1805bfb11  UNCONDITIONAL_CALL  from <no function>
+
+===== Worker loop candidate A @ 18051d7e0 =====
+    function: FUN_18051d7e0 [18051d7e0 - 18051d98d]
+    disassembly:
+    18051d7e0  4c8bdc                    MOV R11,RSP
+    18051d7e3  57                        PUSH RDI
+    18051d7e4  4881ec80000000            SUB RSP,0x80
+    18051d7eb  49c74398feffffff          MOV qword ptr [R11 + -0x68],-0x2
+        -> Stack[-0x68]  WRITE
+    18051d7f3  49895b10                  MOV qword ptr [R11 + 0x10],RBX
+        -> Stack[0x10]  WRITE
+    18051d7f7  49897318                  MOV qword ptr [R11 + 0x18],RSI
+        -> Stack[0x18]  WRITE
+    18051d7fb  488b054ee51200            MOV RAX,qword ptr [0x18064bd50]
+        -> 18064bd50  READ
+    18051d802  4833c4                    XOR RAX,RSP
+    18051d805  4889442478                MOV qword ptr [RSP + 0x78],RAX
+        -> Stack[-0x10]  WRITE
+    18051d80a  488bd9                    MOV RBX,RCX
+    18051d80d  0f57c0                    XORPS XMM0,XMM0
+    18051d810  f30f7f442428              MOVDQU xmmword ptr [RSP + 0x28],XMM0
+        -> Stack[-0x60]  WRITE
+    18051d816  33f6                      XOR ESI,ESI
+    18051d818  448bc6                    MOV R8D,ESI
+    18051d81b  498973c8                  MOV qword ptr [R11 + -0x38],RSI
+        -> Stack[-0x38]  WRITE
+    18051d81f  488b4110                  MOV RAX,qword ptr [RCX + 0x10]
+    18051d823  40387021                  CMP byte ptr [RAX + 0x21],SIL
+    18051d827  0f85fa000000              JNZ 0x18051d927
+        -> 18051d927  CONDITIONAL_JUMP
+    18051d82d  0f1f00                    NOP dword ptr [RAX]
     18051d830  8b7840                    MOV EDI,dword ptr [RAX + 0x40]
     18051d833  80782100                  CMP byte ptr [RAX + 0x21],0x0
     18051d837  0f85ac000000              JNZ 0x18051d8e9
