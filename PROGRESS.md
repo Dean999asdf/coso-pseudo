@@ -480,3 +480,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Found and fixed a test-harness issue: Release mode defines NDEBUG, which would disable assert-based checks. Added /UNDEBUG (MSVC) and -UNDEBUG (GCC/Clang) to all test targets.
 - Local mirror build with GCC 14.2.0 / CMake 3.31.6 succeeded; CTest passed **3/3** portable tests.
 - The run used local mirror copies, not a clean checkout of the exact GitHub branch, and did not compile the libfreenect2-dependent listener target. No MSVC/SDK/hardware validation yet. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Legacy horizontal mirror recovered and implemented
+
+- Re-read FUN_180510d40 and confirmed both depth and color destination loops write each source row from x=width-1 down to x=0. Color also reverses source channels 0 and 2; the depth loop's uint16 >>3 extraction is specific to the legacy source encoding and is not applied to libfreenect2 float-mm depth.
+- Updated FaceShiftPlaneConverter to mirror both depth and color horizontally; no vertical flip is applied.
+- Updated tests and re-ran the local CMake mirror: **3/3 portable tests passed** under GCC 14.2.0 / CMake 3.31.6.
+- Exact branch clean-checkout build, SDK/MSVC listener test, color-format capture validation, ABI, and hardware remain outstanding. Overall estimate remains **~55%**.
