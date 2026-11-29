@@ -194,3 +194,10 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - On the no-item path, candidate loops call `FUN_1805049e0(state +0xa0)` and then periodically invoke `FUN_18051d500`. The primitive at +0xa0 is not yet identified.
 - Worker teardown delegates to `fs::Thread::~Thread`; the wrapper does not itself prove join semantics. Driver destructor order is worker object then state.
 - Estimate remains ~55%; no bridge code/build/runtime validation.
+
+## 2026-11-28 — Corrección sobre mantenimiento del worker
+
+- `FUN_1805049e0` no es un evento simple: recorre/actualiza un contenedor ordenado/tree bajo `CRITICAL_SECTION`, con referencias compartidas y llamadas virtuales sobre sus elementos. La semántica exacta del objeto en state +0xa0 sigue pendiente.
+- El worker invoca esa rutina en el camino sin item tras el timed dequeue; no mapearla todavía a una primitive de wake-up en libfreenect2.
+- `fs::Thread::~Thread` está representado por un thunk de jumptable no recuperada en el pseudocódigo disponible. Stop/join/detach no demostrados.
+- No hay código del bridge, build ni pruebas de runtime. Estimación global se mantiene ~55%.
