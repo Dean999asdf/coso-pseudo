@@ -878,3 +878,22 @@ New adapter source:
 - Extended Libfreenect2FrameListenerTests to exercise both BGRX and RGBX backends. Both host-side smoke tests pass with C++17 warnings-as-errors and ASan/UBSan against local copies of the current adapter logic and an SDK-shaped stub.
 - These remain host-side tests only; the exact SDK binary and Windows/MSVC build are not yet tested.
 
+
+## 2026-11-28 — RGB-D producer contract cross-check (Ghidra export)
+
+Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`. Inspected `FUN_180510d40`, `FUN_180510990`, `FUN_180509460`, and `FUN_180509370`.
+
+- `FUN_180509460` creates a reference-counted `fs::two_d::Image<float,1>`; its constructor path `FUN_18050f910` receives width, height and a one-channel image argument.
+- `FUN_180509370` creates a reference-counted `fs::two_d::Image<unsigned_char,3>`; its constructor path `FUN_18050f760` receives width, height and a three-channel image argument.
+- In `FUN_180510d40`, depth source is a `ushort*` at helper +0x30. Each uint16 sample is shifted right by 3, converted to float, and written into the float image. This directly confirms the original producer's encoded-uint16-to-float conversion.
+- Color source at helper +0x38 is read as four bytes per pixel. Destination is three bytes per pixel, written as dest[0]=src[2], dest[1]=src[1], dest[2]=src[0]. This proves channel reversal at this boundary, but does not alone prove the source FOURCC or whether source memory is BGRX or RGBX.
+- Both images are assigned to the new `fs::RGBDFrame` (depth via `FUN_180524190`, color via `FUN_180525a80`); helper flags +0x40/+0x41 are cleared and `FUN_18051a3a0` is called synchronously. Source storage must remain valid through that processing call.
+- Depth and color dimensions come from distinct sensor-state fields (+0x98/+0x9c vs +0x10/+0x14); do not assume they are identical.
+- `FUN_180510990` alternates `FUN_18050f2e0` and `FUN_18050f3e0`, compares timestamps at helper +0x50/+0x58, and uses threshold `DAT_1805cbb70`. If the difference exceeds it while both flags +0x40/+0x41 are set, it loops for another acquisition. Threshold value/units remain unresolved.
+
+Integration implications (not implemented):
+- libfreenect2 v0.2.0 depth is float millimetres; FaceShift's original producer expects uint16 encoded values converted using `>> 3`. Never pass the float plane directly into that conversion. A candidate compatibility encoding is validated integer millimetres shifted left by 3, but this is only a hypothesis until range, invalid-pixel policy, clipping and calibration are verified.
+- Normalize color explicitly. libfreenect2 can provide BGRX or RGBX; the original conversion reverses bytes 0 and 2. Determine expected output order from downstream consumers or a known-good original Kinect frame before implementing per-format conversion.
+- Keep staging format-preserving and add a separate conversion stage.
+- No code changed in this audit; no actual SDK/MSVC/plugin/hardware build. Overall estimate remains ~55%.
+
