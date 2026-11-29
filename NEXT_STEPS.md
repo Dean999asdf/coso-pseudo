@@ -688,3 +688,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Trace the origins/setters/defaults for the three float scale settings at `+0x90/+0xD0/+0x110` and boolean settings at `+0x150/+0x170/+0x190`; recover UI names and allowed ranges if present.
 6. Map those three per-input pairs to actual RGB/depth/IR streams using sensor registration and frame acquisition code; do not infer stream identity from offsets alone.
 7. Continue searching for consumers of the three remap buffers (`+0x1A8/+0x1C8/+0x1E8`) and any indirect invocation of `FUN_18051b5b0`.
+
+
+## 2026-11-29 — Immediate next actions after branch reconciliation
+
+1. Clean-checkout `research/remap-grid-followup-2026-11-29` and verify the two updated synchronizer files match commits `6ef2506c4254a630a75bbf81b8fddb3b3557318b` and `e50f96252dcb11fefebecddb7dcb84b922787788`.
+2. Run the branch's portable CMake/CTest suite with assertions enabled; record exact compiler/version and actual test output. The new equality regression is not yet executed.
+3. Compare `work/2026-11-29-remap-sync` and `research/remap-grid-followup-2026-11-29` adapter trees. Preserve the converter and timestamp-unwrapper work; reconcile changes deliberately rather than overwriting one branch with the other.
+4. After tests, inspect converter edge cases (positive/negative infinity, negative zero, overflow boundaries, padded rows) and add only evidence-backed tests.
+5. Continue Ghidra ABI blockers independently: raw `.rdata` vtable arrays/RTTI for FaceShift plugin interfaces and MSKinectSensor, plus the nested device vtable target at +0x60.
+6. Keep the calibrated remap consumer and libfreenect2 v0.2.0 listener/runtime checks open. No geometric resize to 640x480 until registration and camera-parameter mapping are proven.
+7. Keep overall planning estimate at ~55%; no plugin build, FaceShift load, sensor enumeration, or sustained tracking milestone has been demonstrated.
