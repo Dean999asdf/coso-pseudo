@@ -1439,3 +1439,14 @@ Next evidence needed from Ghidra:
 - Trace the caller of Thread start and all writes to nested stop byte +0x21; identify any event/condition-variable signal and wait/join path.
 
 No source implementation, compilation, plugin load, or runtime test occurred. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
+
+## 2026-11-29 — Ghidra script runtime correction (PyGhidra)
+
+- User reported that Script Manager could see ExportMsvcRttiVtables.py and ExportWorkerLifecycle.py but refused to load them because both required the Jython extension.
+- Corrected the script metadata from #@runtime Jython to #@runtime PyGhidra in both existing files under analysis/. Script logic, candidate addresses, and evidence-only interpretation were otherwise preserved.
+- Updated files: analysis/ExportMsvcRttiVtables.py and analysis/ExportWorkerLifecycle.py.
+- GitHub commits: acd5c302acfd320e2d0748641fb59ab7f363a3b5 and c4732b2107bd97f106a74661f3b76dbdc8fb23d7.
+- Important runtime requirement: changing the header alone does not make a standard Ghidra launch run PyGhidra. Launch Ghidra using <GhidraInstallDir>\support\pyghidraRun.bat on Windows, then refresh Script Manager and execute the scripts. This assumes a Ghidra release with integrated PyGhidra support.
+- No script execution against the user's Ghidra project has yet been observed; the port is committed but still needs user-side execution and output review. If PyGhidra is unavailable in the installed Ghidra version, report the exact Ghidra version before choosing a compatibility route.
+- Correction: the scripts were already present in the repository; the earlier statement that they were absent was incorrect. The actual failure was the Jython runtime directive.
+- No binary, Release V1.0, plugin source, or runtime test was modified/completed by this correction.
