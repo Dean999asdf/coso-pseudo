@@ -1099,3 +1099,19 @@ Findings:
 - The TurboJPEG RGB processor creates a 1920x1080 BGRX Frame and decompresses with explicit pitch `1920 * tjPixelSize[TJPF_BGRX]`; this color path is also tightly packed. This does not establish pitch behavior for VAAPI/Tegra/other optional backends.
 - This confirms the current listener's format/timestamp assumptions for the v0.2.0 CPU-depth + TurboJPEG-color path, including direct float-mm depth input. It does not remove the need to test the exact installed build/backend and real callback behavior.
 - No adapter source was changed, no target SDK/MSVC build was performed, and no hardware/FaceShift test was performed. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Added ABI-independent RGB-D conversion stage and host smoke tests
+
+Files added on research branch:
+- `adapter/FaceShiftPlaneConverter.hpp`
+- `adapter/tests/FaceShiftPlaneConverterTests.cpp`
+
+Implementation:
+- Added a conversion from the synchronizer's owned `DepthF32` plane into a tightly packed `float` millimetre plane. It preserves dimensions/timestamp and normalizes non-positive, NaN, and infinite samples to 0.0f.
+- Added BGRX32 and RGBX32 to RGB24 conversion. BGRX writes source channels [2,1,0] to RGB; RGBX preserves [0,1,2]. The unused fourth byte is discarded, not interpreted as alpha.
+- Both converters validate layout, bytes-per-pixel, row stride, payload span, and size arithmetic before reading. They support padded source rows and produce tightly packed outputs.
+- Added tests for padded rows, float-mm preservation, invalid depth normalization, BGRX/RGBX channel ordering, unused fourth-byte handling, truncated payload rejection, and unsupported layouts.
+- Host compile/test: `g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined` passed using a local test shim with the repository's exact `OwnedPlane` / `PixelLayout` field contract. This is a logic/syntax smoke test, not yet a build against the unmodified repository header, libfreenect2 SDK, MSVC, or FaceShift.
+- The converter is not yet wired into `Libfreenect2FrameListener` or a FaceShift frame/accessor producer. Color RGB ordering is based on the original producer's observed [2,1,0] copy and remains subject to confirmation against a known-good original frame/consumer.
+- No original binary or Release V1.0 was modified. Overall planning estimate remains ~55%; no FaceShift ABI/build/load/runtime milestone has changed.
