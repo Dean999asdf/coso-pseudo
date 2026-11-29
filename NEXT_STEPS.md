@@ -781,3 +781,13 @@ The Java port removes the Python/Jython/PyGhidra runtime dependency. It does not
 2. Inspect the provider DLL/exported implementation or its symbols for the Thread constructor, destructor, and start/stop/wait operations.
 3. Determine whether the imported base constructor starts the OS thread internally; the derived `FUN_18051bf60` body contains no explicit start call.
 4. Keep the shutdown implementation blocked until the base destructor's synchronization guarantees and worker lifetime are established.
+
+
+## 2026-11-29 — After Thread import owner V5
+
+1. V5 resolves both imports to `FS-1_COMMON.DLL`, namespace `fs::Thread`: constructor `??0Thread@fs@@QEAA@XZ` at `EXTERNAL:0000000d`; destructor `??1Thread@fs@@UEAA@XZ` at `EXTERNAL:0000000e`.
+2. Locate the exact matching `FS-1_COMMON.DLL` from the same FaceShift build/version. Do not substitute a different release unless version/ABI compatibility is checked.
+3. Import that DLL into Ghidra and locate the two decorated symbols. Export their full disassembly/decompilation, the `fs::Thread` base vftable/RTTI, and references to OS thread creation, stop flags, condition variables/events, waits, joins, or equivalent synchronization.
+4. If Ghidra cannot resolve decorated names, export the provider DLL's imports, exports, RTTI/vtables, and strings around thread-related code.
+5. Compare the provider's implementation with `FUN_18051bf60`, `FUN_18051c600`, and the worker loop `FUN_18051d7e0` to establish when the thread starts and how destruction synchronizes.
+6. Do not implement stop/wakeup/join or free worker state based on the destructor name alone. No native adapter/build/load/hardware milestone; overall estimate remains ~55%.
