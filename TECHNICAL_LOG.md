@@ -473,3 +473,15 @@ Fuente: `coso.pseudo.part-047` (`FUN_1805049e0`, `FUN_180506130`, `FUN_1804ffe20
 - `fs::Thread::~Thread` aparece como un thunk/dispatch no recuperado en `FUN_18051c820` (“Could not recover jumptable… Too many branches”). El wrapper `FUN_18051c600` solo demuestra que el destructor base se invoca; no revela stop/join/detach. La inspección textual de part-047/048 y 049-052 no resolvió el cuerpo concreto.
 - Los dos loops `FUN_18051d7e0` y `FUN_18051d990` siguen siendo variantes estructuralmente equivalentes; sin datos de vtable no se selecciona uno como entry point definitivo.
 - No se implementó código nativo ni se hizo build/runtime test. Estimación global permanece ~55%.
+
+
+## 2026-11-28 — Corrección decisiva: FUN_1805049e0 es emisión Boost.Signals2
+
+La inspección del constructor `FUN_18051c1d0` cambia la interpretación anterior del argumento de `FUN_1805049e0`:
+- El state de `fs::SensorDriver` contiene señales Boost.Signals2 `signal<void()>` en offsets `+0x50`, `+0x70`, `+0x90`, `+0xb0`, `+0xd0`, `+0xf0`; cada objeto signal ocupa el par vptr + shared implementation pointer (por ejemplo `+0x90/+0xa0`).
+- `FUN_18051c1d0` inicializa explícitamente la señal en `+0x90` con su implementación compartida en `+0xa0`. Los worker loops `FUN_18051d7e0` y `FUN_18051d990` llaman `FUN_1805049e0(*(state + 0xa0))` en el camino de timed dequeue sin item. Por lo tanto, con alta confianza, `FUN_1805049e0` es el operador/invocador interno de Boost.Signals2 (emite la señal y despacha slots), no un registry tree ni un evento Win32.
+- El mismo patrón aparece en `FUN_180506250`: llama `FUN_1805049e0(*(driver_state + 0x60))`, que corresponde a la implementación compartida de la señal `+0x50`, después de actualizar/registrar el sensor conectado. Refuerza la identificación como emisión de señal.
+- `FUN_18051bf60` conecta callbacks Boost.Bind a las señales en `+0x50` y `+0xd0` mediante `FUN_18051cdb0` y `FUN_18051ce20`. No se ha demostrado todavía qué slots están conectados a `+0x90`, la señal emitida por el worker en el camino sin item.
+- Corrección explícita: la anterior descripción de `FUN_1805049e0` como rutina de mantenimiento de un árbol/registro fue incorrecta. Los árboles que aparecen en el cuerpo son la infraestructura interna de slots/conexiones de Boost.Signals2.
+- No implementar un event/condition_variable en sustitución de esta señal hasta conocer los subscribers y su contrato.
+- El destructor `fs::Thread::~Thread` sigue sin resolverse; no hay prueba de join/detach/stop. No hay implementación, build ni runtime tests. Estimación ~55%.
