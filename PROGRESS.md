@@ -1,6 +1,6 @@
 # FaceShift + Kinect v2 — Project Progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Goal
 Build a native FaceShift sensor plugin for Kinect v2 using libfreenect2, preserving FaceShift's original RGB-D processing path.
@@ -20,7 +20,7 @@ Milestones:
 2. FaceShift RGB-D consumer contract and crash boundary — substantially reverse-engineered; runtime producer contract still needs validation.
 3. Original MS Kinect sensor/driver lifecycle — substantially mapped; vtable arrays and exact worker shutdown remain open.
 4. Qt 4.8.6 FaceShift plugin loader ABI — entrypoints and interface IID now identified; full interface method contract/build environment still to resolve.
-5. Native libfreenect2 adapter implementation — not started.
+5. Native libfreenect2 adapter — experimental timestamp, pairing, plane-conversion and listener components plus portable tests exist; production acquisition worker/plugin integration is not complete.
 6. FaceShift load, sensor enumeration, RGB/depth streaming and sustained tracking — not tested.
 
 ## Current reverse-engineering focus
