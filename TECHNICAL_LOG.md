@@ -1453,3 +1453,16 @@ Source: coso.pseudo.part-047, FUN_180510d40 and FUN_18051a3a0 (the latter contai
 - The exact RGBDFrame layout, ownership contract, and interface vtable slot map remain unresolved. The call path does not justify treating the adapter's current plane structs as the final FaceShift ABI.
 
 This consumer path is the next ABI priority: recover the concrete sensor interface's raw vtable and identify the shared object passed to the image queue, then map the legacy depth/color helpers to the equivalent libfreenect2 planes.
+
+
+## Sensor image-queue batching and cross-sensor frame matching — 2026-11-29
+
+Sources: coso.pseudo.part-047, FUN_18051b190, FUN_180519c60 and FUN_18051a3a0; coso.pseudo.part-048, FUN_180522f80.
+
+- FUN_180519c60 obtains a reference-counted shared pointer to the queue stored in the sensor/driver context. FUN_18051a3a0 calls that helper, then invokes the queue object's virtual method at byte offset +0x08 with a shared object. It increments a queue/batch counter and invokes FUN_18051b190 when the counter reaches its configured threshold.
+- FUN_18051b190 creates a callable explicitly typed by the decompiler as a bind of fs::Sensor::(void), then passes it through FUN_18051b000. This is a scheduled sensor callback/notification path; the precise queue executor and threading semantics still need tracing.
+- FUN_180522f80 is not a simple image copy. It locks a shared synchronization structure, checks the sensor object's stream-availability virtuals at +0x48, +0x08 and +0xF0, and groups/sorts candidate sensor frames using the timestamp-like virtual at +0xA8. It compares timestamp deltas against a configured floating-point tolerance at owner +0xC4 and examines queued frame candidates. This indicates a cross-sensor/per-stream frame matching layer above the individual sensor image queue.
+- When stream availability differs between candidate sensors, FUN_180522f80 can transfer/copy stream data between their frame-side objects through helpers such as FUN_180524140, FUN_180525a70 and FUN_180525a80. Do not model this as a simple one-color/one-depth pair until all stream flags and ownership paths are understood.
+- The current native adapter's FramePairSynchronizer addresses only Kinect v2 color/depth timestamp pairing. It does not implement this higher-level FaceShift multi-sensor grouping/cross-sensor matching behavior; these are separate layers and should remain separate in the replacement architecture.
+
+Next focus: inspect FUN_18051b000 and the complete FUN_180522f80 body to determine when a sensor callback is scheduled and which stream combinations are expected. Keep the native plugin implementation deferred until the sensor vtable and queued frame ABI are recovered.
