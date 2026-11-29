@@ -748,3 +748,9 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 ## libfreenect2 header compile result — 2026-11-29
 - CI run `46266584011` passed both jobs. The listener source/test now compiles against the exact upstream v0.2.0 `frame_listener.hpp` API (compile-only; no SDK link or runtime execution).
 - Next integration gate: on the target Windows environment, compile and link against the installed matching libfreenect2 SDK/library, then execute listener tests. After that, instrument real color/depth callbacks to establish clock-domain equivalence, timestamp deltas, actual dimensions/formats, and memory layout.
+
+
+## Reverse-engineering checkpoint — MSKinectSensorDriver layout (2026-11-29)
+- New constructor/destructor evidence maps the base driver layout: vptr `+0x00`, configuration/state pointer `+0x08`, `SensorDriverThread*` `+0x10`; derived MSKinect driver adds an 8-byte member at `+0x18`.
+- Worker object size is `0x68`; embedded Thread subobject at worker `+0x28`, driver/context at `+0x38`, 32-bit mode at `+0x40`, callback/queue and synchronization state from `+0x48) onward.
+- This is not yet the target sensor vtable or its virtual slot map. Next inspect raw .rdata pointer arrays/RTTI and trace the worker's start/stop/join call sites and derived cleanup for the `+0x18` member. Keep ABI implementation deferred until these are grounded.
