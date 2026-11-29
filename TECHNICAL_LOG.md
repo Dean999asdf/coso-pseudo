@@ -1297,3 +1297,11 @@ Implementation correction:
 - The 0x210 record thus contains three camera-parameter blocks (+0x08, +0x90, +0x118) and three vector-like remap objects (+0x1A0, +0x1C0, +0x1E0). The vector data pointers live at +0x1A8, +0x1C8, +0x1E8.
 - FUN_18050bb50 copies the three CameraParameters blocks and ref-counted metadata, while FUN_18050bef0 separately frees all three remap arrays. This strongly supports record ownership semantics, but the semantic identity of each camera path and the downstream consumer remain unresolved.
 - No production adapter code changed.
+
+
+## 2026-11-29 — Remap vector allocator behavior verified
+
+- FUN_180526fb0 is the vector-resize helper used by FUN_180526b40. It computes current element count and capacity in units of 8 bytes, confirming the element stride independently of the writer.
+- When growth is required, it reserves at least the requested element count and otherwise grows capacity by approximately 1.5×; it then default-constructs the new range via FUN_180526940. Shrinking adjusts the logical end pointer without shrinking allocation.
+- The three record members therefore follow a standard contiguous vector-like layout: begin/data pointer, logical end pointer, allocation end pointer. This matches the destructor's pointer at +0x1A8/+0x1C8/+0x1E8 and associated size/capacity fields.
+- Search across both available pseudo parts found no reader references to these member offsets; the only explicit uses of +0x1A8/+0x1C8/+0x1E8 are destructor cleanup. Consumer tracing remains open and may require the missing binary/pseudo sections or indirect access paths.
