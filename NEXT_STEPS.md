@@ -267,3 +267,21 @@ La lectura directa de `coso.pseudo.part-049`–`part-052` no recuperó las vtabl
 6. Una vez cerrados ABI y lifecycle, crear implementación nueva en un directorio separado para el adaptador libfreenect2. No tocar pseudocódigo original, DLL original ni Release V1.0.
 
 No repetir búsquedas en los mismos cuatro chunks como sustituto del Listing faltante. La estimación global permanece ~55%; no hay implementación/build/runtime test.
+
+
+## Qt plugin loader contract — new priority (2026-11-28)
+
+Confirmed in coso.pseudo.part-047:
+- Named loader entrypoint qt_plugin_instance at 0x1804FFBD0; it creates/caches the plugin QObject via FUN_1804fef70.
+- qt_plugin_query_verification_data at 0x1804FFC50 reports Qt 4.8.6, release, Windows x64, MSVC.
+- FUN_180513390 accepts the FaceShift interface IID com.faceshift.Plugin.SensorPluginInterface and returns the interface subobject at QObject +0x10 for both SensorPlugin and the IID.
+
+Next tasks, ordered:
+1. Recover the complete fs::SensorPlugin::vftable and fs::SensorPluginInterface::vftable target arrays from Ghidra .rdata/RTTI. Map each slot to its implementation and exact prototype; do not invent method names/signatures.
+2. Inspect all plugin vtable methods and callers to identify how FaceShift requests sensor enumeration, driver creation, sensor settings and lifecycle. Recover the third metadata string at DAT_1805c9c2c.
+3. Establish the actual Qt 4.8.6 x64 MSVC build environment and required Qt modules/import libraries. Verify loader compatibility against the FaceShift Qt build key; do not substitute Qt5/Qt6 or a guessed ABI.
+4. Recover fs::MSKinectSensor::vftable and fs::MSKinectSensorDriver::vftable pointer arrays. Confirm sensor update slot +0x08 against FUN_180510d40 and map start/stop slots.
+5. Recover fs::Thread::~Thread and the actual entrypoint/stop mechanism for fs::SensorDriverThread. Constructor evidence: FUN_18051bf60 creates the thread subobject at +0x28, driver reference +0x38, parameter +0x40 and callback objects +0x48/+0x58; loop candidates are FUN_18051d7e0 and FUN_18051d990.
+6. Only after the interface and lifecycle contracts are established, create a new x64 native plugin project in a separate directory/branch. Keep original DLL, pseudocode exports and Release V1.0 untouched.
+
+No code/build/runtime test is claimed by the ABI discovery. Overall planning estimate remains ~55%.
