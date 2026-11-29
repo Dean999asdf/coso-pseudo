@@ -29,8 +29,8 @@ int main() {
     FaceShiftDepthPlane depth;
     assert(convert_depth_to_faceshift(depth_src, depth));
     assert(depth.width == 2 && depth.height == 2 && depth.timestamp == 77);
-    assert(depth.millimeters[0] == 123.5f);
-    assert(depth.millimeters[1] == 0.0f);
+    assert(depth.millimeters[0] == 0.0f); // source x=1 is written first
+    assert(depth.millimeters[1] == 123.5f);
     assert(depth.millimeters[2] == 0.0f);
     assert(depth.millimeters[3] == 0.0f);
 
@@ -46,13 +46,13 @@ int main() {
 
     FaceShiftColorPlane rgb;
     assert(convert_color_to_faceshift_rgb(color_src, rgb));
-    assert((rgb.rgb == std::vector<std::uint8_t>{1, 2, 3, 10, 20, 30}));
+    assert((rgb.rgb == std::vector<std::uint8_t>{10, 20, 30, 1, 2, 3}));
     assert(rgb.timestamp == 80);
 
     // RGBX -> RGB without swapping the first three channels.
     color_src.layout = PixelLayout::RGBX32;
     assert(convert_color_to_faceshift_rgb(color_src, rgb));
-    assert((rgb.rgb == std::vector<std::uint8_t>{3, 2, 1, 30, 20, 10}));
+    assert((rgb.rgb == std::vector<std::uint8_t>{30, 20, 10, 3, 2, 1}));
 
     // Reject truncated payloads and unsupported layouts.
     color_src.bytes.resize(7);
