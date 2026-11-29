@@ -1157,3 +1157,26 @@ Sources inspected directly through the GitHub connector at upstream release comm
 - The dump's `SYMBOLS` section lists many vftable and vftable_meta_ptr locations, but the first pass has not yet mapped those addresses to the relevant RTTI Complete Object Locator records and QWORD function arrays. Avoid assigning a specific vtable to SensorDriverThread or Thread until those references are correlated.
 - New immediate task: correlate the RTTI TypeDescriptor addresses above with x64 MSVC RTTI structures (Complete Object Locator / Class Hierarchy Descriptor / Base Class Array) and the vftable_meta_ptr entries; then extract only the relevant vtable QWORDs and resolve worker dispatch. Continue to treat thread shutdown as unproven.
 - No source implementation, binary, build, FaceShift load, or Kinect runtime milestone changed. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — libfreenect2 v0.2.0 listener format contract cross-check
+
+Sources inspected directly at the upstream `v0.2.0` tag:
+- `include/libfreenect2/frame_listener.hpp`
+- `src/cpu_depth_packet_processor.cpp`
+- `src/opencl_depth_packet_processor.cpp`
+- `src/turbo_jpeg_rgb_packet_processor.cpp`
+- Adapter: `adapter/Libfreenect2FrameListener.hpp` and `adapter/tests/Libfreenect2FrameListenerTests.cpp`
+
+Verified observations:
+1. The v0.2.0 public Frame contract defines `Depth` as 512×424 float samples in millimeters; non-positive, NaN and infinity are invalid/missing depth values. The frame format enum includes `Float` and the frame status is zero on success.
+2. Both CPU and OpenCL depth processors allocate 512×424 frames with four bytes per pixel and set `format = Frame::Float`; both assign the source packet timestamp to the depth frame before listener delivery.
+3. The TurboJPEG RGB processor allocates 1920×1080 four-byte pixels and sets `format = Frame::BGRX`; it copies packet timestamp before listener delivery. The public API also defines `RGBX`, so retaining explicit BGRX/RGBX handling is valid, but RGBX production was not established for the inspected TurboJPEG processor.
+4. The existing listener's depth-format validation (`Depth` + `Float` + 4 bytes/pixel) matches the CPU/OpenCL v0.2.0 implementations. Its color validation accepts BGRX/RGBX and 4 bytes/pixel; BGRX is directly confirmed for TurboJPEG. Returning false correctly leaves frame ownership with libfreenect2, while the synchronizer copies visible pixel bytes synchronously.
+5. The header documents timestamps as roughly/exactly 0.1 ms, and the inspected CPU/OpenCL depth and TurboJPEG RGB paths copy packet timestamps into output frames. This supports a common device timestamp domain, but does not settle exact tick duration, reset/wrap behavior, or FaceShift's numeric tolerance.
+
+Confidence: high for the stated v0.2.0 source-level format/ownership behavior. This is not a live capture test and does not prove which packet pipeline the user's Protonect configuration selected at runtime.
+
+No adapter code changed in this batch; no compile, FaceShift build/load, or Kinect runtime test was performed. Overall estimate remains ~55%.
+
+Next confirmation: identify the exact packet pipeline selected by the user's libfreenect2 build/configuration and add a real listener capture test that records frame type, format, dimensions, bytes-per-pixel, status, timestamp progression and invalid-depth statistics. Keep the primary FaceShift ABI blocker active: raw .rdata QWORD arrays/RTTI for SensorDriverThread, Thread, MSKinectSensor and the nested device interface.
