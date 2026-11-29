@@ -51,3 +51,32 @@ This proves the thunks update the worker's +0x40 field conditionally/from state.
 3. Resolve IAT slot `0x1805c9608` to the imported symbol/DLL and identify the relevant Thread base destructor implementation.
 4. Export the `fs::Thread` base subobject vftable/RTTI and all constructor writes to worker +0x28.
 5. Trace writes to state +0x28, +0x48 and +0x4c and signal emissions at +0x50/+0xd0 to determine why timeout changes occur.
+
+
+## 2026-11-29 — Focused teardown export (V2)
+
+Source: `analysis/ExportThreadTeardown.txt`, produced by `ExportThreadTeardownV2.java`. The V2 run completed successfully. The same log also contains a stale compile error from the older `ExportThreadTeardown.java`; that error did not prevent V2 from running.
+
+### Confirmed destructor chain
+
+- `FUN_18051c7b0` (`SensorDriver` destructor) first restores the driver vftable at `this+0`, then reads worker pointer `this+0x10`. If non-null, it calls `FUN_18051c600(worker)` and frees the worker allocation. It then reads state pointer `this+0x08`; if non-null, it calls `FUN_18051c6b0(state)` and frees that allocation.
+- `FUN_18051c600` releases shared/connection holders at worker offsets `+0x60` and `+0x50` using atomic reference-count decrements and virtual disposal calls. It then calls the external Thread destructor thunk at `0x18051c820` with `RCX = worker+0x28`, i.e. the embedded `fs::Thread` base subobject. Finally it cleans up the worker's string-like member at `+0x10/+0x18` and clears the first byte.
+- This confirms destruction order at the object level: worker cleanup (including its Thread base destructor call) precedes state destruction. It does **not** prove that the worker has been stopped, awakened, or joined before its storage is released.
+
+### Thread destructor import still unresolved
+
+- `0x18051c820` is a six-byte tail jump through IAT slot `0x1805c9608`, represented by Ghidra as `EXTERNAL:0000000e`.
+- The same IAT slot is called by `FUN_18051c960` (deleting-destructor wrapper) and by `FUN_18051c600` (worker cleanup).
+- The export does not reveal the imported DLL/name or implementation semantics. Do not call this a join, detach, stop, or wait operation until the PE import entry is decoded.
+- `0x18051d7d0`, the derived vtable +0x08 entry, is only `RET 0`. The substantial loop begins at `0x18051d7e0`; the short entry is not itself the loop body. The other derived vtable entry at +0x10 remains `FUN_18051d990`, previously observed to test `[this+0x10]` and branch to `FUN_18051d7e0` when non-null.
+
+### Important caution
+
+The teardown code releases callback connection holders before calling the Thread base destructor. That is an observed ordering, not proof of synchronization. The queue/state destructor later drains queued tasks and releases sensor shared_ptrs, but no wake/join guarantee is established by this output.
+
+### Next evidence required
+
+1. Export the full function containing `0x18051c840` (the code immediately after the two short import thunks) and any related Thread base methods; the current dump only spills into it for a few instructions.
+2. Decode PE import descriptor/thunk entry corresponding to IAT `0x1805c9608` / external ordinal 0x0e, including DLL and imported name/ordinal.
+3. Export constructor writes and the actual base-subobject vftable/RTTI for `fs::Thread` at worker `+0x28`.
+4. Trace the actual thread creation/start call and any stop flag/event writer before implementing teardown.
