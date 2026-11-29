@@ -1391,3 +1391,26 @@ Next confirmation step:
 - In the original Ghidra program, run `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py`; commit their actual console output. Verify the exporter output contains raw slot targets, COL/CHD/BCA values, constructor XREFs, thunk disassembly and incoming references before assigning any virtual method semantics.
 
 No source implementation, compilation, plugin load, or runtime test occurred. Original DLL and Release V1.0 remain untouched. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Reinspection of the legacy RGB-D producer: plane orientation
+
+Source: fetched current `coso.pseudo.part-047` from main (blob SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`) and extracted the complete `FUN_180510d40` body at `0x180510d40`; cross-checked acquisition functions `FUN_18050f3e0` and `FUN_18050f2e0`.
+
+New direct observations from `FUN_180510d40`:
+1. Depth source is read as `uint16_t`; each sample is converted to float by `sample >> 3`.
+2. For each depth row, destination starts at `row * width + (width - 1)` and the destination pointer decrements for each source sample. This is a **horizontal reversal of each row** (left-right mirror), not a vertical row reversal.
+3. Color source is read as four bytes per pixel. For each row, destination index is likewise `row * width + (width - 1 - x)`, so color is also horizontally mirrored.
+4. The color channel assignment is explicit: destination byte 2 receives source byte 0, destination byte 1 receives source byte 1, destination byte 0 receives source byte 2. The fourth source byte is skipped. This is a channel-order permutation plus X-byte removal; do not assign RGB/BGR labels to the original SDK source solely from this pseudocode.
+5. The depth image is constructed as `Image<float,1>`; the color image is `Image<unsigned_char,3>`. Both output image dimensions come from the sensor settings stored under the helper at sensor +0x298 +0x70.
+6. `FUN_180510990` is called before frame construction; the two acquisition routines copy their SDK frame payloads into helper buffers +0x30 (depth) and +0x38 (color), set ready flags +0x40/+0x41, and store per-stream timestamp/counter fields. This reconfirms the previously mapped producer/consumer seam.
+
+Adapter implication:
+- A replacement must reproduce the legacy horizontal mirror and byte-channel permutation at the FaceShift output boundary, unless a separately verified FaceShift coordinate convention proves the transformation is already applied elsewhere.
+- Do not implement a naive resize from libfreenect2's 512x424 depth and 1920x1080 color. Calibrated registration/remapping is still required before producing the legacy configured plane dimensions.
+- The `>> 3` conversion is proven as a bit operation only. Physical units, depth validity encoding, calibration, clipping and invalid-pixel semantics remain unresolved.
+- The original SDK source channel names remain unresolved; the raw permutation is confirmed.
+
+Confidence: high for horizontal mirroring, 16-bit shift, 4-to-3-byte channel permutation and output image types; unresolved for source color FOURCC, depth units/validity and calibration.
+
+No implementation, compilation or runtime test occurred. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
