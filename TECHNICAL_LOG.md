@@ -218,3 +218,12 @@ Source: direct inspection of coso.pseudo.part-047 and coso.pseudo.part-048.
 - Historical ~60% estimate is retained as a prior session statement, not treated as current verified completion.
 - Rationale: hardware/libfreenect2 capture is working, and substantial native FaceShift internals are now mapped; OpenNI2 enumeration, FaceShift device enumeration, stable stream delivery, sustained tracking, and reproducible final build are still unverified.
 - No implementation code, compilation, or runtime test was completed in this analysis pass.
+
+
+### Follow-up — typed image planes and accessor behavior (part-047 / part-048)
+- FUN_180509460 constructs a shared fs::two_d::Image<float,1> object. It initializes the image using three supplied dimension/stride-like values; the exact argument-to-width/height/stride mapping should be checked at the caller and in the image constructor.
+- FUN_180509370 constructs a shared fs::two_d::Image<unsigned_char,3> object, likewise using three supplied values.
+- In FUN_180510d40, the depth image is populated with one float per source depth sample after ushort >> 3; the color image is populated with three unsigned bytes per pixel after selecting source bytes 2,1,0 from a four-byte source pixel.
+- FUN_18052ad00 and FUN_18052ab60 are the accessor update paths used by the depth and color setters respectively. Both inspect the current accessor and, when it supports modification, call its virtual update method at offset +0x20. Otherwise they log an assertion-like release error and create a replacement accessor.
+- Both accessor helpers begin with a null-shared-pointer check (*param_2 == 0) and call FUN_180528bf0 before returning. The exact effect of that helper and whether it clears, preserves, or invalidates an existing plane remains to be resolved.
+- Confidence: image element types are directly confirmed by the shared_ptr control-block vtable names. Do not infer physical depth units, OpenNI2 source format, or null-plane semantics from these types alone.
