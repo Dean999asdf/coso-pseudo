@@ -58,6 +58,19 @@ int main() {
     assert(sync.publish_depth(depth));
     assert(sync.try_take());
 
+    // FaceShift requires delta < tolerance, not delta <= tolerance.
+    FramePairSynchronizer strict_boundary(5);
+    depth.timestamp = 300;
+    color.timestamp = 305;
+    assert(strict_boundary.publish_depth(depth));
+    assert(strict_boundary.publish_color(color));
+    assert(!strict_boundary.try_take()); // equality is rejected; older depth discarded
+    depth.timestamp = 301;
+    assert(strict_boundary.publish_depth(depth));
+    auto strict_pair = strict_boundary.try_take();
+    assert(strict_pair);
+    assert(strict_pair->timestamp_delta_abs == 4);
+
     // The full signed timestamp range has an unsigned absolute delta of UINT64_MAX.
     FramePairSynchronizer extremes(std::numeric_limits<std::uint64_t>::max());
     depth.timestamp = std::numeric_limits<std::int64_t>::min();
