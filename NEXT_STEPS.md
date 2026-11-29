@@ -825,3 +825,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Inspect FUN_180522c60 and the pop/erase helpers called by FUN_180522f80 to identify how matching frames are removed from per-stream histories and delivered from the combined queue at +0x90.
 4. Preserve the confirmed ownership rule: FUN_180522dc0 copies a shared pointer into a ring/deque slot and increments its control-block reference count. Do not replace this with raw-pointer ownership in a future adapter.
 5. Keep the global progress estimate at ~55%; this is improved reverse-engineering evidence only, not a plugin implementation or runtime milestone.
+
+
+## 2026-11-29 — Combined queue consumer recovered
+
+1. Preserve the confirmed pipeline: incoming FaceShift frame → per-sensor FrameCombiner stream histories/matching → combined FIFO-like queue at +0x90 → downstream image queue at sensor context +0x28 → batch-triggered Sensor callback.
+2. `FUN_180522c60` copies the front shared pointer from the combined queue and removes that queue entry through `FUN_180522d40`; follow the returned object's dynamic type and vtable to identify the exact frame payload.
+3. Continue tracing the per-stream queue pop/eviction paths separately from the combined queue drain. Do not conflate candidate-history pruning with downstream delivery.
+4. Keep global progress at ~55%; the queue path is better understood, but the native plugin and FaceShift ABI integration remain unimplemented.
