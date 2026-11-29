@@ -870,3 +870,11 @@ New adapter source:
 - Timestamp note: the v0.2.0 API says roughly or exactly 0.1 ms per tick. Do not translate the earlier mistaken 0.125 ms statement into a threshold.
 - No device test, Windows/MSVC build, or FaceShift integration. Overall estimate remains ~55%.
 
+
+
+### Test fixture correction after format enum tightening
+
+- Updated FramePairSynchronizerTests to use a four-byte BGRX32 color plane rather than a generic three-byte RGB24 fixture, matching the libfreenect2 v0.2.0 source mapping.
+- Extended Libfreenect2FrameListenerTests to exercise both BGRX and RGBX backends. Both host-side smoke tests pass with C++17 warnings-as-errors and ASan/UBSan against local copies of the current adapter logic and an SDK-shaped stub.
+- These remain host-side tests only; the exact SDK binary and Windows/MSVC build are not yet tested.
+
