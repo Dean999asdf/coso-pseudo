@@ -485,3 +485,23 @@ La inspección del constructor `FUN_18051c1d0` cambia la interpretación anterio
 - Corrección explícita: la anterior descripción de `FUN_1805049e0` como rutina de mantenimiento de un árbol/registro fue incorrecta. Los árboles que aparecen en el cuerpo son la infraestructura interna de slots/conexiones de Boost.Signals2.
 - No implementar un event/condition_variable en sustitución de esta señal hasta conocer los subscribers y su contrato.
 - El destructor `fs::Thread::~Thread` sigue sin resolverse; no hay prueba de join/detach/stop. No hay implementación, build ni runtime tests. Estimación ~55%.
+
+
+## Continuación de reverse engineering — conexiones Boost.Signals2 (2026-11-28)
+
+Se inspeccionó la cadena de registro de slots y los constructores del worker en `coso.pseudo.part-047` y `part-048`.
+
+### Evidencia nueva
+
+- `FUN_18051bf60` construye `fs::SensorDriverThread`, instancia su subobjeto `fs::Thread` en `+0x28`, fija `fs::SensorDriverThread::vftable`, guarda el owner/driver en `+0x38` y el argumento de worker en `+0x40`.
+- En ese constructor se crean dos callables distintos y se conectan explícitamente:
+  - `FUN_18051cdb0` conecta el callable `LAB_18051d9f0` a la señal `fs::SensorDriver` state `+0x50`.
+  - `FUN_18051ce20` conecta `LAB_18051da00` a la señal state `+0xD0`.
+- Ambos helpers invocan `FUN_1805194b0` sobre el objeto señal y luego almacenan el objeto de conexión mediante `FUN_1805158d0`. Esto confirma el camino de conexión de slots Boost.Signals2 para esas dos señales. La RTTI ya observada identifica el primer callable como `boost::bind_t<void, boost::_mfi::mf0<void, fs::SensorDriver>, ...>`: callback miembro void() de `fs::SensorDriver`; todavía no se resolvió la dirección exacta del método.
+- `FUN_1805194b0` deriva al impl pointer de la señal y a `FUN_1805194e0`, que toma una critical section y delega en `FUN_180519f00`. Esta última manipula el estado/lista interna de conexiones/slots. Por el contexto de los callers, es infraestructura de registro de conexión, no un registro de sensores de la aplicación.
+- En los chunks disponibles `part-047` a `part-052`, las únicas conexiones explícitas del worker localizadas son las señales `+0x50` y `+0xD0`. No se encontró todavía una conexión explícita a `+0x90`, aunque el worker emite esa señal en el camino de timeout/no-item. Esto no demuestra que no tenga subscribers: pueden conectarse desde código no incluido en estos chunks o mediante otra ruta.
+- La envoltura decompilada `FUN_1805194b0` muestra menos parámetros que los callers y el destino `FUN_1805194e0`; no usar su prototipo C decompilado como ABI definitivo. Los callers pasan más argumentos de los que Ghidra refleja en la firma recuperada.
+
+### Consecuencia para el análisis
+
+Queda confirmado el mapa parcial: worker constructor → callable → helper de conexión → señal Boost.Signals2. El siguiente paso es resolver los cuerpos/thunks `LAB_18051d9f0` y `LAB_18051da00`, así como buscar otros sitios de conexión para `+0x90` y las señales restantes. No cambia aún el diseño del plugin nativo ni el porcentaje global: no hay implementación/build/runtime test.
