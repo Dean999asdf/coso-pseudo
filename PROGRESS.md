@@ -527,3 +527,13 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - FUN_1805266c0 scales +0x10/+0x20 and half-pixel-adjusts +0x18/+0x24, strongly indicating focal terms and principal-point terms. +0x14/+0x1C are cross-axis projection coefficients.
 - +0x08/+0x0C behave as image extents. Three floats at +0x28..+0x30 remain unknown; no unsupported distortion assumption.
 - This materially narrows the calibration format, but full field semantics, mapping to libfreenect2 calibration, plugin ABI and runtime validation remain outstanding. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Lens distortion/remap pipeline recovered
+
+- FUN_180525d90 performs pixel-to-normalized conversion using focal/principal-point fields.
+- FUN_180523ce0 applies rational radial plus tangential lens distortion from eight coefficients at +0x68..+0x84.
+- FUN_180525d50 projects normalized coordinates back to pixels. FUN_180523c70 composes these operations.
+- FUN_180526df0 evaluates this composition over every pixel of a 2D grid to build a remap table. Faceshift therefore has an explicit lens-distortion remap stage; our adapter must preserve calibration and should not assume raw color/depth buffers are already rectified.
+- The model matches rational Brown-Conrady structure. The cross-term multiplier is still an unresolved binary constant, and stream/coordinate-frame semantics are not fully identified.
+- Major reverse-engineering progress, but no adapter code or runtime validation yet. Overall estimate remains **~55%**.
