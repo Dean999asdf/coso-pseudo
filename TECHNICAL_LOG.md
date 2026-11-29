@@ -1282,3 +1282,21 @@ New source-level conclusions:
 Important correction: the constructor's signal source offsets are state-relative +0x50 and +0xD0, not proof of what those signals mean. Need locate their emitters and correlate the two member-function pointers.
 
 No Ghidra run, no raw thunk bytes, no vtable slot data, no build/test/runtime change. Original binary and Release V1.0 untouched. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Driver-state signal types resolved
+
+Inspected `FUN_18051c1d0` (constructor for the state object passed to `SensorDriverThread`) and correlated it with the two subscription helpers.
+
+The constructor explicitly installs Boost.Signals2 vftables for the following signals:
+- `state +0x50`: `signal<void()>` — first worker subscription.
+- `state +0x70`: `signal<void()>`.
+- `state +0x90`: `signal<void()>`.
+- `state +0xB0`: `signal<void()>`.
+- `state +0xD0`: `signal<void()>` — second worker subscription.
+- `state +0xF0`: `signal<void()>`.
+- `state +0x110`: `signal<void(const std::string&)>`.
+
+For each signal, the object stores a vftable pointer at the listed offset and a separately allocated signal implementation holder beginning at offset +0x10. The first worker connection therefore subscribes to the first void signal (+0x50); the second subscribes to the fifth void signal (+0xD0). This establishes their types and ordinal positions, **not their business semantics** (e.g. started/stopped/frame-ready); those still require locating emit call sites and resolving the bound member methods in the callback thunks.
+
+Updated `analysis/ExportWorkerLifecycle.py` to include the state constructor and both subscription helpers in the evidence export. The script is still not executed in Ghidra. No vtable, thread stop/join behavior, plugin code, compile/test or runtime integration is claimed. Original DLL and Release V1.0 untouched; overall progress remains ~55%.
