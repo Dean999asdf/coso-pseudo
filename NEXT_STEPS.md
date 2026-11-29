@@ -1,3 +1,5 @@
+> **CURRENT SESSION ANCHOR (~55%):** Continue the native Kinect v2 → libfreenect2 → FaceShift plugin path. OpenNI2 and Unity are excluded. Older OpenNI2 tasks below are historical and must not be executed. No native bridge implementation/build/integration test has been completed yet. The active task is acquisition-worker lifecycle and depth/color stream identification.
+
 # Next Steps — FaceShift Kinect v2
 
 ## Immediate priority: restore exact reverse-engineering position
@@ -96,3 +98,12 @@
 9. Compile x64 against the exact FaceShift plugin ABI/runtime dependencies, then test device discovery, RGB, depth, synchronization, and sustained tracking.
 
 Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file are obsolete for the selected architecture.
+
+ 
+## Session continuity / percentage guardrail — 2026-11-28
+
+- Carry forward **~55% overall** as the current planning estimate. This supersedes older 35% and 60% estimates in historical notes; do not silently change it.
+- Breakdown: MSKinect architecture ~85%; buffers/synchronization ~80%; native bridge design ~70%; implementation 0%; integration/runtime tests 0%.
+- Do not count reverse-engineering alone as implementation or integration progress. Increase the estimate only when a concrete milestone has supporting evidence (source, successful build, runtime log, or reproducible test as appropriate).
+- First active task: trace construction, launch, shutdown, and ownership of the two acquisition workers around param_1 + 0x2a0; identify depth vs color for FUN_18050f3e0 / FUN_18050f2e0 through callers and stream setup.
+- After each substantial work batch, append findings to TECHNICAL_LOG.md, revise this task list, and update PROGRESS.md if warranted. Record whether code was changed, compiled, or tested. Git commits—not chat continuity—are the durable record.
