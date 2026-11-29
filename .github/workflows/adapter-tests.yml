@@ -1,0 +1,23 @@
+name: RGB-D adapter tests
+
+on:
+  push:
+    branches:
+      - research/remap-grid-followup-2026-11-29
+  pull_request:
+    paths:
+      - "adapter/**"
+      - ".github/workflows/adapter-tests.yml"
+
+jobs:
+  portable-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S adapter -B build/adapter -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/adapter --config Release --parallel 2
+      - name: Test
+        run: ctest --test-dir build/adapter -C Release --output-on-failure
