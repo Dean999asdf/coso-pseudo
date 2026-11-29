@@ -126,3 +126,13 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 5. Resolve event signaling and the concrete device-interface implementations behind vtable slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50.
 6. Inspect `FUN_180513240` callers to establish the role of its nonblocking color/depth poll path.
 7. Keep ~55% global estimate unchanged; this is reverse-engineering progress, not native implementation or integration. No source implementation/build/runtime test has been completed.
+
+
+## Generic SensorDriver worker found in part-048 — 2026-11-28
+1. Map `fs::SensorDriverThread::vftable` entries from Ghidra Listing/Data to `FUN_18051d7e0`, `FUN_18051d990`, and the Thread base methods.
+2. Trace the +0x08 virtual call in `FUN_18051d500`: identify the concrete registered object type and determine whether its dispatch reaches `FUN_180510d40` or a different sensor update method.
+3. Trace how MSKinect sensor instances are registered in the collection traversed by `FUN_18051d500`; inspect callers of the registry insert/remove helpers.
+4. Trace queue producer calls into `FUN_18051d6c0` and identify the callback payloads that get executed by the worker loop.
+5. Relate the two callbacks/signals initialized by `FUN_18051bf60` (`FUN_18051cdb0`, `FUN_18051ce20`) to sensor start/stop/update lifecycle.
+6. Keep vtable slot assumptions provisional until the actual read-only pointer arrays or xrefs are available.
+7. Preserve ~55% estimate: this is framework reverse-engineering progress, not native bridge implementation or testing.
