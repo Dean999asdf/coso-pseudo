@@ -560,3 +560,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The 0x210-byte camera record owns three vector-like remap objects beginning at +0x1A0, +0x1C0, and +0x1E0. Their data pointers are at +0x1A8, +0x1C8, and +0x1E8; the record destructor frees all three buffers.
 - Each remap object stores grid width/height and an allocated width×height array of 8-byte entries (int16 x, int16 y, four uint8 weights).
 - This confirms the storage and lifetime model, but not which camera stream each of the three paths represents or where the tables are consumed. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Remap vector allocation semantics verified
+
+- FUN_180526fb0 confirms an 8-byte element stride, standard begin/end/capacity pointers, and roughly 1.5× capacity growth. The destructor frees the data pointer in each of the three remap members.
+- No direct readers of the three data-pointer offsets were found in the two available pseudo parts. Consumer tracing is now the main reverse-engineering gap for this subsystem. Overall estimate remains **~55%**.
