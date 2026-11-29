@@ -42,6 +42,8 @@ inline bool valid_plane_span(const OwnedPlane& p, std::size_t row_bytes) {
 }
 
 // FaceShift's original producer stores a float, single-channel depth image.
+// Its source loop writes each input row from output x=width-1 down to x=0.
+// Mirror horizontally here to preserve that legacy RGB-D coordinate convention.
 // libfreenect2 v0.2.0 supplies float millimetres; invalid/non-positive samples
 // are normalized to 0.0f so NaN/Inf cannot leak into downstream comparisons.
 inline bool convert_depth_to_faceshift(const OwnedPlane& src,
@@ -68,7 +70,7 @@ inline bool convert_depth_to_faceshift(const OwnedPlane& src,
         for (std::size_t x = 0; x < w; ++x) {
             float value;
             std::memcpy(&value, row + x * sizeof(float), sizeof(float));
-            out.millimeters[y * w + x] =
+            out.millimeters[y * w + (w - 1 - x)] =
                 (std::isfinite(value) && value > 0.0f) ? value : 0.0f;
         }
     }
@@ -77,8 +79,9 @@ inline bool convert_depth_to_faceshift(const OwnedPlane& src,
 }
 
 // The original FaceShift producer writes source channels [2,1,0] into its
-// three-channel image. For libfreenect2 BGRX this yields RGB; RGBX is copied
-// in RGB order. The unused fourth byte is discarded, never treated as alpha.
+// three-channel image AND mirrors each row horizontally. For libfreenect2
+// BGRX this yields RGB; RGBX is copied in RGB order. The unused fourth byte is
+// discarded, never treated as alpha.
 inline bool convert_color_to_faceshift_rgb(const OwnedPlane& src,
                                            FaceShiftColorPlane& dst) {
     if ((src.layout != PixelLayout::BGRX32 && src.layout != PixelLayout::RGBX32) ||
@@ -103,7 +106,7 @@ inline bool convert_color_to_faceshift_rgb(const OwnedPlane& src,
         std::uint8_t* out_row = out.rgb.data() + y * w * 3;
         for (std::size_t x = 0; x < w; ++x) {
             const std::uint8_t* pixel = in + x * 4;
-            std::uint8_t* rgb = out_row + x * 3;
+            std::uint8_t* rgb = out_row + (w - 1 - x) * 3;
             if (src.layout == PixelLayout::BGRX32) {
                 rgb[0] = pixel[2]; rgb[1] = pixel[1]; rgb[2] = pixel[0];
             } else {
