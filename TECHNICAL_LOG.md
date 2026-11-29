@@ -1410,3 +1410,17 @@ Source: coso.pseudo.part-048, FUN_18051bf60, FUN_18051c1d0, FUN_18051cdb0, FUN_1
 - Repository tree inspection confirms the current branch contains the split pseudocode exports and adapter/docs, but no raw Ghidra .rdata dump, PE image, or vtable pointer-array export. GitHub code search also did not expose the vtable arrays. Therefore exact virtual slots cannot be reconstructed from this repository snapshot alone.
 
 Reverse-engineering consequence: next trace callers that emit config signals at +0x50 and +0xD0, and inspect the full fs::Thread implementation / vtable in Ghidra. Do not label these events as start/stop until a caller or emitted callable establishes that meaning. The +0x48/+0x58 worker fields are now supported as connection objects, not generic queue pointers.
+
+
+## MS Kinect device enumeration path recovered — 2026-11-29
+
+Source: coso.pseudo.part-047, FUN_180506250 (plus compiler-generated/closure-like related paths FUN_180506360 and FUN_18050636e). The pseudocode embeds the original source path MSKinectSensorDriver.cpp at line 0x52.
+
+- FUN_180506250 locks the driver's configuration mutex at config +0x40, then calls Ordinal_5 to obtain a device count. A negative result produces the user-facing "No MS Kinect SDK compatible 3D sensor available" message.
+- It iterates indices from zero to the returned count and calls Ordinal_6(index, device-holder-at-driver+0x18). When the call succeeds, it invokes two methods on the discovered object's vtable: slot offset +0xD0 (checked for a zero result) and, when nonzero, slot offset +0x10. The exact interface type and semantics of these two methods remain unknown.
+- If the holder remains null after enumeration, the same no-compatible-sensor message is emitted. If a device is present, the code logs "Microsoft Kinect" / "MS Kinect device connected.", creates a sensor wrapper via FUN_18050f680, registers it through FUN_18051b490 into config +0x30, and updates an entry in the driver's sensor registry/list.
+- This ties the derived driver's +0x18 member to a device-holder/handle used by the enumeration routine; it is no longer just an arbitrary extra allocation. Its exact pointer ownership type and the API behind Ordinal_5/Ordinal_6 still need import-table or disassembly evidence.
+- The +0xD0 method is used as a boolean-like acceptance/availability check in this enumeration loop; +0x10 is called after that check. Do not rename these to IsConnected/Open/Start without recovering the vtable and SDK interface declaration.
+- FUN_180506360 and FUN_18050636e contain structurally similar enumeration loops, but their decompiler output is closure/callback-shaped and does not independently establish a different API contract.
+
+This is a concrete driver discovery path, but not the FaceShift plugin factory/loader vtable and not the Kinect v2/libfreenect2 path. It describes the legacy MS Kinect SDK implementation that we are replacing. Our native libfreenect2 plugin must reproduce the FaceShift-facing sensor registration contract, not the legacy SDK's device API.
