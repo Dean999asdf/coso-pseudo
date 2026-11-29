@@ -640,3 +640,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The driver's derived +0x18 member is used as the device-holder output for enumeration. Exact SDK import names, ownership, and vtable method semantics remain unresolved.
 - This is useful for reconstructing the FaceShift sensor-registration path, but it is still the legacy Microsoft Kinect SDK implementation, not the replacement libfreenect2 backend.
 - No native plugin build/load, FaceShift enumeration, or hardware tracking milestone. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Legacy sensor wrapper and stream startup mapped
+- Recovered fs::MSKinectSensor construction (0x2A8 bytes) and its nested 0x68-byte acquisition state at +0x2A0. The default mode value 2 maps to 640x480 and allocates separate 16-bit and 32-bit pixel buffers; other modes map to 80x60, 320x240 and 1280x960.
+- Mapped legacy start/stop sequence: device calls at vtable byte offsets +0x18, +0x30 (two stream selectors), +0x38; stop uses +0x20 and closes two event handles. These are legacy SDK operations, not libfreenect2 API calls.
+- FUN_180510d40 confirms conversion of 16-bit depth samples with >>3 to float and 4-byte color pixels to 3-byte output with first/third byte swap before FaceShift frame publishing. Exact downstream frame ABI remains open.
+- No native plugin build/load or hardware milestone. Global estimate remains **~55%**.
