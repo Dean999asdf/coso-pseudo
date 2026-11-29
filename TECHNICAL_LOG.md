@@ -1424,3 +1424,18 @@ Source: coso.pseudo.part-047, FUN_180506250 (plus compiler-generated/closure-lik
 - FUN_180506360 and FUN_18050636e contain structurally similar enumeration loops, but their decompiler output is closure/callback-shaped and does not independently establish a different API contract.
 
 This is a concrete driver discovery path, but not the FaceShift plugin factory/loader vtable and not the Kinect v2/libfreenect2 path. It describes the legacy MS Kinect SDK implementation that we are replacing. Our native libfreenect2 plugin must reproduce the FaceShift-facing sensor registration contract, not the legacy SDK's device API.
+
+
+## MSKinectSensor wrapper and legacy stream lifecycle — 2026-11-29
+
+Sources: coso.pseudo.part-047, FUN_18050b770, FUN_18050b880, FUN_18050f000, FUN_18050fac0, FUN_18050fb20, FUN_180510d40, FUN_18050f680; coso.pseudo.part-048, FUN_18051b490.
+
+- FUN_18050b770 constructs an fs::MSKinectSensor object and allocates a 0x68-byte nested acquisition-state object at sensor offset +0x2A0 (param_1[0x54]). The sensor object itself is allocated as 0x2A8 bytes by FUN_18050f680. Its destructor FUN_18050c4b0 frees the two buffers at nested-state offsets +0x30 and +0x38, then frees the nested state and invokes the remaining sensor cleanup.
+- FUN_18050b880 initializes two resolution/mode fields at nested-state +0x28 and +0x2C. The default mode value observed is 2, mapped to 640x480. It allocates a 16-bit-per-pixel buffer at +0x30 (640*480*2 bytes for mode 2) and a 32-bit-per-pixel buffer at +0x38 (640*480*4 bytes for mode 2). Other mode values map to 80x60, 320x240 and 1280x960. The fields are mode-dependent; do not assume the defaults are universal for all configurations.
+- FUN_18050f000 is the legacy device-start sequence. Under the sensor/config mutex it calls a device vtable method at byte offset +0x18 with argument 0x22, creates two Windows events, calls the device vtable method at +0x30 twice with stream-like selectors 4 and 1 and the configured mode values, then calls vtable +0x38 with a flag 0x20000. It clears per-stream timestamps/state, creates a callback/worker object and registers it through FUN_1805111d0. The exact SDK interface names remain unresolved.
+- FUN_18050fac0 is the matching stop/cleanup path: it calls device vtable +0x20 and closes the two event handles stored at nested-state +0x18 and +0x20.
+- FUN_180510d40 is a frame-processing/publishing path operating on the nested state. It converts 16-bit samples from the +0x30 buffer using value >> 3 into float depth samples, and converts the 4-byte-per-pixel +0x38 buffer into a 3-byte output plane by swapping the first and third source bytes while copying the middle byte. It then passes the constructed planes through FaceShift frame/parameter objects and reaches FUN_18051a3a0. This corroborates the old driver's depth/color staging but does not establish identical libfreenect2 formats or registration geometry.
+- FUN_18051b490 stores a discovered device shared pointer/raw pointer into the MSKinectSensor object's device-related members while holding its mutex. This is the handoff from the driver enumeration path to the sensor wrapper; it is not itself the driver registry insertion.
+- The legacy implementation therefore has a clear conceptual split: driver enumeration -> construct MSKinectSensor wrapper -> bind SDK device -> configure two streams -> callback/worker -> convert/publish FaceShift planes. Reproduce the FaceShift-facing stages with libfreenect2, not the legacy SDK calls or its 640x480 internal buffers by assumption.
+
+No claim is made that the libfreenect2 adapter currently reproduces this lifecycle. The native plugin factory, FaceShift vtable, sensor ABI and frame object construction remain unresolved.
