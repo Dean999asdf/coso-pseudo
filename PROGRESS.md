@@ -504,3 +504,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 ## Latest continuation — subscription map
 - Confirmed the worker constructor installs two subscriptions: driver-state +0x50 -> connection object +0x48, and driver-state +0xD0 -> connection object +0x58. Callback type is zero-argument `fs::SensorDriver` member bind; concrete member methods and signal meanings are still unresolved.
 - New source functions inspected: `FUN_18051cdb0` and `FUN_18051ce20`. Next work is to recover callback thunk machine code and locate signal emitters. Keep ~55% overall; this is further reverse-engineering, not implementation or integration.
+
+
+## Latest continuation — signal inventory
+- Resolved types of the two worker subscriptions: both target Boost.Signals2 `signal<void()>` members in SensorDriver state, at +0x50 (first signal) and +0xD0 (fifth signal).
+- State constructor also creates void() signals at +0x70/+0x90/+0xB0/+0xF0 and a string-argument signal at +0x110. Event semantics are not yet known.
+- Still reverse-engineering only; overall estimate ~55%, no plugin build or runtime test.
