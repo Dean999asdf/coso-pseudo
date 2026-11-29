@@ -359,3 +359,28 @@ Source: `coso.pseudo.part-048`, especially `FUN_18051bf60`, `FUN_18051c1d0`, `FU
 - Still unproven: which `SensorDriverThread::vftable` entry maps to `FUN_18051d7e0` or `FUN_18051d990`; whether the +0x08 call in `FUN_18051d500` dispatches to the MSKinect update routine `FUN_180510d40`; and the exact callback/queue producer path from MSKinect start/setup.
 - Do not yet claim the worker directly calls `FUN_180510d40`. Need map sensor driver registration and the concrete object's vtable/callers.
 - No libfreenect2 implementation, build, or runtime test was completed. Planning estimate remains ~55%.
+
+
+## 2026-11-28 — SensorDriver registry dispatch linked to MSKinect update candidate
+
+Sources: `coso.pseudo.part-048` (`FUN_18051d500`, `FUN_18051b540`) and `coso.pseudo.part-047` (`FUN_180510d40`, `FUN_18050c4b0`, `FUN_18050f000`).
+
+### Registry dispatch
+- `FUN_18051d500` locks the SensorDriver state's registry mutex at driver-state +0x40, walks a tree/list of registered entries, and obtains each sensor object from entry offset +0x40 (decompiler expression `plVar5[8]`).
+- For each sensor, it calls `FUN_18051b540(sensor)`, which locks `sensor + 0x298 + 0xA0` and reads enabled byte `sensor + 0x298 + 0x6D`.
+- If enabled, `FUN_18051d500` invokes the sensor object's first non-destructor virtual method at vtable byte offset +0x08, with no explicit arguments.
+- `FUN_180510d40(sensor)` begins by locking the exact same sensor mutex and checking the exact same enabled byte at `sensor + 0x298 + 0x6D`. If enabled, it performs stream wait/synchronization, conversion, and `FUN_18051a3a0` ingestion.
+- This is strong convergent evidence that `FUN_180510d40` is the concrete implementation behind the sensor object's virtual +0x08 update callback. However, because the actual `fs::MSKinectSensor::vftable` pointer array is not included in the text export, keep the mapping marked **high-confidence candidate, not formally proven** until the vtable data is inspected.
+- The same enabled-state predicate is independently checked immediately before dispatch and inside `FUN_180510d40`, which is consistent with a framework update callback and a defensive method-level guard.
+
+### Lifecycle and threading implications
+- The generic driver registry traversal holds the registry mutex while invoking the sensor virtual method. The update callback itself briefly takes/releases the sensor mutex before entering the acquisition path. The bridge must preserve object lifetime and avoid introducing a lock-order inversion between registry and sensor/device locks.
+- `FUN_18050f000` starts/configures the device streams and sets helper active byte +0x64. `FUN_180510d40` is called by the generic update dispatch candidate; it does not itself create a dedicated acquisition thread in the inspected pseudocode.
+- The worker queue and periodic registry pass are separate framework mechanisms: queued `std::function<void()>` work is consumed by the SensorDriverThread loop, while `FUN_18051d500` iterates registered active sensor objects.
+- Exact MSKinect vtable entry, registration insertion/removal path, and worker start/stop sequencing still require the read-only vtable array and xrefs/callers.
+
+### Confidence
+- High confidence: registry iteration calls virtual slot +0x08 on enabled sensor objects; `FUN_18051b540` and `FUN_180510d40` use identical mutex and enabled byte.
+- High-confidence candidate: MSKinect slot +0x08 dispatches to `FUN_180510d40`.
+- Unresolved: exact vtable pointer-array proof; sensor registration source; how driver periodic pass is scheduled relative to queue worker; shutdown ordering.
+- No native libfreenect2 bridge code, build, or runtime test completed. Planning estimate remains ~55%.
