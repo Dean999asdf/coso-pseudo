@@ -812,3 +812,12 @@ Source: new file adapter/FramePairSynchronizer.hpp (commits 4b0d278, then arithm
 
 Confidence: high that the source implements the stated bounded-copy/synchronization behavior by inspection; unverified by compilation or runtime tests.
 
+
+
+### RGB-D scaffold hardening follow-up
+
+- Rechecked the committed header after the first arithmetic-edit attempt and found the intended replacement had not landed in the file; corrected the actual source in commit 6dc5451.
+- Timestamp difference now uses unsigned arithmetic after signed ordering, avoiding signed-overflow undefined behavior for the full int64_t range.
+- Source span validation now requires only stride * (height - 1) + visible_row_bytes, because the final source row need not include trailing padding. Owned storage retains a uniform stride and zero-fills unused final-row padding; only visible bytes are read from the source.
+- This is source inspection only. Compilation and unit tests remain outstanding.
+
