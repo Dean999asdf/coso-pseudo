@@ -53,7 +53,8 @@ struct OwnedPlane {
 struct FramePair {
     OwnedPlane depth;
     OwnedPlane color;
-    std::uint64_t timestamp_delta_abs = 0;\n    bool color_is_newer = false;
+    std::uint64_t timestamp_delta_abs = 0;
+    bool color_is_newer = false;
 };
 
 class FramePairSynchronizer {
@@ -61,8 +62,8 @@ public:
     explicit FramePairSynchronizer(std::uint64_t max_delta)
         : max_delta_(max_delta) {}
 
-    // Copies the complete stride * height payload. The source may be released
-    // immediately after this call returns.
+    // Copies every visible row into owned storage, preserving row stride.
+    // The source may be released immediately after this call returns.
     bool publish_depth(const PlaneView& view) {
         return publish(Stream::Depth, view);
     }
