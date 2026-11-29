@@ -20,6 +20,7 @@ public class ExportWorkerLifecycle extends GhidraScript {
         {"SensorDriverThread callback thunk B", 0x18051da00L},
         {"Thread destructor thunk/call target", 0x18051c820L},
         {"Thread deleting-destructor wrapper", 0x18051c960L},
+        {"SensorDriverThread vtable slot +0x08 entry", 0x18051d7d0L},
         {"Worker loop candidate A", 0x18051d7e0L},
         {"Worker loop candidate B", 0x18051d990L},
         {"Periodic sensor dispatch", 0x18051d500L},
@@ -53,7 +54,9 @@ public class ExportWorkerLifecycle extends GhidraScript {
             println("===== " + label + " @ " + address + " =====");
             println("    function: " + describeFunction(address));
             println("    disassembly:");
-            dumpInstructions(address, 24);
+            int instructionCount = label.equals("Worker loop candidate A") ? 100 :
+                    (label.equals("SensorDriverThread vtable slot +0x08 entry") ? 12 : 24);
+            dumpInstructions(address, instructionCount);
             println("    incoming references:");
             Set<String> seen = new HashSet<>();
             for (Reference ref : getReferencesTo(address)) {
