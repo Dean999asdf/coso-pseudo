@@ -153,3 +153,12 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - `FUN_180510d40` is confirmed as the synchronized update path: `FUN_180510990` obtains a paired frame; it converts both payloads, clears ready flags +0x40/+0x41, then calls `FUN_18051a3a0`.
 - Actual MSKinectSensor vtable pointer array and outer update scheduler/caller are not present in the text pseudocode export; continue from Ghidra Listing/Data or additional call-reference exports.
 - Estimate unchanged at ~55%. No native bridge code, build, or integration test has been completed.
+
+
+## Generic worker infrastructure discovered — 2026-11-28
+- `coso.pseudo.part-048` contains the missing generic framework infrastructure: `fs::SensorDriver` constructs an `fs::SensorDriverThread` (thread subobject at +0x28) and a `BlockingQueue<pair<shared_ptr<fs::Sensor>, std::function<void()>>>`.
+- Queue producer `FUN_18051d6c0` enqueues and signals; consumer `FUN_18051d5f0` waits and removes a queued item.
+- Worker-loop candidates `FUN_18051d7e0` and `FUN_18051d990` execute queued callable objects. Exact vtable mapping remains unknown.
+- `FUN_18051d500` iterates registered active sensor-driver objects and calls their virtual slot +0x08. Whether this dispatch reaches MSKinect `FUN_180510d40` is not yet established.
+- The earlier statement that no worker infrastructure was found applied only to part-047; part-048 now supplies generic driver-thread/queue code.
+- Global estimate remains ~55%; no libfreenect2 source implementation, build, or runtime test has been completed.
