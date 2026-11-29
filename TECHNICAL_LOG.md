@@ -956,3 +956,16 @@ Source: `coso.pseudo.part-047` SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd` an
 - Device helper setup `FUN_18050f000` uses the helper's device pointer and invokes that device object's own virtual slots: +0x18 (query/configure capability with 0x22), +0x30 (configure stream selector 4 then 1), +0x38 (start/enable with flags 0x20000), and shutdown `FUN_18050fac0` invokes +0x20. These are slots on the nested device interface, not the MSKinectSensor vtable; keep the two vtables separate.
 - Required next proof: obtain the actual .rdata address point and QWORD array for `fs::MSKinectSensor::vftable`, resolve its +0x08 entry, and compare it to `FUN_180510d40`. Also obtain base-class RTTI and neighboring entries to distinguish deleting destructor, ordinary destructor and interface adjustments.
 - No ABI source was synthesized and no plugin code/build/runtime test was performed. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — RGBDFrame CameraData accessor slots cross-referenced
+
+Sources: `coso.pseudo.part-047` (SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`) and `coso.pseudo.part-048` (SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`); inspected `FUN_180510d40`, `FUN_1805243d0`, `FUN_180524130`, `FUN_180524120`, `FUN_180524ea0`, `FUN_180524190`, `FUN_180525a80`, `FUN_180524de0`, `FUN_180524e20`, and `FUN_180524e10`.
+
+- `fs::RGBDFrame` construction allocates a 0x248-byte CameraData-like object at frame +0x20. Its constructor initializes three independent accessor-bearing blocks at CameraData +0x60, +0xe8, and +0x170.
+- The existing producer's depth setter wrapper `FUN_180524190` installs an `Image<float,1>` accessor at CameraData +0x60 through `FUN_18052ad00`. The accessor getter `FUN_180524130` returns this same +0x60 block.
+- The producer's color setter wrapper `FUN_180525a80` installs an `Image<unsigned_char,3>` accessor at CameraData +0xe8 through `FUN_18052ab60`. `FUN_180524ea0` returns this +0xe8 block.
+- A third accessor block exists at CameraData +0x170; `FUN_180524120` returns it. Its exact semantic type is not established here. The Kinect RGB-D producer `FUN_180510d40` only populates the depth and color accessors, so do not label the third block as IR/confidence or populate it without further evidence.
+- Clear wrappers are distinct: `FUN_180524de0` clears the depth accessor, `FUN_180524e20` clears the color accessor, and `FUN_180524e10` clears the third accessor. This independently corroborates the three-block layout.
+- Integration implication: the Kinect v2 replacement should initially mirror only the two planes demonstrably populated by the original producer, while preserving the frame's full object layout and shared image ownership. This narrows the RGBDFrame data mapping but does not expose a constructible public ABI or prove any vtable slot.
+- No code/build/runtime test performed; overall estimate remains ~55%.
