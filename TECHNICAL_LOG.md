@@ -713,3 +713,18 @@ Source: fetched `coso.pseudo.part-047` from the repository default branch and in
 Use Ghidra Listing/Data view (not decompiler pseudocode) to export the complete pointer arrays for all three plugin-related vtables, including symbol addresses, entry order, relocation/target addresses, and any RTTI/base-class descriptors. Then resolve each target and identify which vtable entries point to `FUN_1804ff8e0`, `FUN_180513600`, and `FUN_180513610`. Do not define the replacement C++ interface until this is done.
 
 Confidence: high for the constructor/destructor writes and metacast offset; medium for interpreting the +0x28/+0x48 functions as adjustor thunks; unresolved for vtable slot order and ABI method signatures.
+
+
+## 2026-11-28 — SensorDriver worker wiring cross-check (part-048)
+
+Source: direct re-fetch of `coso.pseudo.part-048`; inspected `FUN_18051bf60`, `FUN_18051cdb0`, `FUN_18051ce20`, `FUN_18051d500`, `FUN_18051d6c0`, `FUN_18051d7e0`, and `FUN_18051d990`.
+
+- `FUN_18051bf60` constructs the `fs::Thread` base subobject at worker +0x28, installs `fs::SensorDriverThread::vftable`, stores the owning driver at +0x38 and a 32-bit parameter at +0x40.
+- It creates callables from `LAB_18051d9f0` and `LAB_18051da00`, then passes them to `FUN_18051cdb0` and `FUN_18051ce20`.
+- `FUN_18051cdb0` subscribes the first callable to the signal implementation at driver-state +0x50; `FUN_18051ce20` subscribes the second to +0xd0. This proves the two subscriptions and storage offsets, but not the bound method targets or lifecycle semantics.
+- `FUN_18051d6c0` is a queue producer: it locks queue mutexes +0x20/+0x10, increments a waiter/count field, signals the condition variable at +0x18, inserts a callable list node through `FUN_18051bc70`, increments queue length at +0x30, and unlocks.
+- `FUN_18051d7e0` and `FUN_18051d990` both contain worker-loop-shaped queue-consumer code. Both invoke a virtual queue operation at +0x10, execute/release returned type-erased callables, take the idle path through `FUN_1805049e0`, and call `FUN_18051d500` while the stop flag is clear. Their object/member paths differ; the pseudocode does not establish which is installed in the actual worker vtable.
+- `FUN_18051d500` locks the sensor registry/tree at driver-state +0x40, iterates entries, checks the sensor active byte through `FUN_18051b540`, and invokes sensor virtual slot +0x08 for active entries. The concrete MS Kinect slot target remains unconfirmed.
+- `FUN_18051c960` is only a deleting-destructor thunk calling `fs::Thread::~Thread`; no stop/join guarantee is established.
+
+Interpretation: the two callback subscriptions are distinct from the queue condition-variable signal. Do not label either signal start/stop until the thunk targets and emit sites are resolved. No vtable arrays, implementation code, build, or runtime test were obtained in this batch. Next: export thunk bytes/member-pointer constants, the `fs::SensorDriverThread::vftable`, and emit-site XREFs for driver signals +0x50/+0xd0.
