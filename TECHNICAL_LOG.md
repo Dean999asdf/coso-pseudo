@@ -1491,3 +1491,19 @@ Additional source: coso.pseudo.part-047, FUN_18051a3a0; coso.pseudo.part-048, FU
 - After FUN_180522f80 updates the per-sensor combiner, FUN_18051a3a0 separately retrieves the image queue from context +0x28, creates/copies a shared payload, and calls that queue's virtual +0x08 method. Its counter at owner +0x88 is compared with the configured batch value at +0x8C; equality triggers FUN_18051b190, which dispatches the bound fs::Sensor callback through FUN_18051b000.
 - Thus there are at least two distinct queues/stages: per-sensor stream combination (FrameCombiner array) and downstream image delivery (context +0x28). Do not collapse their ownership, buffering, or notification semantics into one queue in the native plugin design.
 - The callback dispatch route retrieves a shared dispatcher object from context +0x18 and calls its virtual +0x18 method with the callable. The code proves an executor-style interface but not whether the callback runs on the caller thread or another thread.
+
+
+## FrameCombiner construction and tolerance provenance — 2026-11-29
+
+Sources: coso.pseudo.part-047, FUN_18050f000, FUN_180517a50 and FUN_180515830; coso.pseudo.part-048, FUN_180522520 and FUN_180522570.
+
+- The legacy sensor-start path FUN_18050f000 initializes a local mode/flag value to 3 and calls FUN_180517a50(local_state, &local_flags, DAT_1805cbb80).
+- FUN_180517a50 copies the first argument value (3) into its state header, initializes three adjacent stream/configuration subobjects, then calls FUN_180515830 to create a shared fs::FrameCombiner.
+- FUN_180515830 allocates the shared-control block for fs::FrameCombiner and passes its supplied 32-bit value directly to FUN_180522520; the latter allocates the 0xD0-byte combiner and calls FUN_180522570.
+- The constructor FUN_180522570 stores that 32-bit constructor argument at combiner byte offset +0xC4. FUN_180522f80 later reads this field as a float in timestamp comparisons. Therefore the combiner tolerance is supplied by the startup-time constant DAT_1805cbb80, through the per-sensor state constructor; it is not calculated from current frame timestamps.
+- The numeric value and intended time unit of DAT_1805cbb80 are not yet recovered. Do not label it milliseconds, seconds, or frame intervals until its raw data representation and timestamp virtual's unit are verified.
+- FUN_180522dc0 is confirmed to append a copied shared_ptr into circular/deque storage: it expands storage when needed, selects the tail slot, increments the control-block reference count, writes the pair through FUN_180524bf0, then increments the element count at queue +0x20. This establishes shared ownership on insertion; it does not by itself establish the exact pop/eviction policy.
+- FUN_180522840 reads a queue element by logical index and copies its shared pointer into the output pair. FUN_180522890 grows the backing slot array geometrically. These are ring/deque mechanics, not the FaceShift image queue.
+- FUN_18050f000 is the legacy Kinect acquisition path. Its construction evidence helps recover FaceShift's internal combiner contract, but none of these legacy SDK calls should be carried into the libfreenect2 backend.
+
+Open: recover the numeric contents/type of DAT_1805cbb80; identify all constructors/callers of FUN_180517a50; trace FUN_180522c60 (combined-queue extraction) and queue-pop helpers to prove ownership/eviction semantics.
