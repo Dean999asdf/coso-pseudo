@@ -471,3 +471,13 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Worker teardown releases the two connections before invoking unresolved `fs::Thread::~Thread`; safe stop/join remains unproven.
 - Queue teardown drains queued callable/sensor ownership, but does not establish worker synchronization.
 - Overall planning estimate remains ~55%; native FaceShift plugin build/load/runtime milestones remain uncompleted.
+
+
+## 2026-11-29 — Ghidra .rdata vftable inventory
+- Read the full 5,386,553-byte `faceshift_ghidra_dump.txt` blob (SHA `152e492fc407a8c86805a4bc15b6c923cc2a3ed2`); prior direct raw fetch failed because the file is large, but GitHub blob retrieval succeeded.
+- The dump has .rdata symbols and vftable metadata: each `vftable_meta_ptr` points at a COL address, followed by a `vftable` pointer array whose slot count is exported. However, the array contents are collapsed as `pointer[N] | null`; actual function-pointer QWORDs are missing. COL/CHD/BCA records are similarly declared but their field values are omitted.
+- TypeDescriptors are present: MSKinectSensor `0x18064c8f0`; SensorDriverThread `0x18064df60`; Thread `0x18064df90`. Their presence does not establish vtable ownership.
+- Confirmed candidate vftable pair `0x1805cbcf0` (COL `0x18060b018`, 5 slots) and `0x1805cbd20` (COL `0x18060a8b8`, 5 slots) sits near plugin metadata and is consistent with the two vptr writes at +0/+0x10 in `FUN_1804fef70`; do not assign primary/secondary roles until COL contents or exact constructor addresses are exported. `FUN_1804fef70` uses the same symbolic vftable label for both writes.
+- Focused candidate Kinect/driver region includes vftables `0x1805cccf0` (7 slots), `0x1805ccd30` (4), `0x1805ccd58` (4), `0x1805ccd80` (4), `0x1805ccda8` (7), `0x1805ccde8` (7), `0x1805cce28` (4), `0x1805cce50` (4), `0x1805cce78` (5), `0x1805ccea8` (5), `0x1805cced8` (5), `0x1805ccf08` (5), `0x1805ccf38` (7), `0x1805ccf78` (7), `0x1805ccfb8` (7), plus `0x1805cd3d8` (3), `0x1805cd3f8` (3), `0x1805cd418` (6), `0x1805cd450` (6), `0x1805cd488` (4), `0x1805cd510` (6). These are candidates only, not class assignments.
+- Added `analysis/VFTABLE_RDATA_INVENTORY.md` with candidate addresses, COL pointers, slot counts, caveats, and exact required next export.
+- Next: export raw QWORD entries and decoded COL/CHD/BCA from Ghidra; use constructor xrefs to associate exact class tables; then map SensorDriverThread run/stop slots and Thread destructor dispatch. No source, DLL, or Release V1.0 modified; no build/runtime test. Overall remains ~55%.
