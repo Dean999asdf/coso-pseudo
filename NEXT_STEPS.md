@@ -599,3 +599,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 3. Correlate each resulting COL address with `vftable_meta_ptr` entries; dump QWORD slots for the exact SensorDriverThread and Thread vftables and any relevant plugin/driver/sensor vtables.
 4. Resolve the worker vtable's run/entry slot, then inspect the real `fs::Thread` destructor/stop dispatch. Do not implement shutdown until join/wakeup ordering is demonstrated.
 5. TypeDescriptor presence alone is not proof of vtable membership or slot semantics. Keep all current lifecycle conclusions qualified; no change to ~55% estimate until native build/load/hardware milestones.
+
+
+## 2026-11-29 — Listener contract source check (completed)
+- Confirmed against libfreenect2 v0.2.0 source that CPU/OpenCL depth processors deliver 512×424 float-mm frames (`Frame::Float`, 4 B/pixel), and TurboJPEG RGB delivers 1920×1080 BGRX frames (4 B/pixel). The adapter's accepted formats and synchronous copy-before-return ownership strategy match those inspected paths.
+- This is source verification only; it does not identify the user's runtime packet pipeline or count as a live capture test.
+- Next: (a) export raw Ghidra .rdata QWORD arrays and COL/CHD/BCA RTTI for the four ABI-critical vtables; (b) decode worker callback thunks and Thread stop/join behavior; (c) identify the exact libfreenect2 packet pipeline selected in the user's build and validate real callback metadata/timestamp/invalid-depth behavior.
+- No code changed, compiled or runtime-tested in this batch. Keep ~55% overall.
