@@ -1248,3 +1248,21 @@ Next: establish restart/stop callback quiescence before defining timestamp reset
 - Added `analysis/ExportMsvcRttiVtables.py` (commit `f7acd83bf43e70c1042a3cb96e40704460d38b29`). It iterates the candidate vftable addresses from `analysis/VFTABLE_RDATA_INVENTORY.md`, reads each raw QWORD slot, resolves function/symbol labels where available, decodes the preceding x64 MSVC Complete Object Locator, follows its Class Hierarchy Descriptor and Base Class Array, prints base TypeDescriptor names/PMDs, and lists constructor/code references to each table.
 - The candidate addresses remain explicitly unassigned until the exported COL TypeDescriptor and constructor references agree. The script does not infer method semantics.
 - Execution status: script committed but **not run in Ghidra** in this session. Output, API compatibility with the user's Ghidra build, and any resulting class/slot assignments remain unverified. No original DLL, Release V1.0, or adapter source was modified. No build or runtime test. Overall remains ~55%.
+
+
+## 2026-11-29 — Worker callback RTTI and lifecycle export follow-up
+
+Re-opened the actual source chunks rather than relying only on prior summaries:
+- `coso.pseudo.part-048`: `FUN_18051bf60`, `FUN_18051c600`, `FUN_18051c7b0`, `FUN_18051d3c0`, `FUN_18051d7e0`, `FUN_18051d990`, `FUN_18051d500`, `FUN_18051d6c0`, `FUN_18051cce0`.
+- `coso.pseudo.part-047`: `FUN_18050f000`, `FUN_18050fac0`, `FUN_18050f3e0`, `FUN_18050f2e0`, `FUN_180510990`, `FUN_180510d40`, `FUN_180506250`, `FUN_180506be0`.
+
+Newly recorded detail:
+1. `FUN_18051d3c0` is a Boost.Bind RTTI/type-info helper for `bind_t<void, mf0<void, fs::SensorDriver>, list1<value<fs::SensorDriver*>>>`. This establishes that the stored callback object is a zero-argument member-function bind targeting `fs::SensorDriver`; it does **not** reveal which member-function pointer is bound. The thunk/code and embedded member pointer still need raw Listing/disassembly.
+2. `FUN_18051c600` releases two connection holders (thread object fields corresponding to the subscriptions made at driver-state +0x50 and +0xd0) and then calls `fs::Thread::~Thread`. `FUN_18051c7b0` destroys this thread object before destroying the driver state. This is destructor order only; it still does not prove that the base Thread destructor stops/wakes/joins.
+3. The two worker candidates remain distinct code bodies with the same broad queue/periodic-dispatch shape. No choice between them is justified without the SensorDriverThread raw vtable and constructor/start call graph.
+4. Reconfirmed `FUN_18050f000` opens the first stream with selector 4 and second with selector 1, creates two manual-reset events, invokes device vtable +0x38 with 0x20000, and sets helper active byte +0x64. `FUN_18050fac0` calls device vtable +0x20 then closes both events. These are call-site semantics; concrete nested-device vtable implementations remain unknown.
+5. Reconfirmed `FUN_180510d40` consumes the depth helper buffer at +0x30 as ushort values shifted right by 3 into float Image<float,1>, and the color helper buffer at +0x38 as four-byte pixels reordered into three-byte Image<unsigned_char,3>. The native libfreenect2 adapter therefore must not blindly feed float-mm / BGRX directly into those legacy helper buffers; a future native implementation can instead construct equivalent typed RGBDFrame planes only after calibration, dimensions, and units are resolved.
+
+Added `analysis/ExportWorkerLifecycle.py` (commit `015e8c489b1653d887e466372e2cfc610482af6a`) to export disassembly, containing-function bounds, and incoming references for the callback labels, Thread destructor thunk, worker candidates, periodic dispatcher, queue enqueue, and lifecycle functions. It has **not** been executed in Ghidra; its output and API compatibility remain unverified.
+
+No native adapter/plugin code changed, no compile/test or FaceShift runtime test was performed, and original DLL/Release V1.0 remain untouched. Overall estimate remains ~55%.
