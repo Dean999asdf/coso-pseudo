@@ -727,3 +727,12 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - `FUN_18051c600`: releases callback/shared-pointer members then calls Thread destructor at worker +0x28. `FUN_18051c7b0` destroys worker before state.
 - `FUN_18051d7e0` and `FUN_18051d990` are two similar but distinct worker-loop bodies; they process queue callables and periodically invoke sensor registry dispatch. Their mapping to SensorDriverThread virtual slots is not proven.
 - Immediate next step requires Ghidra Listing evidence: raw QWORD vtables associated with SensorDriverThread and Thread TypeDescriptors, Thread start/stop/join target addresses, constructor/start xrefs, and all writes to nested stop byte +0x21. Execute both existing exporters and provide full output. Do not implement lifecycle based on the callback labels `LAB_18051d9f0` / `LAB_18051da00`; those are Boost closure callables, not yet proven run() entries.
+
+## 2026-11-29 — Script runtime fix: required user-side execution
+
+1. Pull the latest main versions of analysis/ExportMsvcRttiVtables.py and analysis/ExportWorkerLifecycle.py; both now declare #@runtime PyGhidra.
+2. Close the current Ghidra instance.
+3. On Windows, launch the same Ghidra installation/project using <GhidraInstallDir>\support\pyghidraRun.bat (not the ordinary ghidraRun.bat).
+4. Open the original FaceShift program in CodeBrowser, open Script Manager, refresh the script directories, and run both exporters.
+5. Send the complete Script Manager/console output, especially all vtable candidates and the disassembly/xrefs around 0x18051c820.
+6. If pyghidraRun.bat is missing or fails, report the exact Ghidra version and the full launcher error. Do not install the Jython extension yet; use it only if the installed Ghidra version cannot support PyGhidra and we explicitly choose that fallback.
