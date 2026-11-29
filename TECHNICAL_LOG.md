@@ -1470,3 +1470,15 @@ No source implementation, compilation, plugin load, or runtime test occurred. Or
 - Thread destructor `FUN_18051c820` is a jump through IAT slot `0x1805c9608` (external ordinal 0x0e); target semantics remain unresolved. No stop/wakeup/join guarantee is proven.
 - Expanded `analysis/ExportWorkerLifecycle.java` to include vtable entry `0x18051d7d0` and 100 instructions from worker loop `0x18051d7e0`; rerun it for the next evidence batch.
 - No native adapter, build, DLL load, or hardware integration milestone. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Focused teardown export V2
+
+Source: `analysis/ExportThreadTeardown.txt`; Ghidra Java script `ExportThreadTeardownV2.java` completed successfully. The log also includes the prior V1 compile error from the stale script file; V2 itself reached `Finished!`.
+
+- `FUN_18051c7b0` destroys the worker pointer at driver +0x10 first: calls `FUN_18051c600(worker)`, then frees worker storage. It next destroys state pointer at driver +0x08 through `FUN_18051c6b0`, then frees state storage.
+- `FUN_18051c600` releases shared/connection holders at worker +0x60 and +0x50, then calls the Thread base destructor thunk `0x18051c820` with `this = worker+0x28`. It then releases its string-like member and clears its first byte.
+- The destructor thunk at `0x18051c820` tail-jumps through IAT `0x1805c9608`, Ghidra external location `EXTERNAL:0000000e`. This same IAT slot is called by `FUN_18051c960` and `FUN_18051c600`. DLL/name/semantics remain unresolved.
+- Derived `SensorDriverThread` vtable slot +0x08 target `0x18051d7d0` is a two-byte `RET 0`; the worker loop body begins at `0x18051d7e0`. Slot +0x10 remains `FUN_18051d990`, which branches to the loop body when its `[this+0x10]` pointer is non-null.
+- This confirms object destruction order, not safe thread shutdown. No explicit stop, wake, or join is proven. Do not implement teardown based on this alone.
+- Next: inspect full function at `0x18051c840`, decode PE import/IAT `0x1805c9608`, export the `fs::Thread` base vftable and constructor/start references. No native implementation/build/runtime milestone; overall remains ~55%.
