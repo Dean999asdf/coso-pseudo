@@ -309,3 +309,31 @@ Source: direct fetch and inspection of `coso.pseudo.part-047` from the repositor
 - Medium confidence: `FUN_18050f000` is the start/setup method and `FUN_18050fac0` is its stop counterpart; confirm through the MSKinectSensor vtable pointer array/callers.
 - Unresolved: which selector is depth vs color; meaning of device slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50; who runs the waiters; who signals the events; whether the base Sensor task invokes the frame-update method; and exact shutdown ordering.
 - No native plugin code was written, compiled, or runtime-tested in this analysis batch.
+
+
+## 2026-11-28 — Resolve acquisition stream roles from buffer consumers
+
+Source: `coso.pseudo.part-047`, functions `FUN_18050b880` (0x18050b880), `FUN_18050f000` (0x18050f000), `FUN_18050f3e0` (0x18050f3e0), `FUN_18050f2e0` (0x18050f2e0), and `FUN_180510d40` (0x180510d40).
+
+### Strong stream-role mapping
+- `FUN_18050b880` initializes the acquisition helper with two separately allocated payload buffers. For the constructor's configured mode value 2, the dimension lookup is 640 × 480. The first allocation is `width × height × 2` bytes; the second is `width × height × 4` bytes.
+- `FUN_18050f3e0` waits on the first event at helper +0x18, requests a frame using helper stream argument +0x08, and copies payload into helper buffer +0x30 (the first allocation).
+- `FUN_18050f2e0` waits on the second event at helper +0x20, requests a frame using helper stream argument +0x10, and copies payload into helper buffer +0x38 (the second allocation).
+- `FUN_180510d40` consumes helper buffer +0x30 as 16-bit samples, converts them to float depth pixels, and installs the result through the depth-image setter `FUN_180524190`.
+- The same function consumes helper buffer +0x38 as 4-byte pixels, copies three channels into the output color image, and installs it through color-image setter `FUN_180525a80`.
+- Therefore the acquisition routines can now be identified with high confidence by their downstream payload contracts: **`FUN_18050f3e0` is the depth path; `FUN_18050f2e0` is the color path.** This classification is based on buffer sizes and actual consumer interpretation, not on guessed Kinect SDK enum values.
+- In `FUN_18050f000`, the first stream is opened with selector 4 and the second with selector 1. Given the consumer mapping above, selector 4 is associated with the depth path and selector 1 with the color path in this FaceShift device wrapper. The meaning of the underlying API enum values remains unverified.
+
+### Lifecycle / worker correction
+- `FUN_18050f000` creates two manual-reset, initially nonsignaled events, opens/configures the two streams, invokes device slot +0x38 with flag `0x20000`, resets the two stream timestamps, queues a type-3 command, and marks the acquisition helper active.
+- `FUN_18050fac0` invokes device slot +0x20 and closes both event handles.
+- `FUN_180510d40` is not merely a generic frame constructor: it is the sensor update/poll path. It checks the sensor-enabled state, calls `FUN_180510990` to wait for a synchronized depth+color pair, then converts both buffers, clears both ready flags, and calls `FUN_18051a3a0`. This establishes the direct call sequence inside the update routine, but does not reveal the outer scheduler/thread that invokes it.
+- `FUN_180513240` is a separate explicit zero-timeout poll helper: under the sensor mutex it calls color waiter `FUN_18050f2e0(...,0,...)` and depth waiter `FUN_18050f3e0(...,0)`, then unlocks. Its callers are not established.
+- `FUN_1805182e0` is the base `fs::Sensor` destructor and stops a generic task object via `FUN_180519960` if `FUN_1805195c0` reports it active. The task vtable/relationship to the MSKinect update method remains unresolved; do not label this as the acquisition worker.
+- The exported pseudocode chunk contains the named `fs::MSKinectSensor::vftable` reference in constructor/destructor code, but does not include the actual read-only vtable pointer array. Thus exact MSKinectSensor virtual slot indices for start, stop, and update cannot yet be read from this text export.
+
+### Confidence and remaining unknowns
+- High confidence: depth/color identity of the two waiter routines by their buffers and downstream typed consumers; two-buffer size distinction; update routine's synchronized pair → conversion → flag reset → generic ingest order.
+- Medium confidence: selector 4 maps to the depth stream and selector 1 to color within this wrapper, because the setup order aligns with waiter buffer use. Do not equate these numeric selectors to Kinect SDK constants until device implementation is found.
+- Still unresolved: actual vtable array and slot mapping; outer caller/scheduler for `FUN_180510d40`; event signaling mechanism; device-interface implementations for slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50; timestamp units and tolerance; and exact buffer stride/metadata contract.
+- No native plugin code was written, compiled, or runtime-tested in this batch. Global planning estimate remains ~55%.
