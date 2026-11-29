@@ -527,3 +527,32 @@ Se volvió a inspeccionar el cuerpo completo de `FUN_18051d7e0` y `FUN_18051d990
 - El destructor del worker llama `fs::Thread::~Thread`, pero el código de ese destructor/dispatch no está recuperado con suficiente detalle para afirmar join, detach o política de parada.
 
 Implicación: el contrato observado del driver incluye ejecución de trabajos en cola más polling de sensores en el camino idle. El adaptador libfreenect2 deberá respetar el lifecycle/serialización que se termine de confirmar; no copiar todavía una política de threads especulativa.
+
+
+## MSKinectSensor derivado y registro en SensorDriver — 2026-11-28
+
+Se inspeccionó la cadena de construcción/registro del sensor Kinect original en part-047, enlazándola con el polling descubierto en part-048.
+
+### Identidad y estructura del objeto
+
+- FUN_180516ee0 es el constructor de la base fs::Sensor: instala inicialmente fs::Sensor::vftable y construye los settings/streams genéricos del sensor. Entre los nombres aparecen "Stream frames", "Stream RGB", "Stream Depth" y "Stream IR", además de escalas, undistortion, rotación y cutoff.
+- FUN_18050b770 construye el derivado fs::MSKinectSensor: llama a FUN_180516ee0, reemplaza el vptr por fs::MSKinectSensor::vftable, crea un helper de 0x68 bytes mediante FUN_18050b880 y guarda el objeto/helper en param_1[0x54], offset 0x2A0.
+- FUN_18050b880 inicializa el helper de streams. En el modo observado (selector 2) crea el buffer depth de 640×480×2 bytes y el buffer color de 640×480×4 bytes.
+- FUN_18050c4b0 es el destructor del derivado: libera los buffers del helper en offsets +0x30/+0x38, libera el helper y delega en FUN_1805182e0 para destruir la parte base fs::Sensor.
+- El constructor instala fs::MSKinectSensor::vftable, pero el array de entradas de esa vtable no está contenido en el pseudocódigo de funciones disponible. Por tanto, no se puede asignar aún una dirección de función concreta a su slot +0x08.
+
+### Registro del sensor en el driver
+
+- FUN_180506250 es un camino de descubrimiento/registro de dispositivo: consulta el enumerador SDK mediante Ordinal_5/Ordinal_6, obtiene el dispositivo compatible y usa el nombre "Microsoft Kinect" como clave de registro.
+- Construye el sensor compartido mediante FUN_18050f680 → FUN_18050b770, registra/actualiza la entrada del árbol del driver mediante FUN_18051b490 y emite la señal Boost.Signals2 del driver state +0x50 mediante FUN_1805049e0(*(state+0x60)).
+- El árbol recorrido por FUN_18051d500 contiene por tanto objetos de sensor; para cada entrada activa (FUN_18051b540) se ejecuta el slot virtual +0x08 del objeto guardado en plVar5[8].
+- Con esto queda probada la cadena conceptual: descubrimiento del Kinect → construcción de fs::MSKinectSensor → registro en el driver → polling virtual periódico. La identidad exacta del método virtual llamado en +0x08 sigue pendiente de recuperar la vtable en .rdata/RTTI/Listing.
+- FUN_180510d40 continúa siendo el candidato de alta confianza para el update del Kinect porque procesa el par RGB-D y entrega fs::RGBDFrame a FUN_18051a3a0; no se ha demostrado todavía que sea exactamente la entrada MSKinectSensor vtable +0x08.
+
+### Consecuencia para el puente libfreenect2
+
+La abstracción que debemos reproducir no es solamente un callback de frames: el driver original registra un objeto fs::Sensor derivado y el worker lo visita periódicamente mediante una interfaz virtual. El diseño nativo deberá mantener un objeto sensor/adapter con lifecycle y update serializado compatibles, además de entregar frames RGB-D válidos. No se deben copiar todavía resoluciones ni conversiones del SDK original: 640×480 es el modo del helper original, mientras libfreenect2 expone flujos Kinect v2 con geometrías/formats distintos.
+
+### Límite de evidencia
+
+El pseudocódigo confirma el constructor/destructor y la llamada virtual +0x08, pero no contiene las entradas de fs::MSKinectSensor::vftable. Próxima acción de reverse engineering: en Ghidra abrir .rdata, localizar el símbolo/RTTI de fs::MSKinectSensor::vftable, exportar las primeras entradas y resolver qué función ocupa +0x08; después comparar su destino con FUN_180510d40. No se cambia la estimación global ni se declara código implementado.
