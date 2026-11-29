@@ -969,3 +969,14 @@ Sources: `coso.pseudo.part-047` (SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`)
 - Clear wrappers are distinct: `FUN_180524de0` clears the depth accessor, `FUN_180524e20` clears the color accessor, and `FUN_180524e10` clears the third accessor. This independently corroborates the three-block layout.
 - Integration implication: the Kinect v2 replacement should initially mirror only the two planes demonstrably populated by the original producer, while preserving the frame's full object layout and shared image ownership. This narrows the RGBDFrame data mapping but does not expose a constructible public ABI or prove any vtable slot.
 - No code/build/runtime test performed; overall estimate remains ~55%.
+
+
+## 2026-11-29 — Legacy sensor mode dimensions and calibration setup
+
+Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; inspected full `FUN_18050fb20` and its caller in `FUN_180510d40`.
+
+- Deferred setup reads two independent mode selectors from the sensor configuration object at +0x28 and +0x2c. Each selector maps as follows: 0 → 80×60, 1 → 320×240, 2 → 640×480, 3 → 1280×960; invalid values map dimensions to zero in the visible code.
+- The first selector populates the depth dimensions in sensor state +0x98/+0x9c. The second populates color dimensions at +0x10/+0x14. The frame producer uses these exact fields to allocate/fill its depth and color images respectively. This is stronger evidence that depth and color output sizes are separately configurable, not inherently identical.
+- `FUN_18050fb20` also updates camera parameter/intrinsic fields, builds per-pixel/projective mapping data, and calls the nested device object's vtable slot +0x60 with mode/configuration arguments. It then calls the outer sensor object's vtable slot +0x10 with argument 3 and clears the deferred-setup flag at sensor config +0x64. The concrete targets and complete ABI of these virtual slots remain unresolved.
+- Integration consequence for Kinect v2: libfreenect2 supplies native depth 512×424 and color 1920×1080, while the legacy FaceShift producer is parameterized by these independent mode dimensions. A replacement cannot assume raw native dimensions are always the dimensions expected by FaceShift. It must either preserve native sizes only if the surrounding FaceShift configuration accepts them, or implement a deliberate resampling/registration path that also updates matching intrinsics and calibration. Do not simply resize planes without transforming their camera parameters.
+- This finding does not establish which mode FaceShift will request in the intended setup, nor does it prove the meaning of device slot +0x60. No code/build/runtime test performed; estimate remains ~55%.
