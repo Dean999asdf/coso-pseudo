@@ -50,3 +50,12 @@ Read TECHNICAL_LOG.md and NEXT_STEPS.md before continuing. Update this file when
 - Identified settings callbacks `FUN_180515b30` and `FUN_180515bc0`, both of which lock the sensor helper mutex and dispatch virtual slot `+0x10`.
 - Identified `FUN_180516c20` as initializing a clock synchronizer, mutexes and Boost.Signals2 signals in an associated state object.
 - This narrows the next investigation to the MS Kinect vtable and signal connection code. It does not yet establish listener startup or end-to-end stream delivery.
+
+
+## Follow-up session — 2026-11-28
+- Re-fetched and directly inspected `coso.pseudo.part-047`.
+- Verified the factory function `FUN_18050f680`: allocates a `0x2a8` object, calls `FUN_18050b770`, then routes the result through `FUN_180506d10`, `FUN_180524bf0`, and `FUN_18051b230`.
+- Audited the call to `FUN_18050b880`: call site appears to pass multiple arguments, while the exported body declares/uses only two. This discrepancy is logged; extra arguments are not assumed to affect configuration.
+- Confirmed again that part-047 contains only references to `fs::MSKinectSensor::vftable`, not the pointer array. No vtable slots or listener methods have been identified yet.
+- Appended the evidence and limitations to `TECHNICAL_LOG.md` (commit `e9a5ae91d0ded36e3527500dd7c26f0fb280404c`).
+- Next required input remains the Ghidra Listing/Data export of the complete `fs::MSKinectSensor::vftable` pointer array and its target addresses.
