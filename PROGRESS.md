@@ -307,3 +307,11 @@ FUN_1804ff8e0 (part-047, 0x1804FF8E0) queries plugin member +0x68; on a miss it 
 ## 2026-11-28 — Correction: plugin driver cache is not keyed
 
 Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pair; it does not use the trailing arguments. FUN_1804ff8e0 therefore lazily creates one MSKinectSensorDriver if plugin member +0x68/+0x70 is empty, caches it, and returns a shared_ptr copy. No cache-key semantics are established. This corrects the immediately preceding candidate note. Exact virtual slot and public signature remain unknown.
+
+
+## Plugin interface layout follow-up — 2026-11-28
+- Inspected the SensorPlugin constructor/destructor and Qt metacast path in part-047.
+- Confirmed the plugin's SensorPlugin subobject is at QObject +0x10, and the metacast recognizes both `SensorPlugin` and `com.faceshift.Plugin.SensorPluginInterface`.
+- Identified three metadata string storage members and two pointer-adjustment candidates (+0x28 and +0x48); their exact interface/vtable roles remain unresolved.
+- The complete plugin vtable arrays are not present in parts 047–052. Next step is a Ghidra Listing/Data export of the arrays and RTTI, not guessing virtual slots from pseudocode.
+- No code written, compiled, or runtime-tested. Overall planning estimate remains ~55%.
