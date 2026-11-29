@@ -566,3 +566,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 
 - FUN_180526fb0 confirms an 8-byte element stride, standard begin/end/capacity pointers, and roughly 1.5× capacity growth. The destructor frees the data pointer in each of the three remap members.
 - No direct readers of the three data-pointer offsets were found in the two available pseudo parts. Consumer tracing is now the main reverse-engineering gap for this subsystem. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Three remap paths' calibration-copy modes distinguished
+
+- The first path can use either a full CameraParameters copy or a short copy that zeros distortion fields +0x68..+0x84. The second and third paths similarly choose between full copies and the short zero-distortion form.
+- Enable bits in the function argument are confirmed: bit 0 / bit 1 / bit 2 independently gate remap paths 1 / 2 / 3. Separate state checks control the copy mode.
+- Stream identities and downstream map readers remain unknown. Overall estimate stays **~55%**.
