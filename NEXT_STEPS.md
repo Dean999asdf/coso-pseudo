@@ -799,3 +799,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Complete FUN_180522f80 analysis: identify the owner structure, configured timestamp tolerance at +0xC4, stream flags at sensor vtable offsets +0x48/+0x08/+0xF0, and all candidate-queue mutations.
 3. Keep two synchronization layers distinct: libfreenect2 color/depth pairing inside one Kinect v2 device, then FaceShift's higher-level sensor/frame grouping layer represented by FUN_180522f80.
 4. Recover the exact shared frame type passed to the image queue and the sensor vtable before attempting to implement either FaceShift queue layer.
+
+
+## 2026-11-29 — FrameCombiner structure and dispatch
+
+1. Recover the three stream labels for the sensor presence methods at vtable byte offsets +0x48, +0x08 and +0xF0. Keep the bit mapping (1, 2, 4) but do not assume color/depth/IR labels until the interface methods are identified.
+2. Trace FUN_180522dc0 and helpers FUN_180524bf0 / FUN_180522840 to document ring-buffer insertion, ordering, and exact shared payload ownership.
+3. Determine which object is returned by FUN_180519c60 in FUN_18051b000 and identify the executor interface behind its virtual +0x18 call; test whether dispatch is synchronous or asynchronous from implementation/callers.
+4. Keep the combiner's +0xC0 pruning threshold (5) distinct from its +0xC4 timestamp tolerance (float supplied by caller). Find the caller that configures the tolerance.
+5. Recover the combined queue consumer after +0x90 and the concrete shared frame payload before designing the FaceShift-facing plugin wrapper.
