@@ -595,3 +595,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - No explicit start call appears in the derived constructor, but the imported base constructor may perform it internally.
 - `FUN_18051c840` is a shared-ownership assignment helper, not a thread shutdown routine.
 - Static analysis only; no native implementation/build/runtime milestone. Overall remains ~55%.
+
+
+## 2026-11-29 — Thread import owner resolved (V4/V5)
+
+- V4/V5 Ghidra exports identify `FS-1_COMMON.DLL` as the provider for both imported `fs::Thread` methods.
+- V5 resolves the exact decorated imports: constructor `??0Thread@fs@@QEAA@XZ` and virtual destructor `??1Thread@fs@@UEAA@XZ`, each with one matching external FunctionSymbol.
+- This closes the provider-DLL identification question, but not the implementation/synchronization question. The actual destructor behavior (stop/wakeup/join/wait) remains unknown until the matching provider DLL is analyzed.
+- Next: obtain the matching `FS-1_COMMON.DLL`, inspect Thread constructor/destructor and base vftable, then trace OS thread start and shutdown synchronization. No native adapter, build, FaceShift load, or Kinect runtime milestone; overall remains ~55%.
