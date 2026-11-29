@@ -466,3 +466,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Confirmed Kinect producer mapping: depth `Image<float,1>` → +0x60 (setter wrapper `FUN_180524190`, getter `FUN_180524130`); color `Image<unsigned_char,3>` → +0xe8 (setter wrapper `FUN_180525a80`, getter `FUN_180524ea0`).
 - The third block +0x170 is real but its semantic type is unresolved; do not call it IR or confidence without proof. The Kinect producer inspected here does not populate it.
 - Mirror only the proven depth/color pair in the first native producer implementation; retain shared image lifetime. This does not remove the unresolved RGBDFrame construction/vtable ABI requirement.
+
+
+## Sensor mode and calibration follow-up — 2026-11-29
+- Original deferred setup maps independent configuration selectors +0x28 (depth) and +0x2c (color) to 80×60, 320×240, 640×480, or 1280×960.
+- Depth dimensions are written to sensor state +0x98/+0x9c; color dimensions to +0x10/+0x14. The per-frame producer allocates each image from those fields.
+- Setup also recomputes camera intrinsics/projective mapping, calls nested device vtable +0x60, then outer sensor vtable +0x10 with argument 3. These virtual targets/signatures remain unresolved.
+- Kinect v2's native 512×424 depth and 1920×1080 color do not automatically match the legacy configurable output sizes. Before implementation, determine requested FaceShift modes and design consistent resampling/registration plus camera-parameter updates; do not resize image planes alone.
