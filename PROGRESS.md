@@ -441,3 +441,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The final map packs clamped 16-bit integer source coordinates and four byte-sized interpolation weights. The exact downstream consumer and compatibility with any external remap API remain unverified.
 - Found three separately gated map families in `FUN_18051b5b0` at camera-record offsets +0x1a0/+0x1c0/+0x1e0, driven by parameter groups +0x90/+0xd0/+0x110. Their stream identities and connection to the MS Kinect producer are unresolved.
 - No code, ABI, SDK/MSVC build, FaceShift load, or hardware milestone changed. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Exact libfreenect2 v0.2.0 data contract checked
+
+- Checked the tagged public Frame/FrameListener API and CPU-depth, TurboJPEG-color, and listener ownership implementations.
+- Verified v0.2.0 depth is 512×424 float millimetres with non-positive/NaN/Inf invalid values; color is 1920×1080 BGRX/RGBX; timestamps are uint32 ticks of approximately 0.1 ms; Frame exposes no row-stride field.
+- Confirmed the CPU depth output and TurboJPEG color output are tightly packed in those specific paths, and returning false from the listener correctly leaves Frame ownership with libfreenect2.
+- Other optional color/depth backends and the user's exact installed build remain unverified. No source code changed, no SDK/MSVC compile or hardware test occurred. Overall estimate remains **~55%**.
