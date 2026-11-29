@@ -327,3 +327,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Export `fs::SensorDriverThread::vftable`, XREFs to both loop functions, and the thread-start/callable installation path to identify the actual entrypoint.
 5. Resolve generated callback thunks `LAB_18051d9f0` and `LAB_18051da00` and emit sites for driver signals +0x50/+0xd0.
 6. No code/build/runtime progress; keep global estimate ~55%.
+
+
+## Worker ownership audit — 2026-11-28
+1. Export `fs::SensorDriverThread::vftable` as raw QWORD entries and resolve each target; identify whether `FUN_18051d7e0` or `FUN_18051d990` is the worker entry and map stop/start slots.
+2. Recover `fs::Thread` start/stop/join/destructor bodies and call sites. `FUN_18051c600` invokes the base destructor but does not show explicit stop/join in its wrapper.
+3. Resolve `LAB_18051d9f0` and `LAB_18051da00` via Listing bytes and XREFs; identify the two driver signal callbacks.
+4. Inspect the raw callsite into `FUN_18051bf60` to reconcile the apparent extra argument with the exported prototype.
+5. Continue tracing sensor registry insertion/removal and the exact scheduling path to the sensor virtual +0x08 update.
