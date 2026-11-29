@@ -43,3 +43,7 @@
 3. Inspect the functions that connect Boost.Signals2 objects created in `FUN_180516c20`; identify event names/consumers and whether any signal starts/stops frame acquisition.
 4. Trace the `Stream RGB`, `Stream Depth`, `Stream IR` settings into the MS Kinect helper object and compare the selected stream modes with OpenNI2 advertised modes.
 5. Locate the native plugin's frame-arrival entry point and confirm whether it is a callback, polling loop, or worker thread.
+
+6. **Required Ghidra data-view task:** locate the global symbol `fs::MSKinectSensor::vftable` in the Listing/Symbol Tree (not just decompiler text), export the pointer array and all target addresses. The current chunk contains constructor/destructor references but not the table entries.
+7. Once slot targets are available, map slot `+0x10` first, then identify start/stop/listen/frame delivery methods.
+8. Keep the destructor finding: helper buffers at `+0x30` and `+0x38` are freed by `FUN_18050c4b0`, confirming helper ownership.
