@@ -94,3 +94,10 @@ This is an end-to-end milestone estimate, not a measure of how much source analy
 - This materially narrows the original invalid-depth investigation: inspect stream-validity and buffer-population conditions in FUN_180510d40, and map the RGBDFrame virtual getter +0x40 to the depth storage populated by FUN_180524190.
 - Important limitation: Ghidra's exported prototypes for some functions omit arguments visible at call sites. Treat the apparent one-argument signatures of FUN_180524190 / FUN_180525a80 as incomplete until their Listing/calling convention is checked.
 - No plugin code was written, compiled, or runtime-tested in this update. No original binary or Release V1.0 was modified.
+
+
+## Typed frame-plane confirmation — 2026-11-28
+- Follow-up inspection of FUN_180509460 confirms it creates a shared fs::two_d::Image<float,1> for the depth plane.
+- FUN_180509370 creates a shared fs::two_d::Image<unsigned_char,3> for the color plane.
+- FUN_18052ad00 and FUN_18052ab60 install/update accessor objects for these planes and log/assert if an existing accessor does not support modification. The exact null-input behavior still needs inspection.
+- This confirms the original producer's depth plane is a single-channel float image, while its color plane is a three-channel unsigned-byte image. It does not establish OpenNI2's input pixel format or depth units.
