@@ -339,3 +339,12 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - This is not an MSVC/Windows build and does not establish libfreenect2 or FaceShift integration. The plugin bridge/build/runtime stages remain 0%.
 - Overall planning estimate remains **~55%**.
 
+
+
+## 2026-11-28 — libfreenect2 v0.2.0 API mapping
+
+- Checked the exact v0.2.0 tag headers and Frame allocation/listener implementation.
+- Added a uint32 timestamp unwrapper and a thin FrameListener bridge for separate depth/color callbacks. The bridge validates Float depth and BGRX/RGBX color and copies frames before returning false to preserve libfreenect2 ownership.
+- Corrected timestamp unit note: v0.2.0 says roughly or exactly 0.1 ms per tick; 0.125 ms belonged to a newer header and must not be applied to v0.2.0.
+- The listener bridge has not yet been compiled against the SDK or tested on hardware; no FaceShift integration exists. Overall planning estimate remains **~55%**.
+
