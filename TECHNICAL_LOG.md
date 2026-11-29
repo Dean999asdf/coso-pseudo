@@ -1361,3 +1361,11 @@ Implementation correction:
 - The tagged header documents Color as 1920x1080 BGRX/RGBX and Depth as 512x424 float millimeters; non-positive, NaN and infinity depth samples are invalid/missing. This corroborates the listener's expected formats and the converter's invalid-depth normalization. The timestamp unit is documented as roughly/exactly 0.1 ms.
 - Inspected upstream `src/registration.cpp`: libfreenect2 Registration's standard path is fixed to 1920x1080 color and 512x424 depth/registered outputs and applies its own depth distortion and depth-to-color mapping. This is not evidence that its output matches FaceShift's recovered remap grid or legacy 640x480 camera-parameter contract; keep geometric registration separate until FaceShift's map consumer and calibration mapping are proven.
 - Source audit only: the actual installed SDK was not present in this environment, so `Libfreenect2FrameListener.hpp` has still not been compiled against the user's binary/header installation and no Kinect runtime test was run.
+
+
+## Timestamp unwrap regression — 2026-11-29
+- Added `adapter/tests/TimestampUnwrapper32Tests.cpp` to exercise the shared 32-bit libfreenect2 timestamp clock across wraparound and interleaved callback ordering.
+- The regression checks: initial epoch, forward wrap from `0xfffffff0` to `0x10`, a delayed pre-wrap sample arriving after wrap, subsequent forward progress, equal timestamps, reset, and a large unambiguous forward delta.
+- Wired the test into `adapter/CMakeLists.txt` as `timestamp_unwrapper32_tests`; it is part of the portable adapter CI suite.
+- Commits: test `03eb5e9d1eb5ecb3a8d11e2251be45b0019df23b`; CMake `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`.
+- This validates the timestamp arithmetic in isolation. It does not establish that the Kinect color/depth callbacks use the same hardware clock domain or that the chosen synchronization tolerance is correct; those require device measurements.
