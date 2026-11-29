@@ -1115,3 +1115,25 @@ Implementation:
 - Host compile/test: `g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined` passed using a local test shim with the repository's exact `OwnedPlane` / `PixelLayout` field contract. This is a logic/syntax smoke test, not yet a build against the unmodified repository header, libfreenect2 SDK, MSVC, or FaceShift.
 - The converter is not yet wired into `Libfreenect2FrameListener` or a FaceShift frame/accessor producer. Color RGB ordering is based on the original producer's observed [2,1,0] copy and remains subject to confirmation against a known-good original frame/consumer.
 - No original binary or Release V1.0 was modified. Overall planning estimate remains ~55%; no FaceShift ABI/build/load/runtime milestone has changed.
+
+
+## 2026-11-29 — Plugin QObject / SensorPlugin subobject layout recovered from constructor and qt_metacast
+
+Source: coso.pseudo.part-047, SHA b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd; inspected FUN_1804fef70 (constructor), FUN_180513390 (qt_metacast implementation), FUN_180513440 (SensorPlugin base construction), FUN_180513500 (base destruction), and FUN_180513590.
+
+Confirmed facts:
+- FUN_1804fef70(QObject*) first constructs QObject at the object address, then constructs the SensorPlugin base at this + 0x10 through FUN_180513440.
+- The derived constructor writes fs::MSKinectSensorPlugin::vftable at both this + 0x00 and this + 0x10. The destructor restores those same two vfptrs before teardown.
+- FUN_180513390, the recovered qt_metacast body, recognizes both the class name SensorPlugin and Qt interface IID com.faceshift.Plugin.SensorPluginInterface; for either, it returns the adjusted pointer QObject_this + 0x10. The concrete class name fs::MSKinectSensorPlugin returns the unadjusted QObject pointer.
+- This is strong evidence for two base/subobject views at offsets 0 and 0x10 and establishes the required Qt interface pointer adjustment. It is not yet a full vtable slot map: raw .rdata function-pointer arrays and RTTI complete-object-locator data are still absent from the pseudocode exports.
+- FUN_180513440 initializes three string-like fields in the SensorPlugin subobject at offsets +0x08, +0x28, and +0x48 relative to that subobject. The derived constructor passes (in order) display name Microsoft Kinect Sensor Plugin, an unresolved 3-character string at DAT_1805c9c2c, and description The plugin to connect to Microsoft Kinect sensors. Do not identify the 3-character field as a version until the data string is recovered.
+- FUN_180513500 destroys those three string fields and transitions the base vfptr to fs::SensorPluginInterface::vftable; FUN_180513590 is the interface-base destructor stub. This corroborates a distinct interface/base subobject, but still does not expose its complete virtual method order.
+- No plugin ABI shim or vtable was implemented from guesses. The native plugin remains blocked on raw vtable arrays, RTTI, and method signatures.
+
+## 2026-11-29 — Added a standalone CMake test harness and pair-conversion stage
+
+Files added:
+- adapter/FaceShiftRgbdPlanes.hpp: transactional conversion of a synchronized FramePair into FaceShift depth/color staging planes. It deliberately accepts different depth and color dimensions and does no geometric registration/resampling.
+- adapter/tests/FaceShiftRgbdPlanesTests.cpp: verifies independent dimensions, per-stream timestamps, pair delta/newer flag, invalid-depth normalization, channel order, and destination unchanged on failure.
+- adapter/CMakeLists.txt: standalone C++17 CTest harness for the synchronizer, plane converter, and pair converter tests; optionally compiles the listener contract test when LIBFREENECT2_INCLUDE_DIR is supplied.
+- These new files were committed to the research branch. The CMake harness and new tests have not yet been executed in this environment; do not report them as passing. No target SDK/MSVC compile or hardware test occurred.
