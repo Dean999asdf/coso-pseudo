@@ -1,0 +1,31 @@
+# Next Steps — FaceShift Kinect v2
+
+## Immediate priority: restore exact reverse-engineering position
+1. Open the Ghidra project for the original MSKinectSensorPlugin.dll.
+2. Export/copy the complete decompilation of FUN_18050b770.
+3. Export/copy the complete decompilation of FUN_18050b880.
+4. Include callers, callees, XREFs, and relevant structure/member offsets for both functions.
+5. Determine whether either function starts/stops a listener, registers callbacks, creates a sensor object, or manages frame delivery. Do not assume based only on names/addresses.
+6. Map the 18050b896 instruction to its containing function and inspect the surrounding basic block and all writes/reads to object offset +0x28.
+
+## Runtime / OpenNI2 checks
+1. Keep Protonect closed before testing the OpenNI2 driver (avoid competing device handles).
+2. Run NiViewer and record whether the Kinect is enumerated, and whether RGB and depth streams both start.
+3. Record actual stream modes/resolutions, timestamps, frame rates, and errors.
+4. Then test FaceShift and capture its exact log / crash stack.
+5. If debugging, get the current module base with lm m fs_1_OpenNI2SensorPlugin; set breakpoints using base + RVA to account for ASLR.
+
+## Depth crash investigation
+- Inspect the caller path around the depth-data getter in FUN_18051a3a0.
+- Identify which frame capability/stream flag enables the depth path.
+- Verify whether the depth pointer is null, invalid, stale, or a format/stride mismatch at runtime.
+- Compare FaceShift's requested depth mode with the OpenNI2 driver-supported modes.
+- Do not patch the assertion until the producer/consumer contract is understood.
+
+## Completion criteria
+- FaceShift enumerates the Kinect v2.
+- RGB stream initializes and remains stable.
+- Depth stream initializes and remains stable in the mode FaceShift requests.
+- Frames reach FaceShift without null/invalid depth assertions or dumps.
+- Facial tracking runs continuously through a sustained test.
+- Record a reproducible build/configuration and regression test.
