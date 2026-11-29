@@ -624,3 +624,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Find call sites/getters for each CameraParameters field and compare actual constants/data against Kinect v2 calibration to establish names and units.
 3. Keep the 23-word FUN_18050b000 copy shape distinct from the 32-word FUN_18050b320 shape; establish which object is attached to RGBDFrame and which is an internal camera record.
 4. Trace the 0x210-byte per-camera record fully. The +0x08 and +0x90 getter sources and +0x118 local-copy source should be reconciled before building the C++ struct.
+
+
+## 2026-11-29 — Projection model recovered
+
+1. Implement a documented mathematical model of FUN_180525dd0 in a standalone test/reference helper only after extracting all exact formulas and edge-case behavior (especially zero/near-zero homogeneous denominator and DAT_1805cbb40).
+2. Correlate +0x08/+0x0C against image dimensions and +0x10/+0x20/+0x18/+0x24 against real camera intrinsics; retain +0x14/+0x1C as general cross-axis coefficients.
+3. Identify the three auxiliary values at +0x28/+0x2C/+0x30 by finding other CameraParameters methods/call sites; do not call them distortion terms yet.
+4. Decode the 3x4 transform's coordinate convention, units and source/destination frame from callers before converting libfreenect2 extrinsics.
+5. Keep the 23-scalar projection/transform object separate from the 32-scalar CameraParameters copy shape until their enclosing object layouts are reconciled.
