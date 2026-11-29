@@ -738,3 +738,8 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Next: compile `Libfreenect2FrameListener.hpp` and its test against the exact installed libfreenect2 v0.2.0 headers (include-only compile first; then link only against the matching installed library). Do not infer success from the portable test job.
 - Then measure real color/depth timestamp deltas and callback ordering on the user's working Kinect setup, verify actual frame storage layout, and select the synchronization threshold from measurements.
 - In parallel, resume Ghidra Listing/Data inspection of the complete `fs::MSKinectSensor::vftable` pointer array and target addresses. The split pseudocode parts contain constructor references but are not a substitute for the actual vtable data.
+
+
+## CI status correction — 2026-11-29
+- Portable CI run `46266414816` passed **4/4** tests, including the new timestamp wrap/out-of-order regression.
+- A separate compile-only job was added to build `Libfreenect2FrameListenerTests.cpp` against the upstream `OpenKinect/libfreenect2` `v0.2.0` public listener header. Run `46266516772` is pending at the time of this note; inspect it before treating the listener compile as validated.
