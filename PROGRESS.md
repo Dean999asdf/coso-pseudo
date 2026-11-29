@@ -448,3 +448,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Traced sensor construction through `FUN_18050f680` → `FUN_18050b770` → shared ownership/`FUN_18051b230`; traced driver periodic dispatch through `FUN_18051d500` virtual sensor slot +0x08. Worker loop candidates `FUN_18051d7e0` and `FUN_18051d990` both process queued callbacks and periodically dispatch registered sensors; raw vtable data is still needed to choose the actual entry.
 - Clarified strict timestamp tolerance comment in adapter (commit `1868cf1`).
 - No compile/build/runtime milestone. **Overall remains ~55%.**
+
+## 2026-11-29 — Registry and queued-task ownership clarified
+
+- Corrected prior note: `FUN_18051b230` is shared_ptr assignment, not registry insertion.
+- Found concrete registration in `FUN_180506250`: create sensor, attach a shared driver reference through `FUN_18051b490`, then insert/update the driver's ordered tree keyed by `"Microsoft Kinect"` with the sensor shared_ptr. `FUN_18051d500` traverses this tree for periodic sensor dispatch.
+- Confirmed the worker queue stores `pair<shared_ptr<fs::Sensor>, function<void()>>`; enqueue helper `FUN_18051d6c0` increments count/signals and links a node. The worker's wait/pop and callback execution therefore hold sensor ownership across queued work.
+- Unregister path, signal callback meaning, worker vtable dispatch, and safe teardown order remain unresolved. No build/load/runtime milestone. Overall estimate stays **~55%**.
