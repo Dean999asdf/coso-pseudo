@@ -556,3 +556,16 @@ La abstracción que debemos reproducir no es solamente un callback de frames: el
 ### Límite de evidencia
 
 El pseudocódigo confirma el constructor/destructor y la llamada virtual +0x08, pero no contiene las entradas de fs::MSKinectSensor::vftable. Próxima acción de reverse engineering: en Ghidra abrir .rdata, localizar el símbolo/RTTI de fs::MSKinectSensor::vftable, exportar las primeras entradas y resolver qué función ocupa +0x08; después comparar su destino con FUN_180510d40. No se cambia la estimación global ni se declara código implementado.
+
+
+## Refinamiento: asociación del sensor vs árbol de sensores — 2026-11-28
+
+Se inspeccionaron FUN_18051b490 y FUN_18051b540 en part-048 para no confundir la asociación del sensor con el registro ordenado que recorre el worker.
+
+- FUN_18051b540 recibe un objeto sensor, toma su mutex en el estado apuntado por sensor+0x298 (mutex en +0xA0) y devuelve el byte de estado en ese mismo estado +0x6D. Es un chequeo de enabled/active del sensor; coincide con el byte que FUN_180510d40 consulta antes de procesar frames.
+- FUN_18051d500 llama a FUN_18051b540(plVar5[8]) y solo si devuelve true ejecuta el vtable slot +0x08 del objeto sensor. Por tanto, el worker hace polling/update únicamente para sensores habilitados.
+- FUN_18051b490 no debe describirse como la inserción en el árbol: recibe el sensor compartido y un contexto del driver, bloquea el estado base del sensor y reemplaza dos campos de shared_ptr en el estado asociado al sensor. Es una asociación/configuración sensor-driver; el pseudocódigo disponible no basta para bautizar con precisión esos dos campos.
+- La inserción/actualización de la entrada por nombre "Microsoft Kinect" ocurre inline dentro de FUN_180506250: busca la clave en el árbol bajo el mutex del driver, crea el nodo si falta y almacena el sensor compartido en los campos del nodo (puVar15[8]/puVar15[9]). Después emite la señal +0x50.
+- Esto afina la cadena: discovery SDK → construcción del sensor → asociación de contexto con FUN_18051b490 → inserción/actualización por nombre en el árbol del driver → signal +0x50 → worker recorre árbol, comprueba enabled y llama virtual +0x08.
+
+Corrección de redacción para el checkpoint anterior: FUN_18051b490 es asociación/configuración del sensor con contexto del driver; no es por sí misma la inserción del nodo del árbol. El árbol se modifica dentro de FUN_180506250.
