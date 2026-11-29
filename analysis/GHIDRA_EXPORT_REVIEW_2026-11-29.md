@@ -80,3 +80,24 @@ The teardown code releases callback connection holders before calling the Thread
 2. Decode PE import descriptor/thunk entry corresponding to IAT `0x1805c9608` / external ordinal 0x0e, including DLL and imported name/ordinal.
 3. Export constructor writes and the actual base-subobject vftable/RTTI for `fs::Thread` at worker `+0x28`.
 4. Trace the actual thread creation/start call and any stop flag/event writer before implementing teardown.
+
+
+## 2026-11-29 — Thread base/import follow-up V3
+
+Source: `analysis/ExportThreadBaseV3.txt`; script completed with `V3 export complete`. The log also reports an unrelated stale compile failure for the old `ExportThreadTeardown.java`; V3 itself ran successfully.
+
+### Imported Thread base constructor/destructor
+
+- In `FUN_18051bf60`, the base subobject address `worker+0x28` is passed to IAT slot `0x1805c9600`, whose external symbol is `Thread`. Immediately afterward, the derived `fs::SensorDriverThread` vftable pointer `0x1805cd3d8` is written to `worker+0x28`.
+- The matching base destructor thunk `FUN_18051c820` jumps through IAT `0x1805c9608`, whose external symbol is `~Thread`.
+- This proves that both base constructor and destructor are imported external functions. The V3 output does not identify their supplying DLL or implementation semantics. In particular, the destructor's name alone does not prove join/wait/stop behavior.
+- Constructor then writes owner pointer at `worker+0x38`, argument at `worker+0x40`, and registers the two signal callbacks. No explicit thread-start call appears in the derived constructor body. The imported base constructor could still perform internal work; its implementation must be resolved before concluding no thread is started.
+
+### Adjacent function and ownership helper
+
+- `FUN_18051c840` is not a thread teardown routine. It manipulates a shared-pointer-like member at object offset `+0x18`, compares source/destination pointers, and invokes virtual reference-count disposal/copy operations. Treat it as an ownership assignment helper, not a stop/join implementation.
+- `FUN_18051c830` is the imported `_Mtx_destroy` thunk; its multiple references are mutex cleanup paths and do not identify the Thread destructor behavior.
+
+### Updated next gate
+
+Resolve the external-library association and imported symbol metadata for `Thread` at `0x1805c9600` and `~Thread` at `0x1805c9608`. Then inspect the supplying library or corresponding exported code for constructor/destructor behavior and identify any start/stop/wait methods. Until then, safe thread lifecycle remains unproven.
