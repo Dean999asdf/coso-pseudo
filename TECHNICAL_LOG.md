@@ -112,3 +112,11 @@ Source: `coso.pseudo.part-047`, fetched from the repository; functions and excer
 - We now have direct evidence that the generic FaceShift Sensor API exposes independent RGB, Depth and IR stream toggles, plus scaling/undistortion settings.
 - The next decisive step is to map `fs::MSKinectSensor::vftable`, especially virtual slots `+0x10` and any methods related to start/stop/update/listen; then follow the device-state signal connections.
 - No claim yet that the native Kinect plugin itself starts a listener in any of the functions inspected so far.
+
+## 2026-11-28 — MSKinectSensor destructor and vtable evidence
+
+- `FUN_18050c4b0` is the MSKinectSensor destructor/deleting-destructor path. It reads the auxiliary object at `this[0x54]`, restores `fs::MSKinectSensor::vftable`, frees the two owned buffers at auxiliary offsets `+0x30` and `+0x38`, frees the auxiliary object, then calls `FUN_1805182e0(this)` for base-class cleanup.
+- This independently confirms that the two buffers allocated by `FUN_18050b880` are owned by the MSKinectSensor helper object and are released with the sensor. Their exact pixel semantics are still not established.
+- The inspected functions around `0x18050c0e0–0x18050c590` are mostly copy/destructor and math/geometry helpers; they do not expose the MSKinectSensor virtual method table.
+- The only direct vtable evidence in this chunk is assignment of `fs::MSKinectSensor::vftable` in the constructor `FUN_18050b770` and destructor `FUN_18050c4b0`. The actual vtable slot contents are not present in the extracted pseudocode section, so do not infer the implementation of slot `+0x10` yet.
+- To resolve slots, obtain the Ghidra Listing/data view for the global `fs::MSKinectSensor::vftable` (pointer array and target addresses), or export the vtable/data symbols separately. Then map each target address to its decompiled function.
