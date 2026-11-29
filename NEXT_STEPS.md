@@ -600,3 +600,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 1. Continue using the available split coso.pseudo.part-NNN exports for decompilation evidence.
 2. If the standalone fs-1_MSKinectSensorPlugin.dll.c or original PE is needed for raw .rdata/vtable extraction, locate or add that artifact in a safe research-only location/branch; preserve Release V1.0 and all originals unchanged.
 3. Do not infer raw vtable entries from the pseudocode-only export.
+
+
+## 2026-11-29 — RGBDFrame metadata and calibration follow-up
+
+1. Reverse-engineer fs::CameraParameters<float> field semantics from its constructors, accessors, and call sites. The two source blocks are at sensor-state offsets +0x08 and +0x90; do not assume which is depth or color until corroborated.
+2. Trace the RGBDFrame vtable setters/accessors to establish the exact meaning/order of metadata, timestamp, camera-parameter payloads, depth image and color image.
+3. Determine how Faceshift expects Kinect v2 calibration to be represented. libfreenect2 calibration data must be translated into the proven CameraParameters layout; do not invent a struct from the 0x88-byte size alone.
+4. Keep the current adapter's FaceShiftRgbdPlanes explicitly classified as an intermediate transport object, not a complete FaceShift RGBDFrame.
+5. Registration/remap remains a separate stage unless another call path proves otherwise. The original publication function copies depth and color at their respective dimensions and attaches separate camera-parameter objects.
+6. Once calibration field mapping is proven, add a dedicated calibration conversion type and unit tests before implementing any geometric registration.
