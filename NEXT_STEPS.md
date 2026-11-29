@@ -569,3 +569,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Confirm all source files fetched from the research branch match the local tested copies before using the smoke-test result as a branch validation milestone.
 3. Add the remaining optional listener test build using the user's exact libfreenect2 v0.2.0 include directory; this is still required before trusting Frame format and memory assumptions on their machine.
 4. Keep the corrected color row fixture: for width=1, BGRX row bytes=4 and stride=8, the second row begins at byte offset 8, requiring four padding bytes after row 0.
+
+
+## 2026-11-29 — CMake/CTest validation status
+
+1. The CMake harness now undefines NDEBUG on all test targets so assert-based tests remain active in Release builds; do not remove this setting.
+2. Local mirror validation with GCC 14.2.0 / CMake 3.31.6 passed 3/3 portable tests in Release mode. This is a useful smoke test but not yet a clean checkout verification of the exact remote branch files.
+3. Next perform a clean branch checkout/build and confirm the remote files match the local mirror, then run the optional listener target with the actual libfreenect2 v0.2.0 headers.
