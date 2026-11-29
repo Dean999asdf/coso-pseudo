@@ -540,3 +540,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Keep one shared `TimestampUnwrapper32` for both stream listeners; derive and test synchronization tolerance only after observing paired v0.2.0 timestamp deltas. One tick is documented as approximately 0.1 ms; do not equate legacy Win32 wait timeouts with the pair tolerance.
 5. Continue the ABI and remap blockers: raw FaceShift plugin/interface vtable arrays; consumer and stream identity of the three packed camera remap maps; nested device vtable +0x60 implementation.
 6. Do not claim a native FaceShift plugin build or raise the ~55% estimate until ABI proof, compilation, FaceShift enumeration, both stable streams, and sustained tracking are demonstrated.
+
+
+## 2026-11-29 — Integrate and validate the new RGB-D conversion stage
+
+1. Compile `adapter/tests/FaceShiftPlaneConverterTests.cpp` against the actual repository `FramePairSynchronizer.hpp` in the same target compiler configuration used for the adapter; keep the current sanitizer smoke test recorded as a limited host check only.
+2. Add an integration helper that consumes a `FramePair` and invokes the depth/color converters, but do not assume equal dimensions or perform geometric resampling there.
+3. Validate RGB channel order against a known-good original FaceShift Kinect frame or the downstream RGBDFrame consumer before treating RGB24 as final.
+4. Add tests for infinities, negative zero, padded rows, overflow boundaries, and mismatched depth/color dimensions. Keep depth invalids normalized to zero; never pass NaN/Inf downstream.
+5. After calibration/registration is resolved, add a separate geometry stage to produce FaceShift's required 640x480 outputs and matching camera map. Do not mix geometric resampling into the byte/format conversion helper.
+6. Keep ABI work separate: raw plugin/interface vtables and the concrete RGBDFrame construction/accessor ABI are still required before any FaceShift-facing producer can be written.
