@@ -710,3 +710,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Continue independent FaceShift ABI work: raw `.rdata` vtable arrays/RTTI for plugin interfaces and MSKinectSensor, plus nested device vtable +0x60 target.
 6. Keep the two divergent branches unmerged until their file-level changes have been reconciled deliberately.
 7. Overall estimate remains ~55%; passing portable CI validates only the intermediate RGB-D staging code, not a native plugin or FaceShift integration.
+
+
+## 2026-11-29 — Next work after expanded converter CI
+
+1. Validate the listener against the exact installed libfreenect2 v0.2.0 SDK (include-only compile, then matching-library runtime test); record backend and row-pitch assumptions.
+2. Add listener-specific checks for unsupported Frame types/formats, nonzero status, null data, and shared timestamp clock rollover using the exact SDK definitions.
+3. Investigate the clock-domain assumption: both listener callbacks share one TimestampUnwrapper32, so verify v0.2.0 color/depth timestamps are from the same monotonic 32-bit clock and quantify inter-stream arrival reordering.
+4. Obtain the original plugin/interface and MSKinectSensor raw vtable arrays plus RTTI from Ghidra; current pseudocode export does not contain those pointer arrays.
+5. Keep remap-map stream identity/consumer and CameraParameters semantic layout unresolved until disassembly/call-site evidence identifies them.
+6. Do not claim native plugin implementation, FaceShift enumeration, or tracking until an ABI-compatible Windows build and runtime test exist. Overall planning estimate stays ~55%.
