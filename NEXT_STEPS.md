@@ -505,3 +505,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - `FUN_180523fd0` applies a 3×4 affine transform (matrix + translation) to a 3D point, then calls the previously identified nonlinear projection/distortion function `FUN_180523e50` and a subsequent lookup routine.
 - Important layout caveat: `FUN_180523e50` reads offsets +0xb8..+0xf0, beyond the visible CameraParameters<double> constructor block. Determine containing camera structure/call-site before assigning fields.
 - Next: map the +0x58..+0xb0 transform fields to extrinsics; inspect CameraParameters float/double copy/conversion helpers and locate device vtable +0x60 implementation. Keep all units/directions unguessed.
+
+
+## Camera parameter conversion / resize follow-up — 2026-11-29
+1. Cross-reference callers of FUN_180523ab0 (double → float CameraParameters copy/conversion) and FUN_1805266c0 (camera resize/scale helper) to determine which precision/layout the MS Kinect producer uses.
+2. Map the 13 float parameter slots copied from +0x10..+0x60 and the extended double distortion fields +0xb8..+0xf0 using setter/getter callsites. Do not assign semantic names to unverified slots.
+3. Treat FUN_180523c10 as constructor for an extended double camera object: base CameraParameters<double> plus eight zero-initialized qwords for the distortion model. This resolves the prior apparent out-of-bounds reads in FUN_180523e50.
+4. When adapting to FaceShift 640×480, scale calibration with the same camera-resize convention as FUN_1805266c0, including its half-pixel center adjustment and signed dimension rounding. Resolve DAT_1805cbb30 before reproducing exact arithmetic; do not guess its value.
+5. Continue prioritizing raw .rdata extraction of fs::MSKinectSensor::vftable and the nested device vtable (+0x60 mapping target); these remain the primary native ABI blockers.
