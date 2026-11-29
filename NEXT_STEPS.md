@@ -586,3 +586,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. `FUN_18051cb90` is another queue-removal/cleanup loop, but its caller and lifecycle role are not established.
 6. For the libfreenect2 adapter, enforce a safe explicit shutdown sequence: request stop, wake waits, join worker, disconnect callbacks, drain queued frames/callbacks, then stop/close device and free buffers. Validate against actual FaceShift lifecycle once vtable and callsite evidence is available.
 7. Obtain the raw Thread vtable/destructor target and references to `FUN_18051cb90`; do not claim join-before-destroy based on current pseudo evidence.
+
+
+## 2026-11-29 — Synchronizer mismatch/reacquisition regression coverage
+
+- Re-read `adapter/FramePairSynchronizer.hpp` and its existing test file on branch `work/2026-11-29-remap-sync` before editing.
+- Added focused regression cases to `adapter/tests/FramePairSynchronizerTests.cpp` for both timestamp-order mismatch directions: discard the older pending plane, retain the newer one, then successfully pair it with a newly published counterpart.
+- Added a stale-publication case proving an older timestamp cannot overwrite a newer pending plane, followed by a valid pair check.
+- Commit: `dbdc92c8a0619da312908ab9e11961cb22200669`.
+- This is test-source progress only. The tests have **not** been executed in this session; no compiler result is claimed. The one-pending-plane replacement policy remains a provisional adapter policy, not a proven byte-for-byte reproduction of the original event waiters.
+- No original pseudocode, decompiler export, DLL, or Release V1.0 file was modified. Overall planning estimate remains approximately 55%.
