@@ -821,3 +821,14 @@ Confidence: high that the source implements the stated bounded-copy/synchronizat
 - Source span validation now requires only stride * (height - 1) + visible_row_bytes, because the final source row need not include trailing padding. Owned storage retains a uniform stride and zero-fills unused final-row padding; only visible bytes are read from the source.
 - This is source inspection only. Compilation and unit tests remain outstanding.
 
+
+
+## 2026-11-28 — Synchronizer source correction and first compile/test pass
+
+- Fixed a malformed literal "\\n" that had accidentally been written into the FramePair declaration in the initial header edit. The declaration is now two normal C++ member declarations; commit f73477a.
+- Added adapter/tests/FramePairSynchronizerTests.cpp (commit 6e837e7) covering padded rows with a final source row lacking trailing padding, pair timestamp/tolerance, truncated input, undersized stride, per-stream out-of-order rejection, stale-depth discard, full int64 timestamp endpoint arithmetic, and reset.
+- Ran g++ in C++17 mode with -Wall -Wextra -Wpedantic -Werror and AddressSanitizer + UndefinedBehaviorSanitizer against a local working copy matching the fetched committed header and the test translation unit include layout. The harness passed.
+- Important qualification: this was a Linux g++ host-side test of the standalone primitive, not the Windows/MSVC target build, not a libfreenect2 integration test, and not a FaceShift plugin build. The test harness source is committed; target-specific verification remains open.
+- The first harness attempt failed because the test itself tried to publish an older color timestamp after a newer one, correctly triggering the intended out-of-order guard. The test sequence was corrected to publish a newer depth frame after the stale-depth discard; the corrected harness passed.
+- No original DLL, pseudocode chunks, or Release V1.0 was modified. Overall project estimate remains ~55%.
+
