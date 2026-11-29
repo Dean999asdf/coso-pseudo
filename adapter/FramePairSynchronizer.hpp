@@ -72,8 +72,8 @@ public:
         return publish(Stream::Color, view);
     }
 
-    // Returns a pair only when both streams exist and their timestamps are
-    // within max_delta_. On mismatch, discards the older pending plane.
+    // Returns a pair only when both streams exist and abs(timestamp delta)
+    // is strictly less than max_delta_. On mismatch, discards the older plane.
     std::optional<FramePair> try_take() {
         std::lock_guard<std::mutex> lock(mutex_);
         if (!depth_ || !color_) return std::nullopt;
