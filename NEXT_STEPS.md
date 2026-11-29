@@ -473,3 +473,9 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Depth dimensions are written to sensor state +0x98/+0x9c; color dimensions to +0x10/+0x14. The per-frame producer allocates each image from those fields.
 - Setup also recomputes camera intrinsics/projective mapping, calls nested device vtable +0x60, then outer sensor vtable +0x10 with argument 3. These virtual targets/signatures remain unresolved.
 - Kinect v2's native 512×424 depth and 1920×1080 color do not automatically match the legacy configurable output sizes. Before implementation, determine requested FaceShift modes and design consistent resampling/registration plus camera-parameter updates; do not resize image planes alone.
+
+
+## Pair synchronizer follow-up — 2026-11-29
+- Original pairing loop always waits first on the older-timestamp stream (depth +0x50 vs color +0x58), with 0x33 ms timeout, then falls back to the other stream with 0x11 ms timeout if needed.
+- It accepts a pair only when both ready flags are set and absolute timestamp delta is strictly below global double `DAT_1805cbb70`. The numeric threshold and timestamp units remain unresolved; do not infer the pair tolerance from the Win32 wait timeouts.
+- Each stream's acquisition path copies into FaceShift-owned memory and releases the mapped/device frame before downstream processing. This supports the adapter's copy-and-release ownership model.
