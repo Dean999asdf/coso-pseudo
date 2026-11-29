@@ -60,3 +60,11 @@ Also export raw QWORDs for `0x1805cbcf0`, `0x1805cbd20`, the candidate cluster `
 ## Status
 
 This is a static dump-format and symbol inventory, not a new binary patch or runtime test. No source code, DLL, or Release V1.0 was modified. Overall project estimate remains ~55%.
+
+
+## Additional worker-loop cross-reference — 2026-11-29
+- Both `FUN_18051d7e0` and `FUN_18051d990` execute a stop-byte-controlled loop, wait/pop via queue vtable offset +0x10, execute returned callable via callable vtable offset +0x10, and perform periodic driver/sensor dispatch on timeout.
+- `FUN_18051d500` traverses the sensor registry under mutex and invokes each sensor's virtual slot at vptr+0x08 only when `FUN_18051b540` returns true.
+- `FUN_18051b540` reads nested+0x6D under nested mutex +0xA0. Treat as a gating state byte, not a proven semantic name.
+- These offsets belong to the queue and callable objects, not necessarily the SensorDriverThread vtable. The worker thread's actual virtual run slot still needs raw vtable entries and thread-start xrefs.
+- `fs::Thread::~Thread` at `0x18051c820` is an unresolved jump thunk; signal connections are released before it is called, but join/wakeup semantics remain unknown.
