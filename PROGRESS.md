@@ -523,3 +523,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - `FUN_18051c4c0` constructs the SensorDriver state (`0x130` bytes) and SensorDriverThread (`0x68` bytes) using `FUN_18051c1d0` and `FUN_18051bf60` respectively.
 - The state constructor initializes state +0x48 to 1000; the SensorDriver construction path passes that value to the worker constructor, which stores its fourth visible argument at worker +0x40. Meaning remains provisional until raw parameter/capture flow is resolved.
 - This confirms construction/layout only; no explicit worker start call or safe stop/join has been established. No implementation/build/runtime milestone; overall remains ~55%.
+
+
+## 2026-11-29 — MSKinectSensorDriver signal trace refinement
+- Confirmed legacy driver factory FUN_1804fee90 -> derived constructor FUN_180503a10 -> base SensorDriver constructor FUN_18051c4c0.
+- FUN_180506250 is attributed to MSKinectSensorDriver.cpp:0x52, performs Kinect SDK ordinal enumeration, creates/registers the legacy sensor, and dispatches void() signal +0x50 on successful discovery.
+- Periodic worker loops dispatch the distinct void() signal +0x90. Error/no-device branches dispatch string signal +0x110 with a user-facing status message.
+- The second worker subscription (+0xD0) and actual callback member pointers remain unresolved. No native implementation/build/runtime milestone; estimate remains ~55%.
