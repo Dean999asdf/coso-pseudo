@@ -1,3 +1,4 @@
+//@category FaceShift
 // Export focused worker/thread lifecycle evidence from the current FaceShift PE.
 // Run as a Java GhidraScript in the original FaceShift CodeBrowser program.
 //
