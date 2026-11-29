@@ -1334,3 +1334,12 @@ Implementation correction:
 - This is a source-level correction and test addition only. The test has NOT been compiled or executed in this session; do not report it as passing.
 - No FaceShift ABI, remap geometry, libfreenect2 runtime, or plugin-build milestone changed. No original DLL, source evidence, or Release V1.0 was modified.
 - Next verification: clean-checkout the research branch, inspect the exact updated files, run the portable CMake/CTest suite with assertions enabled, then compare the adapter sources across the two research branches before consolidating work.
+
+
+## 2026-11-29 — First clean CI build and regression corrections
+
+- Added `.github/workflows/adapter-tests.yml` to build and run the portable adapter suite on pushes to the research branch and relevant pull requests. Workflow commit: `e70b3557b97e4ac1e5aa9323faf4d1e1ef249062`.
+- First clean CI build exposed a literal escaped newline in `adapter/tests/FaceShiftRgbdPlanesTests.cpp:34`; corrected it to a real source newline. Commit: `dc4492158198851ab9a568376a6968812d3de870`.
+- The next CI run compiled all three test executables, then correctly rejected an inconsistent extreme-timestamp assertion: the test expected acceptance when the delta equaled the maximum threshold, while the recovered strict contract requires `delta < max_delta`. Adjusted the fixture to test `UINT64_MAX - 1` against a `UINT64_MAX` threshold. Commit: `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d`.
+- Clean GitHub Actions run on commit `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d`: GCC 15.2.0, CMake configure succeeded, all targets built with `-Wall -Wextra -Wpedantic -Werror`, and CTest passed **3/3** portable tests. This is verified host CI only; no Windows/MSVC, libfreenect2 SDK listener, FaceShift ABI, or Kinect runtime validation was performed.
+- The workflow's first two failed runs are retained as useful defect evidence; the latest run is the passing one. No original DLL, Ghidra evidence, or Release V1.0 was modified.
