@@ -545,3 +545,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Each pixel entry is 8 bytes: int16 source x, int16 source y, then four uint8 bilinear weights for the 2x2 neighborhood.
 - Coordinates are clamped to the valid 2x2 sampling range; fractional weights are quantized and corrected to sum to 128.
 - This confirms Faceshift's calibrated remap is a real bilinear resampling stage. The scale constant and exact stream association still need proof. No adapter code changed; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Three remap-generation call sites identified
+
+- FUN_18051b5b0 contains all three external calls to FUN_180526a80 found in part-048.
+- For each 0x210-byte camera record, the remap outputs are stored at +0x1A0, +0x1C0, and +0x1E0. Their camera-parameter inputs originate from blocks beginning at +0x08, +0x90, and +0x118.
+- Three independent parameter/state values are passed into the remap-grid builder, and three flag bits gate generation. This establishes three separately configurable remap paths, but not their semantic stream labels.
+- Overall estimate remains **~55%**. This is reverse-engineering progress; production adapter implementation, plugin ABI, complete calibration mapping, and runtime/hardware validation remain outstanding.
