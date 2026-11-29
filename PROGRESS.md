@@ -449,3 +449,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Verified v0.2.0 depth is 512×424 float millimetres with non-positive/NaN/Inf invalid values; color is 1920×1080 BGRX/RGBX; timestamps are uint32 ticks of approximately 0.1 ms; Frame exposes no row-stride field.
 - Confirmed the CPU depth output and TurboJPEG color output are tightly packed in those specific paths, and returning false from the listener correctly leaves Frame ownership with libfreenect2.
 - Other optional color/depth backends and the user's exact installed build remain unverified. No source code changed, no SDK/MSVC compile or hardware test occurred. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — RGB-D conversion scaffold added
+
+- Added `adapter/FaceShiftPlaneConverter.hpp` for float-mm depth sanitization and BGRX/RGBX-to-RGB24 conversion, plus `adapter/tests/FaceShiftPlaneConverterTests.cpp`.
+- Host C++17 warnings-as-errors + ASan/UBSan smoke test passed using a local shim matching the repository's `OwnedPlane` and `PixelLayout` declarations. This is not a compile against the actual repository header or SDK.
+- Converter is still ABI-independent and not connected to the listener, calibrated registration/remap, or FaceShift RGBDFrame construction.
+- Overall estimate remains **~55%**. No MSVC build, FaceShift load, device enumeration, stream test, or tracking test has occurred.
