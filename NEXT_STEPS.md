@@ -69,3 +69,10 @@
 4. Inspect FUN_18052ad00 and FUN_18052ab60 to identify exact copy/ownership behavior for the depth and color image setters. Confirm whether they retain a shared buffer, copy it, or can leave the corresponding plane empty.
 5. Check whether FUN_180510d40 is called only for the original MS Kinect implementation or is part of a reusable sensor path; do not assume it is the OpenNI2 bridge.
 6. Keep the integration milestone checks: verify freenect2 OpenNI2 device enumeration in NiViewer, then FaceShift enumeration, then both streams and sustained tracking. Do not count reverse-engineering evidence as a runtime pass.
+
+
+## Follow-up tasks — typed image plane semantics
+1. Inspect FUN_180528bf0 to determine the behavior when a null depth/color image is supplied to an accessor setter.
+2. Inspect FUN_1805283f0 and FUN_180528310, plus the virtual update method at accessor slot +0x20, to establish whether image data is copied, shared, or referenced.
+3. Inspect the three dimension/stride arguments passed into FUN_180509460 and FUN_180509370 and map them to Image<float,1> and Image<unsigned_char,3> constructors.
+4. Trace the frame virtual getter +0x40 to the Image<float,1> accessor created by the depth setter. This is the direct route to proving whether the invalid-depth assertion can arise from absent depth image state.
