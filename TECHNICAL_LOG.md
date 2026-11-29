@@ -660,3 +660,22 @@ Source: coso.pseudo.part-047, fetched from the repository's default branch and i
 The plugin ABI investigation is materially narrowed: target the Qt 4.8.6 plugin mechanism and FaceShift SensorPlugin IID/interface, not a guessed export-only C ABI. Before writing the class implementation, recover the complete SensorPlugin interface vtable/method signatures and identify the Qt 4.8.6 x64 MSVC headers/import libraries or compatible exact ABI. Continue separately with the sensor vtable and worker shutdown contract.
 
 No plugin source code, compilation, or runtime validation was completed in this audit. Overall estimate remains ~55%; implementation/build/runtime milestones remain incomplete.
+
+
+## 2026-11-28 — Candidate SensorPlugin driver-factory method
+
+Source: coso.pseudo.part-047, function FUN_1804ff8e0 at 0x1804FF8E0.
+
+Observed behavior:
+- The function accepts a plugin-like object as param_1 and an output shared_ptr-like object as param_2.
+- It queries an object/container at param_1 + 0x68 through FUN_180519c60 using param_3 and param_4.
+- When the lookup returns no object, it constructs an fs::MSKinectSensorDriver shared object through FUN_1804fee90, passing param_1 + 8 as constructor context.
+- It updates/caches shared ownership at plugin offsets +0x68 and +0x70, then copies the selected shared object to the caller's output.
+- FUN_1804fee90 allocates the shared control/object block and invokes FUN_180503a10, the confirmed fs::MSKinectSensorDriver constructor.
+
+Interpretation (high confidence for behavior, not for virtual slot/name):
+- FUN_1804ff8e0 is a strong candidate for the plugin interface method that provides/creates the sensor driver, with caching keyed by the two trailing arguments. The exact C++ method name, parameter types, and vtable slot are not established because the plugin vtable array is not present in the pseudocode export.
+- This connects the Qt FaceShift plugin object directly to the concrete MS Kinect driver construction path: plugin method candidate FUN_1804ff8e0 → shared driver factory FUN_1804fee90 → MSKinectSensorDriver constructor FUN_180503a10 → base SensorDriver/worker FUN_18051c4c0/FUN_18051bf60.
+- Do not implement a guessed method signature. Recover the fs::SensorPlugin vtable and the caller/interface header before defining the replacement class.
+
+No code, build, or runtime test was performed. Overall estimate remains ~55%; implementation and integration are still incomplete.
