@@ -419,3 +419,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - `FUN_180523fd0` applies a 3×4 affine transform before `FUN_180523e50` performs perspective projection and lens distortion.
 - Some distortion reads extend beyond the visible CameraParameters<double> constructor block; containing structure remains to be identified.
 - No ABI/build/hardware milestone; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Camera calibration conversion/resize path refined
+- Identified an explicit double-to-float CameraParameters conversion helper and a camera resize helper that updates focal/principal-point terms and output dimensions with a half-pixel convention.
+- Resolved the apparent distortion-field overread: the double projection path receives an extended camera object initialized as CameraParameters<double> plus eight additional zeroed qwords at +0xb8..+0xf0.
+- This gives a more precise path for transforming calibration alongside the 640×480 output resampling, but callers, field semantics, global half-pixel constant, and device mapping vtable remain unresolved.
+- No plugin ABI proof, real SDK/MSVC build, FaceShift load, or hardware validation completed. Overall planning estimate remains **~55%**.
