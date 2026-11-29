@@ -1182,3 +1182,13 @@ Source: `coso.pseudo.part-047`, function `FUN_18050fb20` at 0x18050fb20.
 - `FUN_18051cb90` contains a separate loop that removes queued nodes, releases their callable/shared ownership, and decrements the pending count under locks. Its exact external caller/lifecycle role is not established by this pseudo slice.
 - Key safety conclusion: destructor order and queue cleanup are visible, but there is no proof yet that thread termination/join happens before queue, signal connections, or sensor state are destroyed. The adapter must explicitly implement stop-request -> wake blocked worker -> join -> disconnect callbacks -> drain/release queued frames and device resources; this is a conservative design requirement, not a claim that FaceShift uses this exact sequence.
 - No code or runtime artifacts changed. No MSVC build, FaceShift load, or hardware test performed. Global planning estimate remains ~55%.
+
+
+## 2026-11-29 — Synchronizer mismatch/reacquisition regression coverage
+
+- Re-read `adapter/FramePairSynchronizer.hpp` and its existing test file on branch `work/2026-11-29-remap-sync` before editing.
+- Added focused regression cases to `adapter/tests/FramePairSynchronizerTests.cpp` for both timestamp-order mismatch directions: discard the older pending plane, retain the newer one, then successfully pair it with a newly published counterpart.
+- Added a stale-publication case proving an older timestamp cannot overwrite a newer pending plane, followed by a valid pair check.
+- Commit: `dbdc92c8a0619da312908ab9e11961cb22200669`.
+- This is test-source progress only. The tests have **not** been executed in this session; no compiler result is claimed. The one-pending-plane replacement policy remains a provisional adapter policy, not a proven byte-for-byte reproduction of the original event waiters.
+- No original pseudocode, decompiler export, DLL, or Release V1.0 file was modified. Overall planning estimate remains approximately 55%.
