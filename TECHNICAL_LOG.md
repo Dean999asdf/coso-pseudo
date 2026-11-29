@@ -1241,3 +1241,20 @@ Implementation correction:
 - This gives a partial semantic layout for the 23-scalar FUN_18050b000 camera record: width/height (probable), 2x3 projection matrix (confirmed by use), three auxiliary floats (unknown), and 3x4 transform (confirmed by use). It is substantially more than the prior raw-offset-only state, but is not yet a complete calibration schema.
 - Important distinction: FUN_18050b320 copies 32 scalar words, while FUN_18050b000 copies the 23-scalar projection/transform object. Keep those layouts separate.
 - No production adapter code changed; no calibration mapping was guessed or committed.
+
+
+## 2026-11-29 — Full intrinsic distortion pipeline identified
+
+- Traced the three helpers composed by FUN_180523c70 (part-048):
+  1. FUN_180525d90 converts pixel coordinates to normalized camera coordinates: x_n=(u-cx)/fx and y_n=(v-cy)/fy, using fx at +0x10, fy at +0x20, cx at +0x18, cy at +0x24.
+  2. FUN_180523ce0 applies a lens-distortion model using the additional coefficient block at +0x68..+0x84.
+  3. FUN_180525d50 converts normalized coordinates back to pixels: u=fx*x/z+cx and v=fy*y/z+cy.
+- FUN_180523ce0 is consistent with a rational Brown-Conrady model:
+  - radial numerator polynomial uses coefficients at +0x68, +0x6C, +0x78;
+  - radial denominator polynomial uses +0x7C, +0x80, +0x84;
+  - tangential terms use +0x70 and +0x74, multiplied by a binary constant DAT_1805ce510 in the cross terms.
+- More explicitly, with r2=x_n^2+y_n^2, radial = (1 + k1*r2 + k2*r2^2 + k3*r2^3)/(1 + k4*r2 + k5*r2^2 + k6*r2^3); x_d = x_n*radial + p2*(r2+x_n^2) + 2*p1*x_n*y_n; y_d = y_n*radial + p1*(r2+y_n^2) + 2*p2*x_n*y_n. Coefficient-to-field assignment above follows the exact expression structure; the value of DAT_1805ce510 has not yet been resolved, so retain it as the observed multiplier rather than hardcoding 2.
+- FUN_180523c70 composes the pixel-to-normalized, distortion, and normalized-to-pixel helpers. FUN_180526df0 iterates over a 2D output grid and calls this composition for every pixel, creating a remap table. This is direct evidence that Faceshift's camera processing includes an explicit per-pixel distortion/remap stage.
+- The 32-scalar FUN_18050b320 copy shape carries the 23-scalar base camera transform/projection record plus the additional distortion coefficient region at +0x68..+0x84 (with the +0x64 gap/padding). The 23-scalar FUN_18050b000 copy intentionally stops before the distortion block. This reconciles the two copy lengths at least structurally.
+- The three values at +0x28..+0x30 in the base record remain unused by these projection/distortion helpers; do not assign semantics yet.
+- This is a major step toward the correct calibration model, but we still need to establish which stream record supplies which camera, coordinate frame conventions, exact constants, and how the remap table is consumed downstream. No production adapter code changed.
