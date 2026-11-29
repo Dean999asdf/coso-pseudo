@@ -315,3 +315,10 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - Identified three metadata string storage members and two pointer-adjustment candidates (+0x28 and +0x48); their exact interface/vtable roles remain unresolved.
 - The complete plugin vtable arrays are not present in parts 047–052. Next step is a Ghidra Listing/Data export of the arrays and RTTI, not guessing virtual slots from pseudocode.
 - No code written, compiled, or runtime-tested. Overall planning estimate remains ~55%.
+
+
+## Architecture and progress correction — 2026-11-28
+- The older section above that describes an OpenNI2 end-to-end target and estimates 35% is historical and superseded. The authoritative target is **Kinect v2 → libfreenect2 → native FaceShift sensor plugin → original FaceShift RGB-D processing**. OpenNI2 and Unity are out of scope.
+- Current planning estimate remains **~55%**, not a verified implementation-completion percentage. Hardware/libfreenect2 capture is reported working in Protonect; substantial original plugin reverse-engineering is complete; native adapter implementation, FaceShift-loadable build, and runtime integration remain unstarted/unverified.
+- New reverse-engineering finding: original SDK selector 4 maps to the depth buffer at helper +0x30 (16-bit samples converted to `Image<float,1>`); selector 1 maps to the color buffer at +0x38 (four-byte source pixels converted to `Image<unsigned_char,3>`). Evidence is the cross-reference of `FUN_18050f000`, `FUN_18050b880`, and `FUN_180510d40` in `coso.pseudo.part-047`.
+- No source implementation, compilation, FaceShift load, or runtime tracking test was performed in this session.
