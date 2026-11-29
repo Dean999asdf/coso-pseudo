@@ -25,8 +25,8 @@ enum class PixelLayout : std::uint8_t {
     GrayU8,
     RGB24,
     BGR24,
-    RGBA32,
-    BGRA32
+    RGBX32,
+    BGRX32
 };
 
 struct PlaneView {
