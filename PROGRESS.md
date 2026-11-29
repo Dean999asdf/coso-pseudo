@@ -365,3 +365,10 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - The adapter currently stages/copies raw planes only. The FaceShift-compatible conversion stage (float-mm depth to the original uint16 encoding, channel-order normalization, calibration/registration, and image/accessor integration) is not implemented.
 - Revised milestone 5 wording: “native adapter scaffold partially implemented; target SDK/toolchain compile and FaceShift producer integration remain outstanding.” Overall planning estimate remains ~55%; no percentage increase is warranted.
 - New reverse-engineering evidence: legacy selector 4 maps to the depth-associated buffer +0x30 and selector 1 to the color-associated buffer +0x38; RGBDFrame setters retain shared image ownership through RAMAccessor objects and clear the accessor when passed null.
+
+
+## Sensor update dispatch investigation — 2026-11-28
+- Confirmed call-site: `FUN_18051d500` invokes virtual slot +0x08 on each active sensor.
+- Strong candidate implementation: `FUN_180510d40(this)`, whose signature has only `this` and whose behavior is the complete per-frame RGB-D acquisition, conversion, RGBDFrame construction and synchronous processing submission. Still not a proven slot mapping without the raw `fs::MSKinectSensor::vftable` QWORD array from `.rdata`.
+- Confirmed sensor helper storage: `FUN_18050b770` installs the sensor vftable and stores a 0x68-byte helper at +0x2a0; `FUN_18050c4b0` frees helper buffers at +0x30/+0x38 and performs remaining cleanup.
+- Keep overall estimate at ~55%. This is stronger reverse-engineering evidence, but no vtable dump, SDK/MSVC build, plugin load or hardware run has occurred.
