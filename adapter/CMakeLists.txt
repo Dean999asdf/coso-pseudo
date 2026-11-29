@@ -23,6 +23,8 @@ endfunction()
 
 coso_add_test(frame_pair_synchronizer_tests
     tests/FramePairSynchronizerTests.cpp)
+coso_add_test(timestamp_unwrapper32_tests
+    tests/TimestampUnwrapper32Tests.cpp)
 coso_add_test(faceshift_plane_converter_tests
     tests/FaceShiftPlaneConverterTests.cpp)
 coso_add_test(faceshift_rgbd_planes_tests
