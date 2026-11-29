@@ -1414,3 +1414,28 @@ Adapter implication:
 Confidence: high for horizontal mirroring, 16-bit shift, 4-to-3-byte channel permutation and output image types; unresolved for source color FOURCC, depth units/validity and calibration.
 
 No implementation, compilation or runtime test occurred. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — SensorDriverThread construction and worker callback evidence
+
+Source: current `coso.pseudo.part-048`, blob SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; inspected complete decompilations at `0x18051bf60`, `0x18051c1d0`, `0x18051c4c0`, `0x18051c600`, `0x18051c6b0`, `0x18051c7b0`, `0x18051d7e0`, `0x18051d990`, and `0x18051d500`.
+
+Confirmed from code:
+1. `FUN_18051c4c0` constructs a `fs::SensorDriver` object. It allocates a 0x130-byte state object via `FUN_18051c1d0` and a 0x68-byte worker object via `FUN_18051bf60`; the worker receives the driver pointer, a second constructor argument, and the state field at driver-state +0x48.
+2. `FUN_18051bf60` constructs the `fs::Thread` base at worker +0x28 and then writes `fs::SensorDriverThread::vftable` at that same subobject. It stores the owning SensorDriver pointer at worker +0x38 and a 32-bit argument at +0x40.
+3. The worker constructor creates two Boost.Signals2 callback/connection objects using callable labels `LAB_18051d9f0` and `LAB_18051da00`, and connects them through `FUN_18051cdb0` and `FUN_18051ce20` into worker members +0x48 and +0x58. This establishes two signal subscriptions/callback closures, but their exact semantic event names and actual machine-code bodies are not in this pseudocode export.
+4. `FUN_18051c600` releases the two stored shared-pointer/callback members at worker offsets +0x60 and +0x50, then calls `fs::Thread::~Thread` on the Thread subobject at +0x28. The SensorDriver destructor `FUN_18051c7b0` destroys/deletes worker first, then destroys/deletes the 0x130-byte state object.
+5. `FUN_18051c1d0` initializes seven no-argument Boost.Signals2 signals at state offsets +0x50, +0x70, +0x90, +0xb0, +0xd0, +0xf0, and one string-argument signal at +0x110. The worker callback connections are associated with signal-connection helper calls but this decompilation alone does not map each signal member to an event label.
+6. `FUN_18051d7e0` and `FUN_18051d990` are two distinct worker-loop bodies. Both repeatedly inspect a stop/state byte at nested object +0x21, wait/pop through a queue-like vtable slot +0x10, execute callable slot +0x10 and cleanup slot +0x20, dispatch a Boost.Signals2 signal via `FUN_1805049e0` on a zero result, and invoke periodic sensor registry dispatch `FUN_18051d500`. Similarity is confirmed; which concrete vtable slot selects which loop still requires the raw SensorDriverThread vtable and thread-start callsite.
+7. `FUN_18051c820` is exported as a destructor thunk that Ghidra cannot decompile beyond an unresolved indirect jump. The actual Thread destructor implementation, stop-byte mutation, wakeup, and join semantics remain unproven.
+
+Important limitation:
+- The two `LAB_18051d9f0` / `LAB_18051da00` callback labels are closure callables passed into Boost bind machinery, not evidence that their address is the worker run() virtual slot. Do not conflate callback closures with Thread::run.
+- No vtable raw slots, thread launch callsite, join/wakeup proof, code implementation, build, or runtime test was recovered in this pass.
+
+Next evidence needed from Ghidra:
+- Run `ExportMsvcRttiVtables.py` and `ExportWorkerLifecycle.py` on the original loaded program and provide the full console output. For the lifecycle exporter, ensure target `0x18051c820` resolves to the actual thunk plus inspect its jump destination; add the containing function and xrefs for the Thread start/join/stop methods discovered from the Thread vtable.
+- Export the full raw QWORD table for the TypeDescriptor-associated `fs::SensorDriverThread` and `fs::Thread` vtables, including COL/CHD/BCA, then correlate constructor xrefs.
+- Trace the caller of Thread start and all writes to nested stop byte +0x21; identify any event/condition-variable signal and wait/join path.
+
+No source implementation, compilation, plugin load, or runtime test occurred. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
