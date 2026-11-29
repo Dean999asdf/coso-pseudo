@@ -382,3 +382,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Confirmed the original Kinect frame's depth and color accessor locations within the allocated CameraData object: depth +0x60 and color +0xe8. A third accessor at +0x170 exists but remains semantically unidentified and is not populated by the inspected Kinect producer.
 - This narrows the data-plane integration target to the two streams already used by the original Kinect producer; it does not solve the public frame ABI, sensor vtable, plugin factory contract, or native build.
 - Overall planning estimate remains **~55%**. No source code, compiler, FaceShift load, or hardware validation milestone was completed.
+
+
+## 2026-11-29 — Independent legacy stream resolution modes identified
+- The original sensor's deferred setup maps two separate mode settings to 80×60, 320×240, 640×480, or 1280×960; depth and color dimensions are stored independently and used by the per-frame image constructors.
+- This exposes a new Kinect v2 integration constraint: native libfreenect2 sizes (512×424 depth, 1920×1080 color) may not match FaceShift's configured output modes. Any scaling/registration must keep camera intrinsics and mapping data consistent.
+- No native conversion, ABI proof, compilation, FaceShift load, or hardware validation was completed. Overall estimate remains **~55%**.
