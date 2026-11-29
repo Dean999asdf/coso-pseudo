@@ -604,3 +604,27 @@ Se localizó la construcción de fs::MSKinectSensorDriver en part-047:
 - La tabla vtable sigue sin exportarse como array en estos pseudocódigos. El constructor solo evidencia el puntero simbólico instalado, no sus entradas ni la dirección exacta del método update.
 
 Cadena de objetos con evidencia ahora: fábrica shared_ptr FUN_1804fee90 → constructor derivado FUN_180503a10 → constructor base SensorDriver FUN_18051c4c0 / worker FUN_18051bf60 → árbol de sensores poblado por FUN_180506250 → MSKinectSensor FUN_18050b770 → polling virtual +0x08 por FUN_18051d500.
+
+
+## Continuación de auditoría de exports — fragments 049–052 (2026-11-28)
+
+Se reanudó el análisis desde el checkpoint de driver/sensor Kinect y se inspeccionaron directamente desde GitHub los archivos `coso.pseudo.part-049` a `coso.pseudo.part-052` (rama `main`).
+
+### Resultado verificable
+
+- Los cuatro fragmentos fueron descargados y examinados por búsqueda textual de `fs::MSKinectSensor`, `fs::SensorDriverThread`, `FUN_180510d40`, `FUN_18050fac0`, `LAB_18051d9f0` y nombres de vtable.
+- No se encontró en esos fragmentos el array de punteros de `fs::MSKinectSensor::vftable` ni el de `fs::SensorDriverThread::vftable`; tampoco aparecieron nuevos cuerpos de las funciones Kinect/lifecycle buscadas. La ausencia se limita a estos exports de pseudocódigo y no demuestra que las tablas no existan en el binario.
+- En `part-052` sí aparece `Unwind_1805c1c2c`, que llama a `fs::Thread::~Thread((Thread *)(*(longlong *)(param_2 + 0xe0) + 0x28))`. Es una ruta de unwind que referencia el destructor, no su implementación. No aporta evidencia para afirmar join, detach, stop o wake.
+- Por tanto, el bloqueo probatorio continúa siendo la extracción desde Ghidra de .rdata/RTTI/Listing (punteros de vtable y referencias cruzadas), no más lectura de estos mismos pseudocódigos.
+
+### Decisión técnica
+
+No se asignan slots virtuales por orden de funciones ni se inventa el destino del slot +0x08. `FUN_180510d40` sigue siendo candidato de alta confianza para el update del sensor por su comportamiento, pero la equivalencia con `fs::MSKinectSensor::vftable[1]` continúa sin confirmación directa. Tampoco se diseña el teardown del adaptador suponiendo join del thread original.
+
+### Estado de implementación
+
+Esta tanda fue solo auditoría de evidencia disponible. No se modificó código del plugin, no se compiló nada y no se ejecutó una prueba runtime. No se tocaron los binarios originales, el Release V1.0 ni la instalación funcional de libfreenect2/Protonect. Estimación global conservada en ~55% según el checkpoint autoritativo; no se suma progreso de implementación por inspeccionar pseudocódigo.
+
+### Próxima acción mínima
+
+Obtener de Ghidra, en export separado y pequeño: (1) las entradas iniciales de `fs::MSKinectSensor::vftable`; (2) las entradas de `fs::SensorDriverThread::vftable`; (3) referencias cruzadas al constructor `FUN_18050b770` y a `FUN_180503a10`; (4) Listing/código de `fs::Thread::~Thread` y su dispatch de start/stop. Con esos datos se puede cerrar el mapa virtual/lifecycle y pasar al contrato de integración sin adivinar.
