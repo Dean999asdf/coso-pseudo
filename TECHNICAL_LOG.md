@@ -448,3 +448,15 @@ Source: `coso.pseudo.part-048` (`FUN_18051bf60`, `FUN_18051d3c0`, `FUN_18051cdb0
 - This narrows the thread lifecycle investigation: SensorDriver owns at least two signal-connected zero-argument callback pathways, one definitely a `void()` member callback. It does not yet prove which one starts, stops, or wakes the worker.
 - `FUN_18051d460` is a move/copy helper for the type-erased callable storage; it is not a business-logic callback.
 - Confidence: high for callable type and signal offsets; unresolved for exact member target, second callable type, signal emission sites, and thread start/stop semantics. No implementation/build/runtime test; estimate remains ~55%.
+
+
+## 2026-11-28 — Worker timing and signal connections refined
+
+Source: `coso.pseudo.part-048` (`FUN_18051c4c0`, `FUN_18051c1d0`, `FUN_18051bf60`, `FUN_18051d7e0`, `FUN_18051d990`, `FUN_18051c600`, `FUN_18051c7b0`).
+
+- `FUN_18051c4c0` constructs `fs::SensorDriver` state (0x130 bytes) and a `fs::SensorDriverThread` object (0x68 bytes), passing the driver owner and the state field at offset +0x48 into the thread constructor.
+- `FUN_18051c1d0` sets state +0x48 to integer 1000 and +0x4c to its constructor argument. The worker constructor stores its fourth argument at worker +0x40; both candidate worker loops pass that value as the queue wait parameter. Thus 1000 is the configured queue wait interval supplied to the worker. Its time unit/precise wait API semantics are not yet independently established.
+- Each worker loop attempts a timed queue wait/dequeue through queue virtual slot +0x10. When no item is obtained, it invokes `FUN_1805049e0` on driver-state +0xa0 and then calls `FUN_18051d500` while stop-state remains false. The exact meaning of the call at +0xa0 is unresolved; it may be a wake/notification primitive, but do not label it without the target object's type.
+- Constructor connects two callable objects to state signals +0x50 and +0xd0 through `FUN_18051cdb0` and `FUN_18051ce20`. State constructor initializes several additional signals at +0x70,+0x90,+0xb0,+0xf0, plus a string-argument signal at +0x110. This confirms +0x50/+0xd0 are two members of a larger signal set; their semantic names are not recoverable from offsets alone.
+- `FUN_18051c600` releases two shared/callable fields then invokes `fs::Thread::~Thread`. `FUN_18051c7b0` destroys the worker object before driver state. No explicit join/stop call is visible in these wrapper functions; the behavior of `fs::Thread::~Thread` must be inspected before designing teardown guarantees.
+- No thunk body/member pointer target, signal emission site, actual worker vtable mapping, or queue producer path has been resolved. No native bridge implementation/build/runtime test. Estimate remains ~55%.
