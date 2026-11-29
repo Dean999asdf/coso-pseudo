@@ -1123,3 +1123,17 @@ Source: `coso.pseudo.part-048`, function `FUN_180526b40` at 0x180526b40 (full bo
 - 8-byte size, field offsets, clamping of integer base coordinates, and weight storage order: high confidence (direct stores in decompiled body).
 - Exact fraction upper bound, weight scale, rounding offset, target sum, and the consumer's interpretation of the entry: unresolved.
 - This generic remap function's use by the MS Kinect sensor path is still unproven.
+
+
+## 2026-11-29 — Camera-record map slots and stream-index guard
+
+Additional direct inspection of `FUN_18051b5b0` and its immediately following function `FUN_18051bab0` in `coso.pseudo.part-048`.
+
+- `FUN_18051b5b0(param_1, flags)` iterates a vector of camera records whose element stride is 0x210 bytes; the vector count is computed from (end-begin)/0x210.
+- Three flag bits independently enable map rebuilds: bit 0 tests `param_1+0x150`, bit 1 tests `param_1+0x170`, and bit 2 tests `param_1+0x190` (decimal 400).
+- The three output map objects are written at per-record offsets +0x1a0, +0x1c0, and +0x1e0 respectively.
+- The corresponding camera-parameter sources are based at per-record offsets +0x10, +0x90, and +0x118. The first source is copied/normalized via a CameraParameters<float> vtable object; the second and third use `FUN_18050b320` to construct/convert parameter objects before calling `FUN_180526a80`.
+- The target map dimensions/scale are obtained from `FUN_180521bb0` on three different state offsets: `param_1+0x90`, `param_1+0xd0`, and `param_1+0x110`.
+- This proves three separately configured map pipelines exist per camera record. It does not identify their semantic stream names (RGB/depth/IR/etc.) or prove that this is the MS Kinect device's active path.
+- Immediately following `FUN_18051b5b0`, `FUN_18051bab0(param_1,index)` locks the camera-record container and checks that index is nonnegative and less than the record count. It logs "stream index out of bounds for camera" and returns false when invalid. This is a bounds validator, not evidence of a direct caller relationship to `FUN_18051b5b0`.
+- No ABI, plugin source, original decompiler files, or Release V1.0 artifacts were modified.
