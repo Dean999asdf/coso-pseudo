@@ -540,3 +540,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Trace the caller chain of `FUN_18051b5b0` and its three map slots (+0x1a0, +0x1c0, +0x1e0 within each 0x210-byte camera record) to identify stream/camera roles and determine whether this is on the MS Kinect path.
 4. Only after those checks, implement an independently tested remap generator or adapt libfreenect2 registration; do not replace Kinect's factory calibration with FaceShift's generic camera map.
 5. Continue ABI reconstruction in parallel: obtain exact .rdata RTTI/vftable pointer arrays for the plugin and sensor classes. No virtual method signatures are to be guessed.
+
+
+## 2026-11-29 — Camera-record map-slot follow-up
+
+1. Identify the owner/class of `FUN_18051b5b0` using constructor/destructor references and RTTI; map its state offsets (+0x90/+0xd0/+0x110 and +0x150/+0x170/+0x190) to named members only when corroborated.
+2. Locate call sites of `FUN_18051b5b0` and decode the flag values to determine when each of the three map pipelines is rebuilt.
+3. Trace the three camera-parameter records and map consumers to identify stream roles; do not label them RGB/depth/IR based only on their count.
+4. Recover the remap quantization globals and exact map consumer before implementing byte-identical interpolation.
