@@ -992,3 +992,15 @@ Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; 
 - Both acquire routines wait on per-stream Win32 events, acquire a device frame through nested device vtable +0x48, obtain a mapped buffer through a helper accessor, copy the frame bytes into FaceShift-owned buffers, record the frame timestamp, release the mapped buffer, and release the device frame through nested device vtable +0x50. Depth and color use distinct buffer/event/timestamp slots.
 - This validates the intended synchronizer behavior at a high level (independent latest frames, timestamp gating, owned copies, and release before downstream processing). Our adapter's timestamp threshold must be calibrated to the units/value of `DAT_1805cbb70`; that global's initializer/value is not present in the inspected function excerpt, so no numeric tolerance should be hardcoded from the legacy wait timeouts.
 - No SDK/MSVC/FaceShift build or hardware run performed. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Default legacy Kinect output modes recovered
+
+Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; exact decompilation of `FUN_18050b770`, `FUN_18050b880`, and `FUN_18050f000`.
+
+- `FUN_18050b880` initializes both independent mode selectors to integer 2: helper +0x28 (depth selector) and +0x2c (color selector). The mode table maps selector 2 to 640×480 for each stream.
+- Therefore the original MS Kinect sensor's constructor defaults are 640×480 depth and 640×480 color, even though the supported selector table also includes 80×60, 320×240, and 1280×960.
+- The helper allocates the depth staging buffer as 2 bytes/pixel and color staging buffer as 4 bytes/pixel at these selected dimensions. This matches the downstream legacy conversion: uint16 depth values shifted right by 3 into FaceShift float-mm images, and four-byte color pixels converted to three channels.
+- `FUN_18050f000` later starts the configured streams using selectors 4 (depth) and 1 (color), resets timestamps, configures the device, and marks deferred camera setup pending. These selectors remain wrapper/device API identifiers, not the mode numbers above.
+- Major integration implication: initial compatibility target should reproduce 640×480 output planes, not expose libfreenect2's native 512×424 and 1920×1080 dimensions directly. Depth resampling must preserve millimetre values and invalid-pixel semantics; color scaling and depth-to-color registration must follow the camera model/calibration. Do not infer that independent resize to 640×480 alone provides geometric registration.
+- This recovers constructor defaults but does not establish whether users can change modes at runtime or which exact registration algorithm the original plugin uses. No code/build/runtime test performed; overall estimate remains ~55%.
