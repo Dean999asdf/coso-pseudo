@@ -360,3 +360,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Keep exact SDK enum labels, color channel/FOURCC identity, depth units/calibration, and stream dimensions to be verified from device-interface documentation or runtime logs.
 4. Use this source-to-plane mapping when designing the libfreenect2 adapter: depth must populate the frame's depth plane and color must populate its RGB plane, with explicit dimension/stride/lifetime handling.
 5. Do not raise the overall estimate until native adapter code is written, compiled, loaded by FaceShift, and both streams are validated.
+
+
+## Event-driven acquisition and per-stream frame ownership (2026-11-28)
+1. Map depth acquisition helper fields: event +0x18, stream handle +0x08, destination buffer +0x30, ready flag +0x40, metadata/timestamp +0x44/+0x50.
+2. Map color acquisition helper fields: event +0x20, stream handle +0x10, destination buffer +0x38, ready flag +0x41, metadata/timestamp +0x48/+0x58.
+3. Verify actual byte counts, row strides, pixel formats, and depth units from the frame-interface methods called at vtable +0x28/+0x38 and from the metadata outputs. Do not assume tightly packed buffers.
+4. For the libfreenect2 adapter, preserve independent depth/color readiness and timestamps, copy or retain frame data with explicit ownership, and synchronize into the FaceShift frame only when the original producer's readiness conditions are satisfied.
+5. Obtain Ghidra `.rdata` pointer arrays and XREFs to resolve the device interface slots (+0x28, +0x38, +0x48, +0x50, +0x60), `fs::MSKinectSensor::vftable` slot +0x08, and sensor slot +0x10.
+6. Do not increase the overall ~55% estimate before adapter implementation, compilation, FaceShift loading, and runtime validation.
