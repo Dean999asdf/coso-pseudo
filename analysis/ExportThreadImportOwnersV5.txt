@@ -1,0 +1,37 @@
+ExportThreadImportOwnersV5.java> Running...
+=== FaceShift Thread import owner lookup V5 ===
+Program: fs-1_MSKinectSensorPlugin.dll
+
+===== Thread (EXTERNAL:0000000d) =====
+Address: EXTERNAL:0000000d
+Symbols at address: 1
+Symbol: Thread
+  class: ghidra.program.database.symbol.FunctionSymbol
+  symbol type: Function
+  namespace: FS-1_COMMON.DLL::fs::Thread
+  ExternalLocation class: ghidra.program.database.external.ExternalLocationDB
+  getLibraryName = FS-1_COMMON.DLL
+  getLabel = Thread
+  getOriginalImportedName = ??0Thread@fs@@QEAA@XZ
+  getExternalSpaceAddress = EXTERNAL:0000000d
+  getAddress = 0064075a
+  isFunction = true
+  getParentNameSpace = FS-1_COMMON.DLL::fs::Thread (GhidraClass)
+
+===== ~Thread (EXTERNAL:0000000e) =====
+Address: EXTERNAL:0000000e
+Symbols at address: 1
+Symbol: ~Thread
+  class: ghidra.program.database.symbol.FunctionSymbol
+  symbol type: Function
+  namespace: FS-1_COMMON.DLL::fs::Thread
+  ExternalLocation class: ghidra.program.database.external.ExternalLocationDB
+  getLibraryName = FS-1_COMMON.DLL
+  getLabel = ~Thread
+  getOriginalImportedName = ??1Thread@fs@@UEAA@XZ
+  getExternalSpaceAddress = EXTERNAL:0000000e
+  getAddress = 00640772
+  isFunction = true
+  getParentNameSpace = FS-1_COMMON.DLL::fs::Thread (GhidraClass)
+=== V5 export complete ===
+ExportThreadImportOwnersV5.java> Finished!
