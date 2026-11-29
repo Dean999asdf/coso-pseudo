@@ -485,3 +485,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Original MS Kinect sensor helper constructor initializes both depth and color mode selectors to 2, which maps to **640×480** for both streams.
 - The initial implementation target is therefore FaceShift-compatible 640×480 depth and 640×480 color, not libfreenect2 native dimensions. Resampling/registration must preserve depth units, invalid values, and camera intrinsics; independent image scaling is not sufficient proof of registration.
 - Legacy staging buffers use 2 bytes/pixel for depth and 4 bytes/pixel for color at the selected mode. These are intermediate legacy formats, not necessarily the best internal representation for the new adapter.
+
+
+## Calibration pipeline follow-up — 2026-11-29
+- Deferred setup computes camera-parameter values from mode dimensions and global calibration constants, samples a 3D grid at Z=600/800/1000 mm, and calls nested device vtable +0x60 for each sample before packaging mapping data.
+- Helper `FUN_1805128f0` is a 3×3 matrix inverse (cofactor/determinant form). The map path therefore contains actual geometric transform math, not merely width/height conversion.
+- Exact slot +0x60 ABI, mapping direction/units, global constant values, and package semantics remain unresolved. Next: identify the device vtable target and compare its mapping with libfreenect2 registration.
+- Kinect v2 integration must use calibrated registration then resample to legacy 640×480 modes; do not independently resize depth and color.
