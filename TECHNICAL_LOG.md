@@ -1147,3 +1147,13 @@ Sources inspected directly through the GitHub connector at upstream release comm
 - This supports using one shared TimestampUnwrapper32 instance for both color and depth callbacks, rather than independent unwrap states or host callback-arrival times. The existing adapter comment requiring one shared instance is directionally correct.
 - Exact tick duration, timestamp source generation, wrap/reset behavior at device restart, and the numeric FaceShift tolerance DAT_1805cbb70 remain unresolved. Keep tolerance configurable in raw device ticks; do not convert to milliseconds or choose a hard-coded threshold until packet timestamp production and the original threshold are recovered.
 - No plugin source or binary changed in this investigation. This is upstream source inspection, not a live Kinect timestamp capture or Windows integration test.
+
+
+## 2026-11-29 — Ghidra full-dump RTTI inventory recovered
+
+- Recovered the complete `faceshift_ghidra_dump.txt` blob from GitHub by SHA after `fetch_file` returned an empty content field. The blob is non-empty (5,386,553 characters); the prior empty response was a connector retrieval issue, not an empty repository file.
+- The `.rdata` TypeDescriptor inventory explicitly contains `fs::MSKinectSensorPlugin`, `fs::SensorPluginInterface`, `fs::SensorPlugin`, `fs::MSKinectSensorDriver`, `fs::SensorDriver`, `fs::MSKinectSensor`, `fs::Sensor`, `fs::IRGBDFrame`, `fs::SensorCalibration`, `fs::SensorDriverThread`, and `fs::Thread`. It also identifies `fs::BlockingQueue<pair<shared_ptr<fs::Sensor>, function<void()>>>` and its `QueueInterface` base type.
+- This independently confirms the named C++ runtime types participating in the plugin/driver/sensor/worker architecture and the queue payload type. It does **not**, by itself, establish inheritance offsets, vtable slot order, thread entry point, or stop/join behavior; TypeDescriptors are not Complete Object Locators or vtable contents.
+- The dump's `SYMBOLS` section lists many vftable and vftable_meta_ptr locations, but the first pass has not yet mapped those addresses to the relevant RTTI Complete Object Locator records and QWORD function arrays. Avoid assigning a specific vtable to SensorDriverThread or Thread until those references are correlated.
+- New immediate task: correlate the RTTI TypeDescriptor addresses above with x64 MSVC RTTI structures (Complete Object Locator / Class Hierarchy Descriptor / Base Class Array) and the vftable_meta_ptr entries; then extract only the relevant vtable QWORDs and resolve worker dispatch. Continue to treat thread shutdown as unproven.
+- No source implementation, binary, build, FaceShift load, or Kinect runtime milestone changed. Overall estimate remains ~55%.
