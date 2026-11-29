@@ -372,3 +372,7 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - Strong candidate implementation: `FUN_180510d40(this)`, whose signature has only `this` and whose behavior is the complete per-frame RGB-D acquisition, conversion, RGBDFrame construction and synchronous processing submission. Still not a proven slot mapping without the raw `fs::MSKinectSensor::vftable` QWORD array from `.rdata`.
 - Confirmed sensor helper storage: `FUN_18050b770` installs the sensor vftable and stores a 0x68-byte helper at +0x2a0; `FUN_18050c4b0` frees helper buffers at +0x30/+0x38 and performs remaining cleanup.
 - Keep overall estimate at ~55%. This is stronger reverse-engineering evidence, but no vtable dump, SDK/MSVC build, plugin load or hardware run has occurred.
+
+
+### Clarification: preferred depth conversion path (2026-11-28)
+The earlier scaffold bullet listing “float-mm depth to the original uint16 encoding” describes an unimplemented compatibility idea, not the preferred implementation. Current preferred design is direct float-mm -> `fs::two_d::Image<float,1>` after calibration/range verification, with explicit invalid-pixel sanitization. The uint16 intermediate/shift path is unnecessary if the native producer constructs the downstream float image directly.
