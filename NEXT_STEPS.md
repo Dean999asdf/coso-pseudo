@@ -816,3 +816,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Recover the array owner at base +0x200, its per-sensor FrameCombiner instances (stride 0x210), and the caller-supplied tolerance.
 3. Trace the image queue at context +0x28 separately from the per-sensor FrameCombiner array. Recover the shared payload copied/enqueued and the batch counter/limit at owner +0x88/+0x8C.
 4. Identify the dispatcher object at context +0x18 and the semantics/threading of its virtual +0x18 callback submission.
+
+
+## 2026-11-29 — FrameCombiner construction and tolerance source
+
+1. Inspect raw data at DAT_1805cbb80 (including storage width and float interpretation). It is passed from legacy sensor startup through FUN_180517a50 → FUN_180515830 → FUN_180522520 → FUN_180522570, where it is stored at combiner +0xC4 and later read as a float by FUN_180522f80. Do not assign units until the timestamp source's units are established.
+2. Trace all callers of FUN_180517a50 to determine whether the same tolerance constant is used for every sensor mode and whether there are other construction paths.
+3. Inspect FUN_180522c60 and the pop/erase helpers called by FUN_180522f80 to identify how matching frames are removed from per-stream histories and delivered from the combined queue at +0x90.
+4. Preserve the confirmed ownership rule: FUN_180522dc0 copies a shared pointer into a ring/deque slot and increments its control-block reference count. Do not replace this with raw-pointer ownership in a future adapter.
+5. Keep the global progress estimate at ~55%; this is improved reverse-engineering evidence only, not a plugin implementation or runtime milestone.
