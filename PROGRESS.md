@@ -201,3 +201,12 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - El worker invoca esa rutina en el camino sin item tras el timed dequeue; no mapearla todavía a una primitive de wake-up en libfreenect2.
 - `fs::Thread::~Thread` está representado por un thunk de jumptable no recuperada en el pseudocódigo disponible. Stop/join/detach no demostrados.
 - No hay código del bridge, build ni pruebas de runtime. Estimación global se mantiene ~55%.
+
+## 2026-11-28 — Boost.Signals2 dispatch identificado
+
+- `FUN_18051c1d0` inicializa múltiples objetos `boost::signals2::signal<void()>` en el driver state, incluyendo +0x50, +0x70, +0x90, +0xb0, +0xd0 y +0xf0. El signal de +0x90 guarda su shared implementation pointer en +0xa0.
+- Los loops de worker llaman `FUN_1805049e0(state +0xa0)` en el camino sin item: alta confianza de que emiten la señal +0x90 y despachan sus slots.
+- `FUN_180506250` emite la señal +0x50 vía su implementation pointer en +0x60 al registrar/actualizar el sensor conectado.
+- Corrección: el análisis anterior que clasificaba `FUN_1805049e0` como árbol/registro de sensores era erróneo; el árbol visible es la estructura interna de conexiones/slots de Boost.Signals2.
+- `FUN_18051bf60` conecta callbacks a +0x50 y +0xd0; falta localizar subscribers de +0x90.
+- No hay bridge nativo, build ni prueba runtime; progreso global se mantiene ~55%.
