@@ -1,3 +1,4 @@
+//@category FaceShift
 // Export candidate x64 MSVC vftables and RTTI records from the current FaceShift PE.
 // Run as a Java GhidraScript in the original FaceShift CodeBrowser program.
 //
