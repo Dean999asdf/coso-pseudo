@@ -71,6 +71,44 @@ int main() {
     assert(sync.publish_depth(depth));
     assert(sync.try_take());
 
+    // Repeated mismatch/reacquisition: when depth is older, keep color and
+    // pair it with the next depth publication inside the strict window.
+    sync.reset();
+    depth.timestamp = 400;
+    color.timestamp = 410;
+    assert(sync.publish_depth(depth));
+    assert(sync.publish_color(color));
+    assert(!sync.try_take()); // discard depth=400, retain color=410
+    depth.timestamp = 408;
+    assert(sync.publish_depth(depth));
+    auto reacquired_after_old_depth = sync.try_take();
+    assert(reacquired_after_old_depth);
+    assert(reacquired_after_old_depth->timestamp_delta_abs == 2);
+    assert(reacquired_after_old_depth->color_is_newer);
+
+    // Symmetric case: retain the newer depth when color is the older stream.
+    depth.timestamp = 520;
+    color.timestamp = 510;
+    assert(sync.publish_depth(depth));
+    assert(sync.publish_color(color));
+    assert(!sync.try_take()); // discard color=510, retain depth=520
+    color.timestamp = 518;
+    assert(sync.publish_color(color));
+    auto reacquired_after_old_color = sync.try_take();
+    assert(reacquired_after_old_color);
+    assert(reacquired_after_old_color->timestamp_delta_abs == 2);
+    assert(!reacquired_after_old_color->color_is_newer);
+
+    // A stale publication cannot overwrite a newer pending plane.
+    depth.timestamp = 600;
+    assert(sync.publish_depth(depth));
+    depth.timestamp = 599;
+    assert(!sync.publish_depth(depth));
+    color.timestamp = 601;
+    assert(sync.publish_color(color));
+    auto newest_pair = sync.try_take();
+    assert(newest_pair && newest_pair->depth.timestamp == 600);
+
     // Unsigned absolute-delta arithmetic remains correct across the full
     // signed range. max-1 is accepted; UINT64_MAX equals the threshold and
     // must be rejected by the strict FaceShift predicate.
