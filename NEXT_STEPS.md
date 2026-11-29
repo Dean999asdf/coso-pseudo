@@ -576,3 +576,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 1. The CMake harness now undefines NDEBUG on all test targets so assert-based tests remain active in Release builds; do not remove this setting.
 2. Local mirror validation with GCC 14.2.0 / CMake 3.31.6 passed 3/3 portable tests in Release mode. This is a useful smoke test but not yet a clean checkout verification of the exact remote branch files.
 3. Next perform a clean branch checkout/build and confirm the remote files match the local mirror, then run the optional listener target with the actual libfreenect2 v0.2.0 headers.
+
+
+## 2026-11-29 — Validate the recovered legacy image orientation
+
+1. Treat horizontal mirroring as a recovered behavior of FUN_180510d40: both depth and color are mirrored in X; do not vertically flip unless another code path proves it.
+2. Keep libfreenect2 DepthF32 values in millimetres. Do not apply the legacy uint16 >> 3 operation to the float plane.
+3. Verify the Kinect v2 BGRX/RGBX source format and the expected FaceShift RGB channel order with a known capture or downstream consumer. The current BGRX->RGB and RGBX->RGB normalization is explicit, but actual backend output must be checked.
+4. Compare a known asymmetric test image and depth target (different left/right markers) through the adapter to confirm that both streams are mirrored identically.
+5. Only after orientation and calibration are validated, implement the separate geometric registration/remap stage to produce the required legacy output dimensions.
+6. The local 3/3 CTest result is still based on local mirror copies; perform a clean checkout build before treating the exact GitHub branch as validated.
