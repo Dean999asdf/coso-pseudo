@@ -763,3 +763,13 @@ The Java port removes the Python/Jython/PyGhidra runtime dependency. It does not
 5. Rerun the expanded `analysis/ExportWorkerLifecycle.java` (commit includes +0x18051d7d0 entry and a 100-instruction dump of `FUN_18051d7e0`); upload/commit the new output. Raw prior outputs are archived in `analysis/`.
 6. Export the actual `fs::Thread` base-subobject vftable and constructor writes to worker +0x28. Do not infer the base table from the derived SensorDriverThread table.
 7. Keep project estimate ~55%; successful static exports are reverse-engineering evidence, not native implementation or runtime integration.
+
+
+## 2026-11-29 — After focused teardown V2
+
+1. Export the complete function containing `0x18051c840`; current teardown export starts at `0x18051c820` and only incidentally shows the first part of the adjacent function.
+2. Decode the PE import table entry for IAT `0x1805c9608` / Ghidra `EXTERNAL:0000000e`: identify importing DLL and exact symbol or ordinal.
+3. Export the `fs::Thread` base-subobject vftable/RTTI and constructor writes to worker +0x28.
+4. Locate the actual OS/CRT thread creation and start path, plus all writers to the stop-like byte at captured context +0x21.
+5. Do not implement thread teardown until stop/wakeup/join behavior and object lifetime ordering are proven. Current export establishes destructor order only, not synchronization.
+6. Overall estimate remains ~55%; no native bridge build/load/hardware milestone.
