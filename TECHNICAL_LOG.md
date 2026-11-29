@@ -1331,3 +1331,23 @@ This narrows the next investigation to the callers/continuation around SensorDri
 
 ## 2026-11-29 — Lifecycle exporter strengthened
 Updated `analysis/ExportWorkerLifecycle.py` (commit `9b203e8`) to include the `FUN_18051c4c0` SensorDriver owner constructor, print raw instruction bytes beside disassembly, and enumerate outgoing references for each dumped instruction. This should make the callback-thunk and destructor-jump inspection more actionable and expose direct calls in the construction path. The script remains unexecuted in Ghidra; API compatibility and output are unverified. No reverse-engineering conclusions are upgraded solely by this exporter change.
+
+
+## 2026-11-29 — MSKinectSensorDriver factory and signal-emission trace
+
+Sources: direct inspection of coso.pseudo.part-047 functions FUN_1804fee90, FUN_180503a10, FUN_180506250, and FUN_1805049e0; cross-reference with coso.pseudo.part-048 functions FUN_18051c1d0, FUN_18051cdb0, FUN_18051ce20, FUN_18051d7e0, and FUN_18051d990.
+
+1. FUN_1804fee90 is a shared-ownership factory for fs::MSKinectSensorDriver: it allocates a ref-count block, constructs the driver through FUN_180503a10, and returns it through the shared-pointer helper. This is a concrete factory path, not just an isolated constructor.
+2. FUN_180503a10 calls the base fs::SensorDriver constructor FUN_18051c4c0, then installs fs::MSKinectSensorDriver::vftable and allocates an additional pointer-sized member at full-object +0x18. Its deleting-destructor path is FUN_180504d60, which frees that member and calls FUN_18051c7b0 for base cleanup.
+3. FUN_180506250 is explicitly attributed by its log construction to MSKinectSensorDriver.cpp, line 0x52. It calls imported SDK ordinals Ordinal_5 and Ordinal_6, uses virtual calls at offsets +0xD0 and +0x10 on the enumerated SDK object, and logs “MS Kinect device connected.” The ordinal meanings and SDK interface method names are not decoded here.
+4. On the successful discovery path, FUN_180506250 creates the legacy fs::MSKinectSensor via FUN_18050f680, registers it through FUN_18051b490, and then calls FUN_1805049e0 with the signal implementation pointer at driver-state +0x60.
+5. FUN_18051c1d0 establishes that state +0x50 is a boost::signals2::signal<void()> whose implementation pointer is at +0x60. Therefore the discovery path directly invokes the implementation for the first worker-subscribed signal (+0x50). This is strong evidence that the first signal is associated with the device-discovery/registry-update path; keep its semantic label provisional until the bound member thunk is decoded.
+6. The two worker-loop candidates FUN_18051d7e0 and FUN_18051d990 call the same FUN_1805049e0 dispatcher with an implementation pointer at driver-state +0xA0. In the state constructor this is the implementation for the third signal<void()>, at state +0x90. Thus the periodic worker path dispatches state signal +0x90, not +0x50. This corrects any broad interpretation that the worker-loop call was necessarily the same signal as the first subscription.
+7. The worker constructor subscribes to state +0x50 and +0xD0. The +0x50 signal has a confirmed call site in the MS Kinect device-discovery path. No emitter for +0xD0 has yet been identified, and neither thunk’s actual bound member-function pointer has been recovered.
+
+Interpretation / limits:
+- FUN_1805049e0 is used as the signal-slot dispatch/invocation routine for the implementation objects; exact Boost.Signals2 internal symbol naming is not available in the pseudocode, but its use with the known signal implementation storage and slot iteration is consistent with signal emission.
+- The original MS Kinect driver relies on an imported Kinect SDK enumeration interface (ordinal calls) before constructing/registering the sensor. This confirms the legacy driver is not simply a generic frame adapter; its device-discovery layer must be replaced or bypassed for libfreenect2.
+- No ABI slots, callback member identities, Thread start/stop/join semantics, or native plugin implementation are newly proven. No Ghidra exporter was executed. Original DLL and Release V1.0 untouched. Overall estimate remains ~55%.
+
+Next: identify the call site(s) that invoke the +0xD0 implementation (state +0xE0), recover the two callback thunk machine-code bodies/member pointers, and inspect the MSKinectSensorDriver vtable QWORDs. Then trace the explicit driver/thread start path and base Thread teardown before designing replacement lifecycle.
