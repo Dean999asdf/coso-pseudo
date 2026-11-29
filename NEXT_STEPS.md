@@ -317,3 +317,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Both `FUN_18051d7e0` and `FUN_18051d990` contain queue-consumer/dispatch loops and call `FUN_18051d500` while the stop flag is clear. Do not choose the real entrypoint until the read-only `fs::SensorDriverThread::vftable` is exported.
 5. `FUN_18051d500` walks the active sensor registry under its mutex and invokes sensor virtual slot +0x08. The MS Kinect target still requires its vtable data.
 6. Keep `fs::Thread::~Thread` stop/join semantics unresolved. No bridge source, build, or runtime test was completed; retain ~55% overall.
+
+
+## SensorDriver worker ownership and entrypoint discrimination (2026-11-28)
+
+1. `FUN_18051c4c0` is the `fs::SensorDriver` constructor path: installs the SensorDriver vtable, creates state via `FUN_18051c1d0`, then allocates/constructs the worker via `FUN_18051bf60`.
+2. Audit the apparent five-argument call to `FUN_18051bf60` against raw Windows x64 disassembly; the exported prototype only displays four formal parameters.
+3. Compare `FUN_18051d7e0` (direct state pointer at param+0x10) with `FUN_18051d990` (null guard and one extra +0x10 indirection). Do not assume either is the real thread entrypoint.
+4. Export `fs::SensorDriverThread::vftable`, XREFs to both loop functions, and the thread-start/callable installation path to identify the actual entrypoint.
+5. Resolve generated callback thunks `LAB_18051d9f0` and `LAB_18051da00` and emit sites for driver signals +0x50/+0xd0.
+6. No code/build/runtime progress; keep global estimate ~55%.
