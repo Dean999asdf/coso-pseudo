@@ -550,3 +550,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Add tests for infinities, negative zero, padded rows, overflow boundaries, and mismatched depth/color dimensions. Keep depth invalids normalized to zero; never pass NaN/Inf downstream.
 5. After calibration/registration is resolved, add a separate geometry stage to produce FaceShift's required 640x480 outputs and matching camera map. Do not mix geometric resampling into the byte/format conversion helper.
 6. Keep ABI work separate: raw plugin/interface vtables and the concrete RGBDFrame construction/accessor ABI are still required before any FaceShift-facing producer can be written.
+
+
+## 2026-11-29 — Next ABI investigation after recovering plugin subobject offsets
+
+1. Use Ghidra on the original PE to export raw QWORD contents for both address points of fs::MSKinectSensorPlugin::vftable, fs::SensorPlugin::vftable, and fs::SensorPluginInterface::vftable, including the 0x10 secondary subobject view. Include RTTI complete-object-locator records and all adjacent entries.
+2. Use the now-confirmed qt_metacast pointer adjustment: concrete QObject view at offset 0; SensorPlugin / IID view at offset +0x10. Implement Qt interface declaration and cast behavior only after matching the raw metadata and Qt version.
+3. Recover the unresolved 3-character metadata string at DAT_1805c9c2c; do not infer whether it is a plugin version or API revision.
+4. Enumerate all virtual slots from the raw arrays and match each function pointer to the decompiled implementation / QObject metaobject methods. Pay special attention to methods called by Faceshift's plugin loader.
+5. Run the new portable tests using cmake -S adapter -B build/adapter, cmake --build build/adapter --config Release, and ctest --test-dir build/adapter -C Release --output-on-failure. Then configure with -DLIBFREENECT2_INCLUDE_DIR=<installed include path> to compile the listener test against the real v0.2.0 headers.
+6. Keep the converter pair stage separate from geometric registration; depth 512x424 and color 1920x1080 are intentionally retained until the calibrated 640x480 mapping and its exact consumer are identified.
+7. Keep the overall estimate at ~55% until ABI proof and a real target build/load milestone.
