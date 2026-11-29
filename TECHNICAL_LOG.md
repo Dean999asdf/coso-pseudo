@@ -1466,3 +1466,17 @@ Sources: coso.pseudo.part-047, FUN_18051b190, FUN_180519c60 and FUN_18051a3a0; c
 - The current native adapter's FramePairSynchronizer addresses only Kinect v2 color/depth timestamp pairing. It does not implement this higher-level FaceShift multi-sensor grouping/cross-sensor matching behavior; these are separate layers and should remain separate in the replacement architecture.
 
 Next focus: inspect FUN_18051b000 and the complete FUN_180522f80 body to determine when a sensor callback is scheduled and which stream combinations are expected. Keep the native plugin implementation deferred until the sensor vtable and queued frame ABI are recovered.
+
+
+## FrameCombiner internals and sensor callback dispatch refined — 2026-11-29
+
+Sources: coso.pseudo.part-048, FUN_180522570, FUN_180522e80 and FUN_180522f80; coso.pseudo.part-047, FUN_18051b000 and FUN_18051b190.
+
+- The source path embedded in the out-of-order diagnostic identifies this component as FaceShift's FrameCombiner.cpp. Its constructor is FUN_180522570. It initializes four ring/deque-like containers at object offsets +0x00, +0x30, +0x60 and +0x90, sets an integer limit/count field at +0xC0 to 5, stores the caller-supplied float tolerance at +0xC4, and initializes its mutex at +0xC8.
+- FUN_180522e80 inserts a frame into one of these timestamp-ordered queues only if its virtual timestamp at sensor/frame vtable byte offset +0xA8 is strictly greater than that queue's last timestamp. Otherwise it logs "frame out of order, ignoring" and rejects it. This is a per-queue monotonicity check, not a global ordering guarantee across all queues.
+- FUN_180522f80 receives a bitmask in param_3. It derives three stream-presence bits from sensor virtual calls at +0x48, +0x08 and +0xF0 (bits 0, 1 and 2 respectively). If the frame already has every requested stream, it is inserted into the combined queue at combiner +0x90. Otherwise the routine searches/updates the relevant per-stream queues at +0x30 and +0x60, compares timestamps using the configured +0xC4 tolerance, and attempts to select matching candidate frames. It can copy missing stream payloads from a candidate frame into the current frame using distinct helper families for the +0x48 and +0xF0 stream-presence cases.
+- The +0xC0 value of 5 is used as a queue-size pruning threshold: when a per-stream queue exceeds it, oldest entries are released/popped. It is not the timestamp tolerance; that is the float at +0xC4.
+- FUN_18051b190 constructs a callable bound to fs::Sensor::(void) and sends it through FUN_18051b000. The dispatcher obtains a shared object through FUN_180519c60 from the context at param_1+8, then invokes that object's virtual method at byte offset +0x18 with the callable. This is evidence of callback dispatch to an executor-like interface; it does not by itself identify the execution thread or guarantee asynchronous behavior.
+- The FaceShift combiner is therefore a three-stream mask-aware timestamp combiner with bounded per-stream history and a combined-frame queue. Our libfreenect2 color/depth pairer remains a lower-level device synchronization stage; a future FaceShift adapter must feed the combiner's expected sensor/frame interface and preserve its three stream bits rather than treating the combiner as a two-plane pairing API.
+
+Caution: stream labels for the three bits are not yet recovered from the sensor vtable. The exact queued payload class and method names remain unresolved.
