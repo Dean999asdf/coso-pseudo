@@ -754,3 +754,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - New constructor/destructor evidence maps the base driver layout: vptr `+0x00`, configuration/state pointer `+0x08`, `SensorDriverThread*` `+0x10`; derived MSKinect driver adds an 8-byte member at `+0x18`.
 - Worker object size is `0x68`; embedded Thread subobject at worker `+0x28`, driver/context at `+0x38`, 32-bit mode at `+0x40`, callback/queue and synchronization state from `+0x48) onward.
 - This is not yet the target sensor vtable or its virtual slot map. Next inspect raw .rdata pointer arrays/RTTI and trace the worker's start/stop/join call sites and derived cleanup for the `+0x18` member. Keep ABI implementation deferred until these are grounded.
+
+
+## 2026-11-29 — Worker signal subscriptions and teardown
+
+1. Trace all writers/invokers of the SensorDriver config signals at +0x50 and +0xD0; worker +0x48 and +0x58 hold connection-like objects subscribed to those two signals. Recover the emitting call sites before assigning event names.
+2. Inspect the full fs::Thread implementation and its vtable in Ghidra. The pseudocode only exposes an unresolved destructor thunk; do not assume it joins or stops the worker.
+3. Trace FUN_18051c600's two connection releases and determine whether the worker's embedded thread is guaranteed stopped before the base driver destroys config at +0x08.
+4. Continue searching for the actual fs::MSKinectSensorDriver::vftable and fs::MSKinectSensor::vftable pointer arrays/RTTI. The current repository snapshot contains pseudocode exports but no raw .rdata dump.
+5. Trace the +0x18 derived driver allocation and its consumers; it is a separate 8-byte state/handle slot and must not be modeled until call sites identify it.
+6. Keep native libfreenect2 as the only acquisition backend. Do not resume OpenNI2. No plugin build/load milestone has been crossed; global estimate remains approximately 55%.
