@@ -412,3 +412,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - `FUN_180523e50` performs 3D-to-image projection with nonlinear radial and tangential distortion terms (Brown-Conrady-like), then focal/principal-point-like scaling and offsets.
 - Exact coefficient mapping and calibration values remain unresolved; preserve libfreenect2's calibrated registration and do not invent parameters.
 - No implementation/build/ABI/hardware milestone; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Projection chain separated into extrinsic and intrinsic stages
+- Recovered `CameraParameters<double>` constructor/default grouped layout and dimension fields.
+- `FUN_180523fd0` applies a 3×4 affine transform before `FUN_180523e50` performs perspective projection and lens distortion.
+- Some distortion reads extend beyond the visible CameraParameters<double> constructor block; containing structure remains to be identified.
+- No ABI/build/hardware milestone; overall estimate remains **~55%**.
