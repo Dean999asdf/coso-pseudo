@@ -436,3 +436,15 @@ Sources: `coso.pseudo.part-048` (`FUN_18051d500`, `FUN_18051d7e0`, `FUN_18051d99
 - High confidence: both candidate worker loops invoke the periodic registry pass; the setting vector populated by `FUN_18051b2c0` is separate from the sensor tree traversed by `FUN_18051d500`.
 - Still unresolved: actual SensorDriverThread vtable mapping, concrete sensor tree insertion/removal, queue producer call path, callback thunk targets, and Thread join/stop semantics.
 - No native libfreenect2 source implementation, build, or runtime test was performed. Overall planning estimate remains ~55%.
+
+
+## 2026-11-28 — SensorDriver callback wiring narrowed
+
+Source: `coso.pseudo.part-048` (`FUN_18051bf60`, `FUN_18051d3c0`, `FUN_18051cdb0`, `FUN_18051ce20`, `FUN_18051c1d0`, `FUN_18051c7b0`).
+
+- RTTI helper `FUN_18051d3c0` identifies the callable type created for `LAB_18051d9f0` as `boost::bind_t<void, boost::_mfi::mf0<void, fs::SensorDriver>, boost::_bi::list1<boost::_bi::value<fs::SensorDriver*>>>`. This establishes that this callable wraps a zero-argument `void` member function on `fs::SensorDriver`, with the driver pointer bound as its receiver. The exact member-function address is still hidden behind the local thunk and is not identified by the RTTI descriptor.
+- `FUN_18051bf60` similarly constructs a second callable around `LAB_18051da00`, but the available RTTI helper only positively identifies the first callable's type. Do not assume the second target has the same signature/meaning without its thunk metadata.
+- `FUN_18051cdb0` connects one callable to a signal-like object at driver-state +0x50; `FUN_18051ce20` connects the other to a signal-like object at driver-state +0xd0. The state constructor `FUN_18051c1d0` initializes Boost.Signals2 objects at these offsets (among others). Exact signal semantics and emitters are not yet identified.
+- This narrows the thread lifecycle investigation: SensorDriver owns at least two signal-connected zero-argument callback pathways, one definitely a `void()` member callback. It does not yet prove which one starts, stops, or wakes the worker.
+- `FUN_18051d460` is a move/copy helper for the type-erased callable storage; it is not a business-logic callback.
+- Confidence: high for callable type and signal offsets; unresolved for exact member target, second callable type, signal emission sites, and thread start/stop semantics. No implementation/build/runtime test; estimate remains ~55%.
