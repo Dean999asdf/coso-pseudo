@@ -1154,3 +1154,24 @@ Files added:
 - Updated adapter/CMakeLists.txt to undefine NDEBUG for test targets in both compiler branches: /UNDEBUG for MSVC and -UNDEBUG for GCC/Clang. Applied to the optional libfreenect2 listener test as well.
 - Rebuilt the local mirror in Release mode: all three portable targets compiled and CTest reported 3/3 passed (frame_pair_synchronizer_tests, faceshift_plane_converter_tests, faceshift_rgbd_planes_tests).
 - Validation boundary: this run used local copies/mirrors of the adapter headers and test sources; it is not yet a clean checkout build of the exact GitHub branch, and it does not include the SDK-dependent listener target. No MSVC or Kinect test.
+
+
+## 2026-11-29 — FUN_180510d40 confirms horizontal mirroring in legacy RGB and depth outputs
+
+Source: coso.pseudo.part-047, SHA b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd; inspected FUN_180510d40 at address 0x180510d40, especially the depth loop and color loop in the frame-update branch.
+
+Depth loop:
+- Reads one uint16 sample from the source row, computes sample >> 3, and writes to output starting at x = width - 1 while decrementing the destination float pointer for each source x.
+- Therefore each depth row is horizontally mirrored. The >>3 extraction belongs to the legacy MS Kinect source encoding; it must NOT be applied to libfreenect2 DepthF32 millimetre samples.
+
+Color loop:
+- Reads four bytes per source pixel and writes three output bytes.
+- Destination x is computed as width - 1 - source_x, confirming horizontal mirroring for color as well.
+- Channel assignment is output[0]=source[2], output[1]=source[1], output[2]=source[0], confirming first/third channel reversal for the legacy source format. For a libfreenect2 BGRX frame this produces RGB; for RGBX input the converter preserves RGB channel order.
+- No vertical inversion is visible in these loops: the outer row index advances normally.
+
+Implementation correction:
+- Updated adapter/FaceShiftPlaneConverter.hpp to mirror both depth and color rows horizontally while retaining the existing depth invalid-value normalization and BGRX/RGBX channel normalization.
+- Updated converter and pair tests to assert horizontal mirroring. The pair test continues to preserve independent depth/color dimensions and timestamps.
+- Rebuilt the local CMake mirror in Release mode with GCC 14.2.0 / CMake 3.31.6; 3/3 portable tests passed after the orientation change.
+- Validation limitation remains: the local build used adapter-compatible local copies and is not yet a clean checkout of the exact remote branch, MSVC/SDK build, or Kinect capture comparison. Overall estimate remains ~55%.
