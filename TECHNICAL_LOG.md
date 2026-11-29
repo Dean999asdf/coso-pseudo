@@ -1383,3 +1383,16 @@ Implementation correction:
 - An initial attempt (run `46266516772`) failed because the shell-generated config shim contained literal escape sequences; corrected the workflow to write the two-line header via heredoc. This was a CI harness issue, not a listener source/API mismatch.
 - Scope: proves the adapter's callback signature, Frame fields/enums, and listener translation unit compile against the upstream v0.2.0 public header. It does **not** link the libfreenect2 library, execute the test, verify backend frame storage at runtime, or test Kinect hardware.
 - Workflow fix commit: `8c421ba01f341d72957482e06e6d7b0c6927eac5`; successful run: `46266584011`.
+
+
+## MSKinectSensorDriver object-layout recovery — 2026-11-29
+Source: `coso.pseudo.part-047` (`FUN_180503a10`, `FUN_1804fee90`) and `coso.pseudo.part-048` (`FUN_18051c4c0`, `FUN_18051bf60`, `FUN_18051c7b0`). This is constructor/destructor pseudocode evidence, not a raw .rdata vtable dump.
+
+Recovered construction sequence:
+- `FUN_180503a10` first calls `FUN_18051c4c0(param_1, ...)`, then replaces the object's primary vptr with `fs::MSKinectSensorDriver::vftable`, and allocates an additional 8-byte state/handle slot at `param_1 + 0x18` (decompiler expresses this as `param_1[3]`).
+- Base `FUN_18051c4c0` writes `fs::SensorDriver::vftable` at offset `+0x00`, allocates a `0x130)-byte configuration/state object into `+0x08`, and allocates a `0x68)-byte `SensorDriverThread` object into `+0x10`.
+- `FUN_18051bf60` constructs the worker object: its embedded `fs::Thread` subobject starts at worker offset `+0x28`, then its vptr is replaced with `fs::SensorDriverThread::vftable`; the driver/context pointer is stored at worker `+0x38`, and a 32-bit mode/setting at `+0x40`. It also initializes a callback/queue-related member beginning at `+0x48` and further synchronization/signal state. Exact member types and virtual slot meanings remain unresolved.
+- `FUN_18051c7b0` destroys the base `SensorDriver` members by releasing worker `+0x10` first and configuration `+0x08` second. The derived driver's extra `+0x18` allocation is handled by a different derived cleanup path and must be traced before modeling teardown.
+- `FUN_1804fee90` allocates a shared control block for `MSKinectSensorDriver` (0x30 bytes) and constructs the driver object in the trailing storage; `FUN_1804ff8e0` obtains/caches this shared driver through the member state around `param_1 + 0x68`.
+
+Implications for our adapter: keep the libfreenect2 device/listener worker lifetime separate from FaceShift's `SensorDriverThread` until its start/stop/join virtual calls are identified. Do not reuse the inferred `+0x18` driver member or the worker's `+0x48` onward fields as an ABI layout without raw references and call-site confirmation. This does not yet identify `fs::MSKinectSensor`'s vtable or the RGB-D frame consumer.
