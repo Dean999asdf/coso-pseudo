@@ -530,3 +530,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Continue the primary ABI blocker in parallel: export the raw `.rdata` QWORD arrays and RTTI for `fs::MSKinectSensor::vftable`, `fs::SensorPlugin`, `fs::SensorPluginInterface`, and the nested device vtable; verify whether outer sensor slot +0x08 targets `FUN_180510d40` and identify nested device slot +0x60.
 5. Keep the adapter tolerance configurable until `DAT_1805cbb70` and the libfreenect2 v0.2.0 timestamp clock conversion are established. The strict comparator is now source-correct relative to the recovered FaceShift condition, but the numeric tolerance is still unknown.
 6. No progress-percentage increase until the Windows x64/MSVC plugin builds, FaceShift loads/enumerates it, and sustained RGB/depth delivery is validated.
+
+
+## 2026-11-29 — Acquisition lifecycle cross-check: next actions
+
+1. In Ghidra Listing, resolve `fs::SensorDriverThread::vftable` and the base `fs::Thread::vftable`; map raw QWORD slots to `FUN_18051d7e0`, `FUN_18051d990`, and base start/stop/join methods. Do not choose a run-loop candidate from decompiler similarity alone.
+2. Inspect the raw code and embedded member-function pointer constants for `LAB_18051d9f0` and `LAB_18051da00`; map both Boost.Signals2 callbacks initialized by `FUN_18051bf60`.
+3. Inspect `FUN_18051b230` and its callees to prove which registry receives the shared MSKinectSensor created by `FUN_18050f680`; then trace the matching unregister path and shared_ptr lifetime.
+4. Search all Ghidra XREFs/callers of `FUN_180513240` to determine whether the zero-timeout poll method is invoked by UI/manual update, a scheduler, or another dispatch path.
+5. Resolve shutdown ordering from actual call paths: sensor stop (`FUN_18050fac0`), driver-thread stop/join, unregister, event closure, and helper buffer release. Do not implement teardown until callback exclusion and join guarantees are proven.
+6. Obtain raw nested device vtable data to resolve slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50/+0x60 and exact signatures. Current setup confirms how these slots are used, not their target implementations.
+7. Keep ~55% overall. This lifecycle work is reverse-engineering only; no native adapter/plugin build or FaceShift runtime validation has occurred.
