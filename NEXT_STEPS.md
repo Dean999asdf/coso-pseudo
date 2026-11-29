@@ -586,3 +586,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Compare a known asymmetric test image and depth target (different left/right markers) through the adapter to confirm that both streams are mirrored identically.
 5. Only after orientation and calibration are validated, implement the separate geometric registration/remap stage to produce the required legacy output dimensions.
 6. The local 3/3 CTest result is still based on local mirror copies; perform a clean checkout build before treating the exact GitHub branch as validated.
+
+
+## 2026-11-29 — SDK listener target configuration
+
+1. Use LIBFREENECT2_INCLUDE_DIR alone first to compile the listener object against the exact v0.2.0 headers without requiring link symbols.
+2. For runtime listener tests, also set LIBFREENECT2_LIBRARY to the matching v0.2.0 library file; do not mix headers and binaries from different builds.
+3. Verify the backend used by that library (CPU/TurboJPEG vs VAAPI/Tegra) before relying on the tight-row assumption. The public Frame struct has no stride field.
