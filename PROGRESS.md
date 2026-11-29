@@ -162,3 +162,11 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - `FUN_18051d500` iterates registered active sensor-driver objects and calls their virtual slot +0x08. Whether this dispatch reaches MSKinect `FUN_180510d40` is not yet established.
 - The earlier statement that no worker infrastructure was found applied only to part-047; part-048 now supplies generic driver-thread/queue code.
 - Global estimate remains ~55%; no libfreenect2 source implementation, build, or runtime test has been completed.
+
+
+## SensorDriver-to-MS Kinect update dispatch narrowed — 2026-11-28
+- `FUN_18051d500` walks registered sensor objects and invokes vtable byte offset +0x08 for each enabled sensor.
+- `FUN_18051b540` checks enabled byte `sensor + 0x298 + 0x6D` while holding mutex `sensor + 0x298 + 0xA0`.
+- `FUN_180510d40` starts by checking the exact same byte under the exact same mutex before executing the synchronized RGB+depth update path. This makes it the high-confidence candidate for MSKinect's virtual +0x08 callback, pending actual vtable pointer-array confirmation.
+- The registry mutex is held across the virtual callback; bridge design must preserve sensor lifetime and avoid lock-order inversion.
+- Actual vtable data, registry insertion/removal, scheduling, and shutdown order remain unresolved. Estimate remains ~55%; no native bridge implementation/build/runtime test.
