@@ -601,3 +601,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Upstream tagged source confirms listener ownership semantics, Frame metadata/formats, timestamp units, depth invalid-value semantics, and absence of a row-stride field. Stock Frame storage is allocated as one width×height×bytes-per-pixel buffer with alignment.
 - Upstream Registration is a separate 512x424 depth-centric mapping path; it is not yet proven equivalent to FaceShift's recovered camera remap.
 - This is source-level confirmation only; local SDK compilation and hardware runtime checks remain outstanding. Overall estimate remains **~55%**.
+
+
+## Adapter regression update — 2026-11-29
+- Added a dedicated timestamp unwrap regression for 32-bit wraparound and delayed callback ordering across the shared color/depth clock; wired it into the portable CMake/CTest suite.
+- Commits: `03eb5e9d1eb5ecb3a8d11e2251be45b0019df23b` and `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`.
+- Status pending the corresponding GitHub Actions run. Existing three portable adapter test targets remain distinct from the optional libfreenect2 SDK listener compile/test.
+- No change to the overall planning estimate: approximately **55%**. This regression improves adapter confidence but does not advance plugin ABI implementation, FaceShift loading, Kinect runtime integration, or tracking milestones.
