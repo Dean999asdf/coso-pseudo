@@ -728,3 +728,16 @@ Source: direct re-fetch of `coso.pseudo.part-048`; inspected `FUN_18051bf60`, `F
 - `FUN_18051c960` is only a deleting-destructor thunk calling `fs::Thread::~Thread`; no stop/join guarantee is established.
 
 Interpretation: the two callback subscriptions are distinct from the queue condition-variable signal. Do not label either signal start/stop until the thunk targets and emit sites are resolved. No vtable arrays, implementation code, build, or runtime test were obtained in this batch. Next: export thunk bytes/member-pointer constants, the `fs::SensorDriverThread::vftable`, and emit-site XREFs for driver signals +0x50/+0xd0.
+
+
+## 2026-11-28 — SensorDriver construction and worker-loop comparison (part-048)
+
+Source: direct inspection of `coso.pseudo.part-048`, functions `FUN_18051c4c0`, `FUN_18051bf60`, `FUN_18051d7e0`, and `FUN_18051d990`.
+
+- `FUN_18051c4c0` sets the object vptr to `fs::SensorDriver::vftable`, constructs its state object via `FUN_18051c1d0`, allocates a 0x68-byte worker object, and constructs that worker via `FUN_18051bf60`. This confirms the SensorDriver owns/creates the SensorDriverThread as part of its constructor path.
+- The call to `FUN_18051bf60` is decompiled with five apparent arguments while its displayed prototype shows four parameters. Treat this as a decompiler prototype/extra-register discrepancy; do not infer a fifth formal parameter without checking the call-site disassembly and Windows x64 register/stack usage.
+- Worker constructor `FUN_18051bf60` installs `fs::SensorDriverThread::vftable` on its `fs::Thread` subobject at +0x28, stores the driver at +0x38 and a 32-bit value at +0x40, and subscribes two generated callables to driver-state signals +0x50 and +0xd0.
+- Worker-loop comparison: `FUN_18051d7e0` loads its driver/state pointer directly from `param_1 + 0x10` and then uses a state member at +0x40 for the queue wait. `FUN_18051d990` first guards `param_1 + 0x10` against null, then follows an additional +0x10 indirection before accessing the same stop/wait state. The loops otherwise share queue-consumer, callable execution/release, idle dispatch, and sensor traversal behavior.
+- This extra-indirection difference is consistent with distinct wrapper/object layouts or adapter entrypoints, but does not identify which function is installed as the actual thread entrypoint. No entrypoint assignment or worker vtable data is present in this pseudocode chunk.
+- Keep the two functions as separate candidates. Next inspect the actual `fs::SensorDriverThread::vftable` array, references to both functions, and the thread-start routine that stores/invokes its callable.
+- No implementation, build, or runtime validation was performed; overall progress remains ~55%.
