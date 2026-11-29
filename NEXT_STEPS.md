@@ -116,3 +116,13 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 5. Inspect callers of `FUN_180513240`; it locks the sensor mutex and invokes both waiters with zero timeout, suggesting a manual/nonblocking poll path but not yet proving its purpose.
 6. Confirm shutdown ordering: device stop at slot +0x20, event handle closure, waiter termination/join (if any), and helper buffer release in `FUN_18050c4b0`.
 7. Keep the global estimate at ~55% until a concrete implementation/build/integration milestone changes. No code/build/runtime test has been completed yet.
+
+
+## Stream identity and update-path findings — 2026-11-28
+1. Treat `FUN_18050f3e0` as the depth waiter and `FUN_18050f2e0` as the color waiter. This is supported by their distinct destination buffers (+0x30 / +0x38), buffer allocation sizes (2 / 4 bytes per pixel), and the typed downstream consumers in `FUN_180510d40`.
+2. Treat stream selector 4 as the depth-associated stream and selector 1 as the color-associated stream only within the FaceShift wrapper's setup order; do not assume these are Kinect SDK enum values.
+3. Trace the outer caller/scheduler that invokes `FUN_180510d40`; this is the remaining key to understanding whether the generic `fs::Sensor` task object owns the update loop.
+4. Obtain the actual `fs::MSKinectSensor::vftable` pointer array from Ghidra Listing/Data (the pseudocode text export shows references to the vtable symbol but not the read-only pointer array). Map start/setup, stop, update, and explicit poll methods to slots.
+5. Resolve event signaling and the concrete device-interface implementations behind vtable slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50.
+6. Inspect `FUN_180513240` callers to establish the role of its nonblocking color/depth poll path.
+7. Keep ~55% global estimate unchanged; this is reverse-engineering progress, not native implementation or integration. No source implementation/build/runtime test has been completed.
