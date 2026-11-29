@@ -608,3 +608,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Commits: `03eb5e9d1eb5ecb3a8d11e2251be45b0019df23b` and `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`.
 - Status pending the corresponding GitHub Actions run. Existing three portable adapter test targets remain distinct from the optional libfreenect2 SDK listener compile/test.
 - No change to the overall planning estimate: approximately **55%**. This regression improves adapter confidence but does not advance plugin ABI implementation, FaceShift loading, Kinect runtime integration, or tracking milestones.
+
+
+## CI result — 2026-11-29
+- Portable adapter CI run `46266414816` passed **4/4** CTest targets, including timestamp wraparound and delayed callback ordering. This is verified by the GitHub Actions job log.
+- Added a second CI job to compile the listener adapter/test translation unit against the exact upstream libfreenect2 v0.2.0 public header. Run `46266516772` was queued at the time of this update; result still pending.
+- No plugin binary, FaceShift loader test, or Kinect device integration test has been produced. Overall planning estimate remains **~55%**.
