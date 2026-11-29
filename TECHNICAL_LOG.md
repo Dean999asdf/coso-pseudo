@@ -918,3 +918,15 @@ A follow-up reread of the exact `FUN_18050f000` call arguments resolves the prov
 - Depth-associated setup: selector storage at helper +0x08; event handle at +0x18; mode value at +0x28; destination buffer +0x30; ready flag +0x40; timestamp +0x50.
 - Color-associated setup: selector storage at helper +0x10; event handle at +0x20; mode value at +0x2c; destination buffer +0x38; ready flag +0x41; timestamp +0x58.
 The setup calls device vtable +0x30 with selector 4 and mode at +0x28, then selector 1 and mode at +0x2c. The waiter bodies independently confirm the selector storage, event, buffer, ready flag and timestamp offsets. This clarification supersedes the provisional offset uncertainty in the preceding stream-selector entry.
+
+## 2026-11-28 — RGBDFrame image setter ownership verified (part-048)
+
+Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; inspected `FUN_18052ad00`, `FUN_18052ab60`, `FUN_1805283f0`, `FUN_180528310`, `FUN_1805287f0`, `FUN_180528760`, and `FUN_180528bf0`.
+
+- `FUN_18052ad00` is the depth-image setter path: for a non-null image shared pointer it creates `RAMAccessor<Image<float,1>>` using `FUN_1805283f0` and installs it in the depth accessor slot at CameraData +0x70. For a null image it calls `FUN_180528bf0`, which clears the accessor slots and releases the prior shared accessor.
+- `FUN_18052ab60` is the color-image setter path: it creates `RAMAccessor<Image<unsigned_char,3>>` via `FUN_180528310` and installs it in the color accessor slot. A null image similarly clears the accessor.
+- `FUN_1805287f0` and `FUN_180528760` initialize the corresponding RAMAccessor and increment the image shared-control-block reference count before storing the image pointer/control block. This confirms shared ownership of the image object; the setter does not make an immediate deep pixel copy.
+- If an existing accessor reports that it supports modification (virtual slot +0x10 returns true), the setter calls its virtual slot +0x20 with the new image. If it does not support modification, the code logs an assertion/dump and replaces the accessor with a RAMAccessor.
+- Consequence: the image backing storage must remain valid while its shared image object is retained by the RAMAccessor. A bridge can use owned image buffers and shared ownership, but must never publish a null depth image when depth processing is enabled. A null setter call actively removes the corresponding accessor and can recreate the invalid-depth assertion at the consumer boundary.
+- This evidence verifies shared image/accessor ownership semantics, not the full FaceShift plugin ABI or the exact vtable layout of RGBDFrame.
+
