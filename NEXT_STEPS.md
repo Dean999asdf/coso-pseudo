@@ -689,3 +689,9 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - FUN_180506250 (source metadata MSKinectSensorDriver.cpp:0x52) performs Kinect SDK ordinal enumeration, constructs/registers fs::MSKinectSensor, then dispatches state signal +0x50 via implementation holder +0x60.
 - Both worker-loop candidates dispatch state signal +0x90 via implementation holder +0xA0. This is not the +0x50 subscription.
 - The second worker subscription at +0xD0 (implementation +0xE0) still has no mapped emitter. Resolve its call sites, both callback thunks, and the driver/thread vtables. No lifecycle or native implementation claims; retain ~55%.
+
+
+## 2026-11-29 — Status-message signal confirmed
+- FUN_180506250 calls FUN_180504760 with driver-state +0x120 and a string on both SDK-enumeration failure and no-compatible-device branches.
+- State constructor FUN_18051c1d0 maps +0x120 to the implementation of signal<void(const std::string&)> at state +0x110. This is a confirmed user-facing status/error-message signal.
+- FUN_1805049e0 is used with void() signal implementations: state +0x50 in the discovery-success path and state +0x90 in periodic worker loops. +0xD0 remains unresolved.
