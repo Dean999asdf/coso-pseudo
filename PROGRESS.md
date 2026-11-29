@@ -439,3 +439,27 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Test changes are committed in `dbdc92c8a0619da312908ab9e11961cb22200669`; corresponding evidence and limitations are recorded in `TECHNICAL_LOG.md` and `NEXT_STEPS.md`.
 - These tests were not executed in this session. No native plugin implementation, MSVC build, FaceShift load, or Kinect integration test is claimed.
 - Global planning estimate remains **~55%**; ABI/vtable reconstruction and native implementation remain the critical path.
+
+
+## 2026-11-29 — MSKinectSensor constructor and legacy buffer-mode model
+
+Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050b770` (0x18050b770), `FUN_18050b880` (0x18050b880), and related producer/acquisition routines.
+
+### Constructor facts directly visible in pseudocode
+- `FUN_18050b770` writes `fs::MSKinectSensor::vftable` to the sensor object's first pointer-sized field, allocates a 0x68-byte helper, and stores its returned pointer at `param_1[0x54]` = sensor offset +0x2A0.
+- The helper initialization in `FUN_18050b880` sets two independent selectors at +0x28 and +0x2c to value 2. The corresponding allocation branches map selector 0/1/2/3 to 80×60 / 320×240 / 640×480 / 1280×960.
+- The first staging allocation is `width*height*2` and is stored at helper +0x30. The second is `width*height*4` and is stored at helper +0x38. Combined with the prior `FUN_18050fb20` state mapping, these are the depth and color mode/buffer paths respectively; preserve the distinction between legacy staging format and Kinect v2 native frame format.
+- Default selector 2 therefore allocates a 640×480 2-byte-per-pixel plane and a separate 640×480 4-byte-per-pixel plane.
+- `FUN_180510d40` accesses the helper through sensor +0x2A0 before the synchronization/update work. This ties the constructor's helper allocation to the known sensor update path.
+
+### Adapter code added
+- Added `adapter/LegacySensorMode.hpp`: ABI-independent selector-to-dimensions mapping and overflow-checked depth/color staging byte-size calculation. It deliberately does not model the FaceShift C++ object layout, Kinect native dimensions, registration, or calibration.
+- Added `adapter/tests/LegacySensorModeTests.cpp`: checks all four selector mappings, both byte counts, and invalid selector handling.
+- Local C++17 compile/run passed with `-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined` using the exact committed header/test contents. This is a standalone host compiler test, not MSVC, libfreenect2, FaceShift, or hardware integration.
+- Commits: header `7d2735d00f95218d0cf98c4b7848f89f7e5395fa`; test `fd5fe6c5d914524a404f5e401bce10d4944cf2c4`.
+
+### ABI cautions and next work
+- The decompiler currently renders `FUN_18050b880` as a two-parameter function even though its callsite in `FUN_18050b770` passes additional arguments. Treat this as a prototype/callsite typing discrepancy; do not assign semantics to the extra arguments without raw disassembly/calling-convention verification.
+- The constructor proves the MSKinectSensor vftable pointer is installed, but does not expose its raw slot array. It does not yet prove the plugin-interface ABI or registration entry point.
+- Next inspect the full sensor constructor/destructor pair and helper teardown, then map exact helper offsets consumed by `FUN_18050f2e0`, `FUN_18050f3e0`, and `FUN_180510d40`. In parallel, obtain raw Ghidra .rdata/RTTI/vftable pointer arrays and xrefs; do not infer virtual signatures from the update behavior alone.
+- Original pseudocode exports, original DLL, and Release V1.0 remain unmodified. Global project planning estimate remains ~55%; no native plugin, FaceShift load, or Kinect delivery milestone is claimed.
