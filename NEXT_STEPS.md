@@ -773,3 +773,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Trace FUN_18050f680 and FUN_18051b490 to recover how the discovered device wrapper enters the FaceShift sensor registry at config +0x30, including sensor identity, lifecycle callbacks, and the path that publishes frames.
 4. Compare the registry insertion/notification sequence with the native plugin's intended libfreenect2 sensor wrapper. Reproduce the FaceShift-facing contract, not the old MS Kinect SDK enumeration calls.
 5. Keep the global estimate at ~55%; this is legacy-driver reverse-engineering evidence, not a working libfreenect2 plugin or a tested sensor.
+
+
+## 2026-11-29 — MSKinectSensor wrapper and stream lifecycle
+
+1. Trace the FaceShift frame/publishing tail of FUN_180510d40 and FUN_18051a3a0 into the actual RGBDFrame consumer, including exact frame dimensions, planes, timestamps, ownership and virtual calls.
+2. Recover the interface behind legacy device vtable offsets +0x18, +0x20, +0x30 and +0x38 plus Ordinal_5/Ordinal_6. These calls document old SDK behavior only; do not copy them into the libfreenect2 backend.
+3. Identify how the callback/worker created in FUN_18050f000 reaches FUN_180510d40 and whether it is the same SensorDriverThread instance or a separate per-sensor worker.
+4. Treat 640x480 as the observed default legacy mode, not a universal FaceShift requirement. Resolve which configuration paths select 80x60, 320x240, 640x480 or 1280x960 before adapting resolutions.
+5. Compare the legacy two-plane conversion with adapter FaceShiftPlaneConverter, but preserve the adapter's Kinect v2 native dimensions and do not add resize/registration until the FaceShift consumer and camera parameters prove the required geometry.
