@@ -432,3 +432,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Cross-reference shows FUN_180526df0 uses FUN_1805266c0 to resize camera intrinsics and then generates a per-pixel remap grid through FUN_1805270c0 and FUN_180523c70, including pixel-center offsets.
 - This is direct evidence that FaceShift has a camera-aware resampling path; it strengthens the design requirement to transform calibration/remap geometry rather than resize depth/color planes independently.
 - Exact mapping direction, use by the MS Kinect producer, and equivalence to libfreenect2 registration remain to be established. No ABI/build/load/hardware milestone; estimate remains **~55%**.
+
+
+## 2026-11-29 — Synchronizer regression tests extended
+- Added test-source coverage for repeated mismatch/reacquisition in both stream timestamp orderings and for rejecting stale per-stream publications.
+- Test changes are committed in `dbdc92c8a0619da312908ab9e11961cb22200669`; corresponding evidence and limitations are recorded in `TECHNICAL_LOG.md` and `NEXT_STEPS.md`.
+- These tests were not executed in this session. No native plugin implementation, MSVC build, FaceShift load, or Kinect integration test is claimed.
+- Global planning estimate remains **~55%**; ABI/vtable reconstruction and native implementation remain the critical path.
