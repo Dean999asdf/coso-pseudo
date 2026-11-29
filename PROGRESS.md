@@ -170,3 +170,12 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - `FUN_180510d40` starts by checking the exact same byte under the exact same mutex before executing the synchronized RGB+depth update path. This makes it the high-confidence candidate for MSKinect's virtual +0x08 callback, pending actual vtable pointer-array confirmation.
 - The registry mutex is held across the virtual callback; bridge design must preserve sensor lifetime and avoid lock-order inversion.
 - Actual vtable data, registry insertion/removal, scheduling, and shutdown order remain unresolved. Estimate remains ~55%; no native bridge implementation/build/runtime test.
+
+
+## Worker loop and teardown refined — 2026-11-28
+- `FUN_18051d7e0` consumes the task queue, invokes returned callable objects, then runs a driver-state maintenance callback and dispatches `FUN_18051d500` while stop flag remains clear.
+- Driver state sets queue wait/config field +0x48 to 1000; units are not confirmed.
+- SensorDriver destructor path `FUN_18051c7b0` tears down worker object before driver state. `FUN_18051c600` releases callbacks and calls `fs::Thread::~Thread`, but join semantics remain unverified.
+- Constructor wires Boost.Bind callbacks; exact member targets behind `LAB_18051d9f0` / `LAB_18051da00` remain unresolved.
+- This is a generic queue worker plus periodic sensor dispatch, not proof of a dedicated Kinect acquisition thread.
+- Global estimate remains ~55%; no native libfreenect2 implementation, build, or runtime test.
