@@ -1,5 +1,5 @@
 #@category FaceShift
-#@runtime Jython
+#@runtime PyGhidra
 # Export focused worker/thread lifecycle evidence from the loaded FaceShift PE.
 # This is evidence collection only: it does not assign semantic names or
 # decide which loop is the active SensorDriverThread entry point.
