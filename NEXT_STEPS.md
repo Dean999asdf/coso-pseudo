@@ -307,3 +307,13 @@ FUN_180519c60 only copies a shared_ptr-like pair; it does not inspect trailing a
 5. Only after the table is mapped, write a header/interface shim matching the original MSVC x64 ABI. Keep the libfreenect2 capture adapter independent until then.
 
 Do not treat metacast success or the IID string alone as a complete plugin contract. Preserve the current ~55% planning estimate; this interface-layout finding is useful reverse-engineering progress but does not complete implementation or integration milestones.
+
+
+## Worker callback wiring — evidence update (2026-11-28)
+
+1. Confirmed: `FUN_18051bf60` connects `LAB_18051d9f0` and `LAB_18051da00` through `FUN_18051cdb0` / `FUN_18051ce20` to driver-state signals +0x50 and +0xd0. Bound methods and signal semantics remain unresolved.
+2. Inspect raw thunk Listing/bytes and embedded member-function pointer constants; locate emit sites for both signals.
+3. `FUN_18051d6c0` is confirmed as the queue producer: it signals the condition variable and inserts a callable list node under mutexes.
+4. Both `FUN_18051d7e0` and `FUN_18051d990` contain queue-consumer/dispatch loops and call `FUN_18051d500` while the stop flag is clear. Do not choose the real entrypoint until the read-only `fs::SensorDriverThread::vftable` is exported.
+5. `FUN_18051d500` walks the active sensor registry under its mutex and invokes sensor virtual slot +0x08. The MS Kinect target still requires its vtable data.
+6. Keep `fs::Thread::~Thread` stop/join semantics unresolved. No bridge source, build, or runtime test was completed; retain ~55% overall.
