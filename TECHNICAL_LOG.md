@@ -1300,3 +1300,18 @@ The constructor explicitly installs Boost.Signals2 vftables for the following si
 For each signal, the object stores a vftable pointer at the listed offset and a separately allocated signal implementation holder beginning at offset +0x10. The first worker connection therefore subscribes to the first void signal (+0x50); the second subscribes to the fifth void signal (+0xD0). This establishes their types and ordinal positions, **not their business semantics** (e.g. started/stopped/frame-ready); those still require locating emit call sites and resolving the bound member methods in the callback thunks.
 
 Updated `analysis/ExportWorkerLifecycle.py` to include the state constructor and both subscription helpers in the evidence export. The script is still not executed in Ghidra. No vtable, thread stop/join behavior, plugin code, compile/test or runtime integration is claimed. Original DLL and Release V1.0 untouched; overall progress remains ~55%.
+
+
+## 2026-11-29 — SensorDriverThread constructor and worker context
+Re-inspected the complete `FUN_18051bf60` constructor and the two worker-loop candidates in `coso.pseudo.part-048`.
+
+New evidence:
+1. `FUN_18051bf60` initializes the base `fs::Thread` subobject at full-object offset +0x28, then writes `fs::SensorDriverThread::vftable` there. It stores the supplied driver/state pointer at +0x38 and the constructor's 32-bit argument at +0x40.
+2. The constructor creates a first Boost.Bind closure using thunk label `LAB_18051d9f0` and the driver pointer, subscribes it to state signal +0x50, and stores the connection at full-object +0x48. It then creates a second closure using `LAB_18051da00`, subscribes it to state signal +0xD0, and stores the connection at +0x58. This ties each thunk to a specific signal subscription structurally, but does not reveal the member-function pointer encoded by either thunk.
+3. `FUN_18051bf60` contains no visible direct call that starts/runs the Thread. Do not infer that constructing SensorDriverThread launches it.
+4. Both `FUN_18051d7e0` and `FUN_18051d990` contain a timed queue wait/pop, invoke queued callable vptr+0x10 on success, call `FUN_1805049e0` when the wait returns zero, and dispatch registered sensors through `FUN_18051d500` while the captured stop byte remains clear. Their control-flow shapes are similar, but this pseudocode alone does not identify which is the concrete SensorDriverThread entry or map either callback thunk to a worker.
+5. `FUN_18051c960` is a deleting-destructor wrapper that calls `fs::Thread::~Thread`. It does not resolve the separate thunk target at `0x18051c820` or prove wakeup/join behavior. `FUN_18051c600` still releases both signal connections before invoking the Thread base destructor.
+
+Next falsification/confirmation step: run `analysis/ExportWorkerLifecycle.py` in the loaded Ghidra program, capture raw disassembly and incoming references for both callback labels and the Thread destructor thunk, then export `fs::SensorDriverThread::vftable` and `fs::Thread::vftable` QWORD arrays with COL/CHD metadata. The constructor call graph must also be searched for an explicit Thread start/run operation. No Ghidra script execution is claimed in this update.
+
+No native adapter/plugin source changed, no build or runtime test occurred, and original DLL/Release V1.0 remain untouched. Overall planning estimate remains ~55%.
