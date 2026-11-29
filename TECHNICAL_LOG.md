@@ -1369,3 +1369,9 @@ Implementation correction:
 - Wired the test into `adapter/CMakeLists.txt` as `timestamp_unwrapper32_tests`; it is part of the portable adapter CI suite.
 - Commits: test `03eb5e9d1eb5ecb3a8d11e2251be45b0019df23b`; CMake `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`.
 - This validates the timestamp arithmetic in isolation. It does not establish that the Kinect color/depth callbacks use the same hardware clock domain or that the chosen synchronization tolerance is correct; those require device measurements.
+
+
+## Timestamp regression CI result and SDK header compile gate — 2026-11-29
+- GitHub Actions run `46266414816` completed successfully on commit `80b529277dbf3c768eabad5975e55b8a9e6c2e2b`: all four portable CTest targets passed (frame pairing, timestamp unwrap, plane conversion, RGB-D plane validation). GCC 15.2; strict warnings treated as errors.
+- Added a separate CI job on commit `771b392ab2928ee1c9b025ae9d5df46914ccd37b` that checks out the upstream `OpenKinect/libfreenect2` tag `v0.2.0` and compiles the listener test translation unit against that tag's exact public `frame_listener.hpp`. It stages only a minimal generated `config.h` export-macro shim because the public header includes the CMake-generated config header. This is a compile-only ABI/API check, not a linked SDK test or device test.
+- Header-compile workflow run `46266516772` was queued when recorded; do not mark it passed until its job result is inspected.
