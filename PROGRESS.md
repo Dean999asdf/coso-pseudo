@@ -546,3 +546,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - New confirmed detail: both depth and color output planes are horizontally mirrored row-by-row. Depth uses `uint16 >> 3` into a float single-channel image. Color consumes four source bytes, writes three output bytes with raw permutation dst[2]=src[0], dst[1]=src[1], dst[0]=src[2], and drops source byte 3.
 - This is now a required compatibility behavior for the replacement adapter unless another downstream transform is proven. Do not label original source color channel semantics or depth physical units yet.
 - Calibrated registration/remapping from libfreenect2's native 512x424 depth / 1920x1080 color to the legacy configured plane dimensions remains unimplemented. No build/runtime milestone; overall remains ~55%.
+
+
+## 2026-11-29 — SensorDriverThread lifecycle static analysis
+
+- Re-read current `coso.pseudo.part-048` and confirmed SensorDriver constructs a 0x68-byte SensorDriverThread containing a Thread base at +0x28, owner pointer at +0x38 and two signal-connected callback closures stored via members +0x48/+0x58.
+- Confirmed SensorDriverThread destruction releases both callback/shared-pointer members before invoking Thread destructor; SensorDriver destroys worker before its 0x130-byte state.
+- Confirmed two distinct worker loop bodies (`FUN_18051d7e0`, `FUN_18051d990`) perform queue/callable processing and periodic sensor dispatch. Exact virtual slot mapping, thread launch, stop/wakeup and join semantics remain unresolved.
+- No native adapter code, build, or runtime milestone. Overall remains ~55%; original DLL and Release V1.0 untouched.
