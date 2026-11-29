@@ -1241,3 +1241,10 @@ Findings:
 Confidence: high for source-level behavior described above. This was a source audit only; no files in the adapter were changed, no new compile/test was run, and no FaceShift runtime test occurred. Overall estimate remains ~55%.
 
 Next: establish restart/stop callback quiescence before defining timestamp reset; design calibrated registration/remap from Kinect v2 depth/color into the FaceShift 640x480 output convention; keep raw Ghidra vtable/COL/CHD/BCA export and Thread stop/join proof as the ABI gate. Do not write guessed FaceShift vtable slots or teardown code.
+
+
+## 2026-11-29 — Added focused Ghidra RTTI/vftable exporter
+
+- Added `analysis/ExportMsvcRttiVtables.py` (commit `f7acd83bf43e70c1042a3cb96e40704460d38b29`). It iterates the candidate vftable addresses from `analysis/VFTABLE_RDATA_INVENTORY.md`, reads each raw QWORD slot, resolves function/symbol labels where available, decodes the preceding x64 MSVC Complete Object Locator, follows its Class Hierarchy Descriptor and Base Class Array, prints base TypeDescriptor names/PMDs, and lists constructor/code references to each table.
+- The candidate addresses remain explicitly unassigned until the exported COL TypeDescriptor and constructor references agree. The script does not infer method semantics.
+- Execution status: script committed but **not run in Ghidra** in this session. Output, API compatibility with the user's Ghidra build, and any resulting class/slot assignments remain unverified. No original DLL, Release V1.0, or adapter source was modified. No build or runtime test. Overall remains ~55%.
