@@ -647,3 +647,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Mapped legacy start/stop sequence: device calls at vtable byte offsets +0x18, +0x30 (two stream selectors), +0x38; stop uses +0x20 and closes two event handles. These are legacy SDK operations, not libfreenect2 API calls.
 - FUN_180510d40 confirms conversion of 16-bit depth samples with >>3 to float and 4-byte color pixels to 3-byte output with first/third byte swap before FaceShift frame publishing. Exact downstream frame ABI remains open.
 - No native plugin build/load or hardware milestone. Global estimate remains **~55%**.
+
+
+## 2026-11-29 — FaceShift image-queue consumer path identified
+- Traced the tail of legacy frame processing: FUN_180510d40 calls FUN_18051a3a0 with the sensor/frame-side shared object and flags value 3.
+- FUN_18051a3a0 performs per-sensor identity/timestamp handling, uses GlobalClockSynchronizer, consults stream/configuration methods, applies stream-specific helpers, and ultimately retrieves the image queue at config +0x28 and calls its virtual +0x08 enqueue method with a shared object.
+- This establishes the FaceShift-facing integration target beyond FrameListener and plane conversion. The exact sensor vtable and queued object/RGBDFrame ABI are still unresolved.
+- No native plugin build/load or Kinect hardware milestone. Overall estimate remains **~55%**.
