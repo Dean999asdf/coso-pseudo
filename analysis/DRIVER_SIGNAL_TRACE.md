@@ -78,3 +78,10 @@ The two void() dispatch paths remain distinct:
 - state +0x90 (implementation +0xA0): invoked by the periodic worker loops.
 
 The worker’s second subscription at +0xD0 (implementation +0xE0) still has no mapped emitter. No member-function pointer from either callback thunk has been decoded.
+
+
+## Derived SDK interface cleanup candidate
+
+FUN_180506be0 locks driver-state +0x40, checks the MSKinectSensorDriver pointer-holder at full-object +0x18, calls the stored SDK interface's virtual slot +0x10 if non-null, and clears the pointer. This is consistent with releasing the legacy SDK interface reference. The common COM interpretation of vtable slot +0x10 as Release is only a hypothesis until the interface type/ABI is identified.
+
+The Ghidra worker exporter was extended (commit 76be620) to include this function, the derived driver factory/constructor/discovery/destructor, and the two signal-dispatch helpers. It remains unexecuted; no exported machine-code evidence has been produced yet.
