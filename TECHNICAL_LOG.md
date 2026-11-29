@@ -1266,3 +1266,19 @@ Newly recorded detail:
 Added `analysis/ExportWorkerLifecycle.py` (commit `015e8c489b1653d887e466372e2cfc610482af6a`) to export disassembly, containing-function bounds, and incoming references for the callback labels, Thread destructor thunk, worker candidates, periodic dispatcher, queue enqueue, and lifecycle functions. It has **not** been executed in Ghidra; its output and API compatibility remain unverified.
 
 No native adapter/plugin code changed, no compile/test or FaceShift runtime test was performed, and original DLL/Release V1.0 remain untouched. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Precise SensorDriverThread subscription mapping
+
+Re-inspected `FUN_18051bf60`, `FUN_18051cdb0`, `FUN_18051ce20`, and the callback RTTI helper `FUN_18051d3c0` in `coso.pseudo.part-048`.
+
+New source-level conclusions:
+1. The SensorDriverThread constructor creates exactly two connection holders at object offsets `+0x48` and `+0x58`.
+2. `FUN_18051cdb0` subscribes the first holder to the signal object at `*(param_1 + 8) + 0x50`.
+3. `FUN_18051ce20` subscribes the second holder to the signal object at `*(param_1 + 8) + 0xD0`.
+4. Both pass the constructor's callback closure into `FUN_1805194b0`, then store the returned connection via `FUN_1805158d0`. The callback closure type helper `FUN_18051d3c0` confirms a Boost.Bind `void (fs::SensorDriver::*)()` target. The concrete member-function pointers remain encoded in the callback thunks `LAB_18051d9f0` and `LAB_18051da00`, so the semantic identity of each signal is still unresolved.
+5. Destruction in `FUN_18051c600` releases the holders at object qword indices 0xC and 0xA (byte offsets +0x60 and +0x50 relative to the supplied pointer in decompiler form); because the destructor receives the Thread subobject pointer (`param_1 + 5` qwords), these correspond to full object offsets +0x88 and +0x78? **Do not use these as connection offsets** until the decompiler's adjusted-this layout is normalized. The constructor's explicit connection destination offsets +0x48/+0x58 are the reliable layout facts.
+
+Important correction: the constructor's signal source offsets are state-relative +0x50 and +0xD0, not proof of what those signals mean. Need locate their emitters and correlate the two member-function pointers.
+
+No Ghidra run, no raw thunk bytes, no vtable slot data, no build/test/runtime change. Original binary and Release V1.0 untouched. Overall estimate remains ~55%.
