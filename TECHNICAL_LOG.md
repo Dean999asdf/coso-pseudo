@@ -1081,3 +1081,21 @@ Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; 
 - The available pseudocode export contains the function body but no caller/XREF for `FUN_18051b5b0`; therefore its exact place in the MS Kinect deferred setup path is still unproven. The function is evidence of FaceShift's camera-map update mechanism, not proof that a particular generated map is consumed by `FUN_180510d40`.
 - Integration implication: use libfreenect2 registration as the Kinect v2 geometric source, then reproduce the required FaceShift output-map/resampling convention only after the specific camera record and map consumer are identified. Do not wire the packed map into the plugin based on layout resemblance alone.
 - No plugin source implementation, SDK/MSVC build, FaceShift load, or hardware test was performed. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — libfreenect2 v0.2.0 frame contract verified against tagged source
+
+External source checked at the exact `v0.2.0` tag:
+- `include/libfreenect2/frame_listener.hpp`: https://github.com/OpenKinect/libfreenect2/blob/v0.2.0/include/libfreenect2/frame_listener.hpp
+- `src/cpu_depth_packet_processor.cpp`: https://github.com/OpenKinect/libfreenect2/blob/v0.2.0/src/cpu_depth_packet_processor.cpp
+- `src/turbo_jpeg_rgb_packet_processor.cpp`: https://github.com/OpenKinect/libfreenect2/blob/v0.2.0/src/turbo_jpeg_rgb_packet_processor.cpp
+- `src/frame_listener_impl.cpp`: https://github.com/OpenKinect/libfreenect2/blob/v0.2.0/src/frame_listener_impl.cpp
+
+Findings:
+- The public `Frame` has `size_t width/height/bytes_per_pixel`, `unsigned char* data`, `uint32_t timestamp`, `uint32_t sequence`, `status`, and `format`; it exposes no row-stride member. Its timestamp unit is documented as roughly/exactly 0.1 ms per tick.
+- `Frame::Depth` is documented as 512x424 float millimetres. Non-positive, NaN, and infinity depth values are documented as invalid/missing. `Frame::Color` is 1920x1080 BGRX or RGBX.
+- `FrameListener::onNewFrame` returns true only when the listener takes ownership; returning false leaves reuse/deletion to libfreenect2. The adapter's copy-then-return-false ownership model matches this contract.
+- The v0.2.0 CPU depth processor constructs row-major `Mat<float>` output over `depth_frame->data`; its matrix uses `x_step = sizeof(ScalarT)` and `y_step = width * x_step`. The depth output is 512x424, tightly packed in this CPU path.
+- The TurboJPEG RGB processor creates a 1920x1080 BGRX Frame and decompresses with explicit pitch `1920 * tjPixelSize[TJPF_BGRX]`; this color path is also tightly packed. This does not establish pitch behavior for VAAPI/Tegra/other optional backends.
+- This confirms the current listener's format/timestamp assumptions for the v0.2.0 CPU-depth + TurboJPEG-color path, including direct float-mm depth input. It does not remove the need to test the exact installed build/backend and real callback behavior.
+- No adapter source was changed, no target SDK/MSVC build was performed, and no hardware/FaceShift test was performed. Overall estimate remains ~55%.
