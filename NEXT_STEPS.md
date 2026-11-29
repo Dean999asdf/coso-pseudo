@@ -699,3 +699,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Continue Ghidra ABI blockers independently: raw `.rdata` vtable arrays/RTTI for FaceShift plugin interfaces and MSKinectSensor, plus the nested device vtable target at +0x60.
 6. Keep the calibrated remap consumer and libfreenect2 v0.2.0 listener/runtime checks open. No geometric resize to 640x480 until registration and camera-parameter mapping are proven.
 7. Keep overall planning estimate at ~55%; no plugin build, FaceShift load, sensor enumeration, or sustained tracking milestone has been demonstrated.
+
+
+## 2026-11-29 — After first passing clean CI
+
+1. Add focused converter edge tests for +Inf, -Inf, negative zero, and mismatched depth/color dimensions; preserve current behavior (invalid depth becomes +0.0f and differing dimensions remain accepted by the transport stage).
+2. Re-run the clean CMake/CTest workflow after each small test/code change; require all portable tests to pass.
+3. Compile `Libfreenect2FrameListener.hpp` against the user's exact libfreenect2 v0.2.0 headers, then with the matching library. This has not yet been done in CI.
+4. Inspect the actual SDK/backend row-pitch behavior before assuming tight rows; Frame v0.2.0 exposes no stride member in the current listener adapter.
+5. Continue independent FaceShift ABI work: raw `.rdata` vtable arrays/RTTI for plugin interfaces and MSKinectSensor, plus nested device vtable +0x60 target.
+6. Keep the two divergent branches unmerged until their file-level changes have been reconciled deliberately.
+7. Overall estimate remains ~55%; passing portable CI validates only the intermediate RGB-D staging code, not a native plugin or FaceShift integration.
