@@ -795,3 +795,20 @@ Source: direct inspection of `coso.pseudo.part-048`, functions `FUN_18051c4c0`, 
 - The exact virtual interface method signatures, frame pixel format/stride, and units still need verification. Do not assume `memcpy` byte count equals tightly packed image size without inspecting the returned frame metadata and dimension fields.
 - `FUN_18050fb20` is a further processing/calibration routine: under the sensor-state mutex it builds geometric point arrays using both configured resolutions, calls a device-interface virtual slot +0x60 for per-point depth queries, invokes `FUN_18050f1f0` with a `0x305` flag, then calls sensor virtual slot +0x10 with argument 3 and clears helper flag +0x64. This is not the periodic update slot +0x08; it is a distinct sensor virtual call site likely related to settings/reconfiguration, pending vtable extraction.
 - No vtable arrays were recovered from the pseudocode text; the actual `.rdata` data listing remains required to resolve sensor and device interface slots. No adapter implementation/build/runtime test was performed; progress remains ~55%.
+
+
+## 2026-11-28 — ABI-independent RGB-D staging scaffold
+
+Source: new file adapter/FramePairSynchronizer.hpp (commits 4b0d278, then arithmetic hardening 8be9661).
+
+- Added a standalone C++17 header with no FaceShift or libfreenect2 includes. This intentionally isolates the transport/synchronization primitive from the still-unresolved FaceShift plugin ABI.
+- PlaneView describes a source plane using pointer, accessible byte count, width, height, row stride, bytes-per-pixel, layout tag, and timestamp. publish_depth / publish_color copy the full stride-aware payload into owned storage, so the producer may release/recycle its source frame after publication.
+- Validation rejects null data, zero dimensions/BPP, undersized stride, multiplication overflow, and insufficient source byte count.
+- The synchronizer retains at most one pending plane per stream, rejects out-of-order timestamps, and emits a pair only when the absolute timestamp delta is within a caller-supplied tolerance. If the pair is outside tolerance, it discards only the older pending plane and waits for a newer counterpart.
+- Timestamp subtraction was hardened to avoid signed-overflow UB across the full signed 64-bit timestamp range. The pair reports an unsigned absolute delta and which stream timestamp is newer.
+- This is a transport primitive only: it does not convert Kinect depth units, resize 512x424 depth to another geometry, infer color channel order, calibrate, call FaceShift, or define any plugin vtable.
+- No compiler/build/test was run in this environment. The code is unverified and must be compiled/tested in the target Windows x64 toolchain before use. No original DLL, pseudocode chunks, or Release V1.0 was changed.
+- Overall estimate remains ~55%; this is preparatory implementation, not completion of the native plugin milestone.
+
+Confidence: high that the source implements the stated bounded-copy/synchronization behavior by inspection; unverified by compilation or runtime tests.
+
