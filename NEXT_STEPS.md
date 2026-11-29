@@ -683,3 +683,8 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Trace the scalar values returned from param_1+0x90, +0xD0, and +0x110 and forwarded to FUN_180526df0.
 3. Find the indirect invocation path for FUN_18051b5b0 and any omitted pseudo/disassembly for the downstream remap consumers.
 4. Do not assign semantic stream names to paths 1/2/3 until corroborated by sensor stream registration or frame processing code.
+
+
+5. Trace the origins/setters/defaults for the three float scale settings at `+0x90/+0xD0/+0x110` and boolean settings at `+0x150/+0x170/+0x190`; recover UI names and allowed ranges if present.
+6. Map those three per-input pairs to actual RGB/depth/IR streams using sensor registration and frame acquisition code; do not infer stream identity from offsets alone.
+7. Continue searching for consumers of the three remap buffers (`+0x1A8/+0x1C8/+0x1E8`) and any indirect invocation of `FUN_18051b5b0`.
