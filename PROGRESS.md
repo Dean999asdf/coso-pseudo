@@ -561,3 +561,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - This addresses the user's Script Manager load error at the metadata/runtime-selection level. The scripts have not yet been executed in the user's Ghidra instance, so successful export is pending.
 - Launch Ghidra through support\pyghidraRun.bat on Windows; simply refreshing Script Manager under a normal non-PyGhidra launch may still leave the runtime unavailable.
 - Overall engineering estimate remains ~55%; this tooling fix does not count as native adapter implementation or runtime integration progress.
+
+## 2026-11-29 — Ghidra analysis tooling ported to Java
+
+- Added Java GhidraScript exporters for MSVC RTTI/vftable candidates and worker/thread lifecycle evidence.
+- Removed the Python/PyGhidra exporter files; Python is no longer required for these two analysis tasks.
+- The Java scripts are committed but still require execution in the user's installed Ghidra. This is a tooling improvement only: reverse-engineering evidence, native plugin implementation, Windows build, FaceShift load, and Kinect runtime milestones are unchanged.
+- Overall planning estimate remains ~55%.
