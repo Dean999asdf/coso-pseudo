@@ -1285,3 +1285,15 @@ Implementation correction:
 - Important correction to the investigation: there are three remap tables per 0x210-byte record, but this alone does not prove they are color/depth/IR or establish source-vs-destination stream direction. Keep those labels unresolved until the 0x210 record's producer/consumer and stream metadata are traced.
 - The 0x210-byte record's layout is now more constrained: camera parameter blocks at +0x08, +0x90, +0x118; remap-table destinations at +0x1A0, +0x1C0, +0x1E0. This coexists with the previously observed 0x210 stride and does not yet explain all gaps/overlaps or the exact table ownership/lifetime.
 - No adapter code changed. No exact values for DAT_1805ce9c0 or DAT_1805ce510 were recovered.
+
+
+## 2026-11-29 — Remap tables confirmed as owned per-camera vector objects
+
+- Cross-checked FUN_180526a80/FUN_180526b40 against the 0x210-record copy/destructor helpers in part-047.
+- FUN_18050bef0 destroys three independently allocated buffers at record offsets +0x1A8, +0x1C8, and +0x1E8. It also resets each associated three-field container (pointer plus size/capacity at +0x1A8..+0x1B8, +0x1C8..+0x1D8, and +0x1E8..+0x1F8). This confirms that FUN_18051b5b0's destinations +0x1A0/+0x1C0/+0x1E0 are the starts of three vector-like remap-table objects, not raw buffers.
+- FUN_180526b40 initializes each destination object with grid width and height, allocates width*height entries via FUN_180526fb0, and writes one 8-byte record per grid pixel. Therefore each table is an owned width×height array of fixed 8-byte remap entries.
+- Entry layout is now directly evidenced by writes: int16 source x at byte 0, int16 source y at byte 2, then four uint8 bilinear weights at bytes 4..7. The output vector's element stride is 8 bytes.
+- The remap grid dimensions come from the temporary coordinate image built by FUN_180526df0; source-coordinate clamping uses the width/height passed from the CameraParameters object (the caller passes its +0x08/+0x0C extents to FUN_180526b40). This separates output-grid dimensions from source-image bounds in the helper's interface, even if callers currently initialize them from related camera records.
+- The 0x210 record thus contains three camera-parameter blocks (+0x08, +0x90, +0x118) and three vector-like remap objects (+0x1A0, +0x1C0, +0x1E0). The vector data pointers live at +0x1A8, +0x1C8, +0x1E8.
+- FUN_18050bb50 copies the three CameraParameters blocks and ref-counted metadata, while FUN_18050bef0 separately frees all three remap arrays. This strongly supports record ownership semantics, but the semantic identity of each camera path and the downstream consumer remain unresolved.
+- No production adapter code changed.
