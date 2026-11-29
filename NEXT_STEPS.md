@@ -833,3 +833,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. `FUN_180522c60` copies the front shared pointer from the combined queue and removes that queue entry through `FUN_180522d40`; follow the returned object's dynamic type and vtable to identify the exact frame payload.
 3. Continue tracing the per-stream queue pop/eviction paths separately from the combined queue drain. Do not conflate candidate-history pruning with downstream delivery.
 4. Keep global progress at ~55%; the queue path is better understood, but the native plugin and FaceShift ABI integration remain unimplemented.
+
+
+## 2026-11-29 — Candidate matching and timestamp domain
+
+1. Recover numeric representations of DAT_1805cbb80 (combiner tolerance), DAT_1805cbbe0 and DAT_1805ce508 (candidate-search comparison bound). No units are confirmed yet.
+2. Recover the frame vtable methods at byte offsets +0xA8 (double timestamp), +0xE0 (second clock sample), +0x48/+0x08/+0xF0 (stream presence), and the merge/copy helpers. The +0xA8/+0xE0 pair is passed to GlobalClockSynchronizer::add_time_sample.
+3. Preserve candidate matching semantics in any future portable implementation: direct enqueue when all requested streams are present; otherwise search per-stream histories for the nearest eligible timestamp candidate, merge its payload, and queue the combined frame.
+4. Keep stream semantic names unresolved until raw vtable/RTTI/call-site evidence is available.
+5. Overall progress remains ~55%; this is recovered behavior, not a completed plugin milestone.
