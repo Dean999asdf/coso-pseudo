@@ -1067,3 +1067,28 @@ Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; 
 - `FUN_18051b5b0` also copies/converts CameraParameters<float> from calibration records and installs updated camera parameters through `FUN_180526a80`; it handles multiple camera records in a loop (record stride 0x210) and selects conversion/copy paths based on state flags. The precise identity of each record and its relation to the MS Kinect producer remains to be mapped.
 - Implementation consequence: do not implement a generic bilinear resize as the final geometric stage. Build an output-to-input remap using the calibrated intrinsics/distortion model, or use libfreenect2's registration/remapping where it is demonstrably equivalent; then verify the transform direction and pixel-center convention.
 - No device vtable +0x60 target, raw vtables, build, plugin load, or hardware validation was obtained. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — Calibrated remap-grid trace and strict synchronizer boundary
+
+Sources: `coso.pseudo.part-048` (SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`), functions `FUN_180526df0` (0x180526df0), `FUN_1805270c0` (0x1805270c0), `FUN_180523c70` (0x180523c70), `FUN_180523ce0` (0x180523ce0), `FUN_180526a80` (0x180526a80), and `FUN_180526b40` (0x180526b40). Adapter edits on branch `work/2026-11-29-remap-sync`.
+
+### Remap pipeline — direct observations
+- `FUN_180526df0` copies the supplied `CameraParameters<float>`, calls `FUN_1805266c0` with the requested scale, allocates an output map using the scaled dimensions, then iterates every output pixel.
+- Per output pixel, it builds a coordinate object from integer x/y, scale, and the constants +0.5/-0.5, calls `FUN_1805270c0`, then calls `FUN_180523c70` using the original camera parameters. The returned coordinate pair is stored in the map.
+- `FUN_180523c70` calls `FUN_180525d90` (pixel-to-camera normalized coordinates), `FUN_180523ce0` (float distortion/projection model), and `FUN_180525d50` (camera-to-pixel coordinates). Thus the map is camera-model-aware and includes the distortion transform; it is not a plain width/height resize.
+- `FUN_180526a80` builds the temporary map via `FUN_180526df0`, then calls `FUN_180526b40`. The latter converts floating source coordinates into clamped neighboring integer coordinates and four bilinear interpolation weights stored per output pixel.
+- `FUN_1805270c0`'s decompiled field accesses combine an input coordinate, a +0.5 term, division by the supplied scale, and a -0.5 term. Interpreting the stack object initialization in `FUN_180526df0`, the likely pixel-center relation is `(coord + 0.5) / scale - 0.5` independently for x/y. Confidence: medium pending raw Listing/structure recovery; do not treat the decompiler's pointer arithmetic as a fully recovered source-level struct.
+- `FUN_18051b5b0` iterates camera records with stride 0x210 and conditionally rebuilds several per-camera maps through `FUN_180526a80`. Its exact caller and whether this is the MS Kinect producer's active path are not established by this chunk. Do not claim the Kinect adapter already uses this remap.
+
+### Adapter correctness fix — strict timestamp threshold
+- The recovered `FUN_180510990` accepts a synchronized pair only when absolute timestamp delta is strictly less than `DAT_1805cbb70`; equality is rejected (the loop continues while delta is greater than or equal to the threshold).
+- Updated `adapter/FramePairSynchronizer.hpp` on this branch from `delta > max_delta_` to `delta >= max_delta_`, with an explanatory comment.
+- Added tests for exact-threshold rejection and threshold-minus-one acceptance, including the signed timestamp extreme boundary.
+- Host-side g++ C++17 build with `-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined` passed on a local reconstruction matching the committed synchronizer logic. This was not a fresh-checkout build of the committed files and is not an MSVC/libfreenect2/FaceShift build.
+- The synchronizer remains a one-pending-frame-per-stream staging primitive. Its discard/replacement policy is not yet proven equivalent to the original event-driven waiter loop; this edit only aligns the strict comparison boundary.
+
+### Status / limits
+- Source analysis advanced; the global planning estimate remains ~55%. No native FaceShift plugin source, ABI shim, MSVC build, FaceShift load, or hardware integration test was completed.
+- Original `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, original DLL and Release V1.0 were not edited. Only the separate experimental adapter synchronizer and its test were changed on the work branch.
+- Commits: synchronizer comparison `19b52282449f15bc77a70a50e5395ee2718e4fb7`; boundary test `b5d23797589f20ea764a7b6a20958042acb6fef3`; follow-up comment/test correction `ad70cd887a71ee16957ea35271572f1c1d97cd0a` and `9eb87f48dd8e545d808a0d42bb45424c43b95bb1`.
