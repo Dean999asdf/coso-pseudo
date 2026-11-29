@@ -1092,3 +1092,34 @@ Sources: `coso.pseudo.part-048` (SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`)
 - Source analysis advanced; the global planning estimate remains ~55%. No native FaceShift plugin source, ABI shim, MSVC build, FaceShift load, or hardware integration test was completed.
 - Original `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, original DLL and Release V1.0 were not edited. Only the separate experimental adapter synchronizer and its test were changed on the work branch.
 - Commits: synchronizer comparison `19b52282449f15bc77a70a50e5395ee2718e4fb7`; boundary test `b5d23797589f20ea764a7b6a20958042acb6fef3`; follow-up comment/test correction `ad70cd887a71ee16957ea35271572f1c1d97cd0a` and `9eb87f48dd8e545d808a0d42bb45424c43b95bb1`.
+
+
+## 2026-11-29 — Recovered 8-byte bilinear remap entry
+
+Source: `coso.pseudo.part-048`, function `FUN_180526b40` at 0x180526b40 (full body inspected).
+
+### Directly observed layout
+- Destination map dimensions are copied from the floating-coordinate map; an array of one 8-byte entry is allocated per output pixel.
+- Entry offsets written by the function:
+  - +0: 16-bit source x base index (decompiler type `short`).
+  - +2: 16-bit source y base index.
+  - +4: weight for top-left sample.
+  - +5: weight for top-right sample.
+  - +6: weight for bottom-left sample.
+  - +7: weight for bottom-right sample.
+- Source base indices are clamped to [0, source_width-2] and [0, source_height-2].
+- Fractional x/y components are clamped to [0, DAT_1805cbb40]. The exact constant value is not present in the inspected function body and remains unresolved.
+- Before byte conversion, the four products are calculated in row-major neighborhood order:
+  - top-left: (limit_y - fy) * (limit_x - fx)
+  - top-right: (limit_y - fy) * fx
+  - bottom-left: fy * (limit_x - fx)
+  - bottom-right: fy * fx
+  Each is multiplied by DAT_1805ce9c0 and offset by DAT_1805cbb30 before integer conversion. The code then adjusts individual byte weights to reconcile their sum with its target. The exact scale/rounding constants and target should be recovered from the global data section before implementing a numerically equivalent generator.
+- The entry's 8-byte layout is now represented in `adapter/FaceShiftBilinearMapEntry.hpp`; a static-layout/byte-order test was added at `adapter/tests/FaceShiftBilinearMapEntryTests.cpp`.
+- C++17 g++ compile and run passed with `-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined`. This validates the newly authored struct/test, not binary equivalence against the FaceShift executable.
+- No remap generation algorithm or camera calibration was added to the production adapter. The struct is a documented ABI-independent data-format model only.
+
+### Confidence and open points
+- 8-byte size, field offsets, clamping of integer base coordinates, and weight storage order: high confidence (direct stores in decompiled body).
+- Exact fraction upper bound, weight scale, rounding offset, target sum, and the consumer's interpretation of the entry: unresolved.
+- This generic remap function's use by the MS Kinect sensor path is still unproven.
