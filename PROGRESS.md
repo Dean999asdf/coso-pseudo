@@ -348,3 +348,13 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 - Corrected timestamp unit note: v0.2.0 says roughly or exactly 0.1 ms per tick; 0.125 ms belonged to a newer header and must not be applied to v0.2.0.
 - The listener bridge has not yet been compiled against the SDK or tested on hardware; no FaceShift integration exists. Overall planning estimate remains **~55%**.
 
+
+
+## 2026-11-28 — FrameListener bridge source and smoke test
+
+- Added separate listener adapter for libfreenect2 v0.2.0 Depth/Color callbacks, plus test source.
+- The listener validates depth Float and color BGRX/RGBX, copies into owned buffers, shares a uint32 timestamp unwrapper, and always returns false to preserve libfreenect2 ownership.
+- Host-side smoke test passed against a minimal SDK-shaped stub with C++17 warnings-as-errors and ASan/UBSan. Actual SDK build and hardware test remain pending.
+- Current bridge assumes tightly packed rows because Frame has no public stride field; backend-specific pitch must be checked.
+- Overall planning estimate remains **~55%**.
+
