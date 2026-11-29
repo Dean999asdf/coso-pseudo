@@ -1507,3 +1507,14 @@ Sources: coso.pseudo.part-047, FUN_18050f000, FUN_180517a50 and FUN_180515830; c
 - FUN_18050f000 is the legacy Kinect acquisition path. Its construction evidence helps recover FaceShift's internal combiner contract, but none of these legacy SDK calls should be carried into the libfreenect2 backend.
 
 Open: recover the numeric contents/type of DAT_1805cbb80; identify all constructors/callers of FUN_180517a50; trace FUN_180522c60 (combined-queue extraction) and queue-pop helpers to prove ownership/eviction semantics.
+
+
+## Combined FrameCombiner queue drain semantics — 2026-11-29
+
+Sources: coso.pseudo.part-048, FUN_180522c60, FUN_180522c20, FUN_180522d40 and FUN_180528a30; coso.pseudo.part-047, FUN_18051a3a0.
+
+- FUN_18051a3a0 drains the per-sensor FrameCombiner output in a loop: it calls FUN_180522c60, stops when the returned shared object is empty, and otherwise forwards the returned shared pointer to the downstream image queue's virtual +0x08 enqueue method. The batch counter is incremented once per drained combined item; reaching the configured batch threshold triggers FUN_18051b190.
+- FUN_180522c60 serializes access with the combiner mutex, checks whether the combined queue at +0x90 has an item, copies the queue's front shared pointer to its output using FUN_180528a30, and then calls FUN_180522d40 to remove that queue entry.
+- FUN_180522d40 releases the queue slot's shared-pointer reference, decrements the element count, and advances the circular head index when entries remain; when the queue becomes empty it resets the head index. The returned output keeps its own shared reference, so the item remains alive while the downstream enqueue is performed.
+- This confirms the combined queue is a consumable FIFO-like handoff, not merely a persistent history. The separate per-stream histories remain candidate stores for matching; the combined queue is drained into the downstream image queue.
+- This does not yet reveal whether `FUN_180522f80` can emit multiple combined frames per incoming sensor frame in every path, nor the exact shared payload's concrete dynamic type/ABI.
