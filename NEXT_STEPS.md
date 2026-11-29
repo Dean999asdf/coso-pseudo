@@ -615,3 +615,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - `coso.pseudo.part-048` `FUN_18051bf60` constructs Thread subobject at +0x28, overwrites vptr with SensorDriverThread vtable, stores args at +0x38/+0x40 and creates callback-related state at +0x48/+0x58. Stop/join semantics not yet proven.
 - Next priority: obtain actual .rdata vtable arrays and class-specific RTTI COL/CHD/BCA for MSKinectSensor, SensorDriverThread, Thread, and nested device interface; map constructor/destructor virtual slots to implementations; inspect callback targets `LAB_18051d9f0` and `LAB_18051da00`.
 - No code, binary or Release V1.0 changed; no build/runtime test. Overall remains ~55%.
+
+
+## 2026-11-29 — .rdata inventory refined
+- Read full Ghidra dump through the GitHub blob. It exposes vftable addresses, COL-pointer addresses, and slot counts, but **not** the vftable function QWORDs (shown as `pointer[N] | null`) or the actual COL/CHD/BCA fields.
+- Added `analysis/VFTABLE_RDATA_INVENTORY.md` containing the focused vtable candidate list and exact export requirements.
+- Next Ghidra export must include each candidate vftable's raw QWORD slots, complete COL/CHD/BCA fields and decoded TypeDescriptor references, plus constructor xrefs. Priority: plugin two-vptr pair, MSKinectSensor primary vptr, SensorDriverThread and Thread.
+- Keep class assignments provisional: RTTI TypeDescriptors `MSKinectSensor`, `SensorDriverThread`, and `Thread` exist, but their class-specific COL values are omitted from the current text dump. No code/build/runtime milestone; ~55%.
