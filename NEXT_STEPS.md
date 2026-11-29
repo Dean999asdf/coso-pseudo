@@ -541,3 +541,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Resolve shutdown ordering from actual call paths: sensor stop (`FUN_18050fac0`), driver-thread stop/join, unregister, event closure, and helper buffer release. Do not implement teardown until callback exclusion and join guarantees are proven.
 6. Obtain raw nested device vtable data to resolve slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50/+0x60 and exact signatures. Current setup confirms how these slots are used, not their target implementations.
 7. Keep ~55% overall. This lifecycle work is reverse-engineering only; no native adapter/plugin build or FaceShift runtime validation has occurred.
+
+
+## Updated findings — registry and queue ownership
+
+1. Treat `FUN_18051b230` as shared_ptr assignment only; do not label it registration.
+2. Use `FUN_180506250` as the primary sensor-connect/registration function. Verify its complete tree insert/update and identify the corresponding disconnect/erase path from its XREFs and related driver functions. `FUN_18051b490` only attaches the driver shared_ptr to sensor state under the sensor mutex.
+3. Map `FUN_18051d6c0` as queue enqueue and `FUN_18051d5f0` as a queue/list removal helper; inspect XREFs before assigning the latter a public role. Queue elements own both a sensor shared_ptr and a callable.
+4. Decode the signal callback thunks and inspect the raw `fs::SensorDriverThread::vftable` / base `fs::Thread::vftable` before selecting the worker entry point.
+5. Trace disconnect/erase, sensor stop, worker stop/join, callback disconnection, event closure, and buffer release as one ordered teardown graph. Do not implement shutdown from inferred ordering.
+6. Keep overall estimate at ~55% until compile, FaceShift load, and runtime/hardware milestones.
