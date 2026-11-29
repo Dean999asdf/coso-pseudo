@@ -622,3 +622,11 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - Added `analysis/VFTABLE_RDATA_INVENTORY.md` containing the focused vtable candidate list and exact export requirements.
 - Next Ghidra export must include each candidate vftable's raw QWORD slots, complete COL/CHD/BCA fields and decoded TypeDescriptor references, plus constructor xrefs. Priority: plugin two-vptr pair, MSKinectSensor primary vptr, SensorDriverThread and Thread.
 - Keep class assignments provisional: RTTI TypeDescriptors `MSKinectSensor`, `SensorDriverThread`, and `Thread` exist, but their class-specific COL values are omitted from the current text dump. No code/build/runtime milestone; ~55%.
+
+
+## 2026-11-29 — Worker loop behavior traced
+- Read both worker-loop bodies. They wait/pop from the task queue via queue vtable offset +0x10, invoke queued callables via callable vtable offset +0x10, and on timeout dispatch the driver's periodic signal then traverse registered sensors.
+- Sensor registry dispatch in `FUN_18051d500`: under registry mutex, test a nested per-sensor byte via `FUN_18051b540`; if nonzero, call the sensor virtual slot at vptr+0x08. The exact target method remains unknown until vtable QWORDs are exported.
+- `FUN_18051b540` reads nested+0x6D under nested mutex +0xA0; likely active/ready gating, but field writers still need cross-reference.
+- Do not conflate queue/callable virtual slots (+0x10) with SensorDriverThread's own vtable. `fs::Thread::~Thread` remains an unresolved jump thunk; safe join/wakeup not proven.
+- Next: identify writers of nested+0x6D, recover the actual target behind `0x18051c820`, and extract the worker vtable QWORD/COL/CHD data. No build/runtime milestone; keep ~55%.
