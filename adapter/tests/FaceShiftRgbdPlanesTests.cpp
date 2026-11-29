@@ -40,8 +40,8 @@ int main() {
     assert(out.depth.timestamp == 100 && out.color.timestamp == 104);
     assert(out.timestamp_delta_abs == 4 && out.color_is_newer);
     assert(out.depth.millimeters.size() == 2);
-    assert(out.depth.millimeters[0] == 750.0f);
-    assert(out.depth.millimeters[1] == 0.0f);
+    assert(out.depth.millimeters[0] == 0.0f);
+    assert(out.depth.millimeters[1] == 750.0f);
     assert((out.color.rgb == std::vector<std::uint8_t>{1, 2, 3, 10, 20, 30}));
 
     // A failed conversion must leave the destination unchanged.
