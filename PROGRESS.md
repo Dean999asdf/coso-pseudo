@@ -576,3 +576,13 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - RTTI resolves `0x1805cd3d8` to `fs::SensorDriverThread` (base `fs::Thread`); the three vtable entries and two callback-thunk data movements are documented in `analysis/GHIDRA_EXPORT_REVIEW_2026-11-29.md`.
 - Worker lifecycle is not fully resolved: exact virtual entry semantics and imported Thread destructor target still need investigation.
 - Updated the worker exporter to collect the vtable +0x08 entry and a longer worker-loop disassembly. Native bridge implementation/build/hardware milestones unchanged; overall remains ~55%.
+
+
+## 2026-11-29 — Focused teardown export V2 completed
+
+- User ran `ExportThreadTeardownV2.java` successfully; output archived at `analysis/ExportThreadTeardown.txt`.
+- Confirmed `SensorDriver` destructor `FUN_18051c7b0` calls worker cleanup `FUN_18051c600` and frees worker before destroying/freeing driver state.
+- Confirmed worker cleanup releases connection/shared holders at +0x60 and +0x50, then invokes the `fs::Thread` base destructor thunk at `0x18051c820` on subobject +0x28.
+- The thunk jumps through IAT `0x1805c9608` / `EXTERNAL:0000000e`; imported DLL/name and stop/join semantics remain unresolved.
+- The derived vtable +0x08 entry `0x18051d7d0` is `RET 0`; loop body begins at `0x18051d7e0`. This corrects the earlier assumption that +0x08 directly pointed to the loop body.
+- These are static reverse-engineering findings only. No native implementation, build, FaceShift load, or Kinect hardware test; overall remains ~55%.
