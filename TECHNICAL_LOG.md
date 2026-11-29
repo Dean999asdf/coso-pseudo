@@ -943,3 +943,16 @@ Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; 
 - This strengthens the preferred direct path: populate FaceShift `Image<float,1>` from libfreenect2 float-mm depth, then let the existing FaceShift depth-cutoff path operate. Do not insert a uint16 `<<3` round trip unless a later compatibility boundary requires it.
 - The routine does not explicitly reject NaN, infinity, zero, or negative values in the visible comparison path. Since NaN compares false to `cutoff < sample`, NaNs are not converted to zero by this function. Define and test an explicit invalid-depth policy before forwarding raw libfreenect2 samples.
 - This does not resolve color channel semantics, depth-to-color registration, or the exact RGBDFrame/plugin ABI. No code/build/runtime test was performed; overall estimate remains ~55%.
+
+
+## 2026-11-28 — MSKinectSensor update-slot candidate and object layout cross-reference
+
+Source: `coso.pseudo.part-047` SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd` and `coso.pseudo.part-048` SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`.
+
+- `FUN_18051d500` traverses the active sensor collection; for each active sensor it invokes vtable byte offset +0x08 on the sensor object. This is the confirmed SensorDriver periodic-dispatch call site.
+- `FUN_180510d40` is a strong candidate for the `MSKinectSensor` implementation behind that dispatch: it checks sensor state, calls RGB/depth synchronizer `FUN_180510990`, calls global-clock timestamping, creates the FaceShift RGBDFrame, converts legacy uint16 depth to `Image<float,1>`, converts four-byte color to `Image<unsigned_char,3>`, and submits the frame to the processing pipeline. Its object accesses include helper pointer at `this+0x2a0` and sensor/driver state at `this+0x298`. This semantic match is strong, but the vtable array is not present in the pseudo-C export, so the +0x08 -> FUN_180510d40 mapping is NOT ABI-confirmed yet.
+- `FUN_18050b770` installs `fs::MSKinectSensor::vftable` at object offset 0 and stores a separately allocated 0x68-byte helper at object +0x2a0. It also initializes additional sensor members/containers at offsets beginning +0x70 and beyond.
+- `FUN_18050c4b0` is the MSKinectSensor deleting-destructor path: it restores the MSKinectSensor vftable, frees helper-owned allocations at helper +0x30 and +0x38, deletes the 0x68-byte helper, calls `FUN_1805182e0(this)` for remaining base/member cleanup, and optionally deletes the sensor object.
+- Device helper setup `FUN_18050f000` uses the helper's device pointer and invokes that device object's own virtual slots: +0x18 (query/configure capability with 0x22), +0x30 (configure stream selector 4 then 1), +0x38 (start/enable with flags 0x20000), and shutdown `FUN_18050fac0` invokes +0x20. These are slots on the nested device interface, not the MSKinectSensor vtable; keep the two vtables separate.
+- Required next proof: obtain the actual .rdata address point and QWORD array for `fs::MSKinectSensor::vftable`, resolve its +0x08 entry, and compare it to `FUN_180510d40`. Also obtain base-class RTTI and neighboring entries to distinguish deleting destructor, ordinary destructor and interface adjustments.
+- No ABI source was synthesized and no plugin code/build/runtime test was performed. Overall estimate remains ~55%.
