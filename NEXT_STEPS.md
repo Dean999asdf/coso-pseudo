@@ -665,3 +665,11 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - `FUN_18051c1d0` constructs Boost.Signals2 signals at state offsets +0x50, +0x70, +0x90, +0xB0, +0xD0, +0xF0 (all `void()`) and +0x110 (`void(const std::string&)`).
 - SensorDriverThread subscribes to the first (+0x50) and fifth (+0xD0) void signals. Their meanings and callback member functions remain unresolved; locate emitters and inspect thunk bytes.
 - Export script now includes the state constructor and both subscription helpers. Still needs execution in Ghidra.
+
+
+## Immediate worker/thread lifecycle confirmation — 2026-11-29
+1. In Ghidra, run `analysis/ExportWorkerLifecycle.py` and preserve the complete output. Specifically verify raw instructions and incoming references at `LAB_18051d9f0`, `LAB_18051da00` and `0x18051c820`.
+2. Export the raw `fs::SensorDriverThread::vftable` and `fs::Thread::vftable` QWORD arrays, their COL/CHD/BCA metadata and every resolved slot target. Map the concrete thread run entry and stop/join behavior only from these results.
+3. Trace all callers of `FUN_18051bf60` and inspect adjacent code for the explicit Thread start/run call. Its constructor sets up two signal subscriptions but does not visibly start the thread.
+4. Find emit/call sites for state signals +0x50 and +0xD0, then correlate them with the two thunk member-function pointers. Signal types are known (`void()`), meanings are not.
+5. Do not write shutdown, wakeup, or virtual dispatch code from the current pseudocode alone. No implementation/build/runtime milestone; retain ~55%.
