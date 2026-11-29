@@ -442,3 +442,7 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. A null image passed to either setter clears that accessor. Do not call the depth setter with null while depth processing is enabled.
 4. Continue mapping the RGBDFrame vtable slots and getter +0x40 to the depth accessor, then design a native producer that creates equivalent image/accessor objects only after ABI/toolchain compatibility is established.
 
+
+### Depth conversion design correction
+- Preferred: build FaceShift's `Image<float,1>` directly from libfreenect2's float-millimetre depth plane after verifying units/calibration/range. The `mm << 3` encoding is only needed if reusing the legacy intermediate uint16 helper buffer; it is not needed when constructing the downstream float image directly.
+- Establish an explicit policy for per-pixel invalid depth values (non-positive/NaN/infinity). The fatal assertion is specifically about a null depth-plane pointer, not proof that every sample must be finite.
