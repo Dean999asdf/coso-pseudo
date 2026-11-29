@@ -248,3 +248,13 @@ Nota de corrección: las entradas históricas que atribuían a FUN_1805049e0 el 
 - FUN_18051b490 configura/asocia el sensor compartido con un contexto del driver; no es la inserción del nodo.
 - La inserción/actualización por nombre "Microsoft Kinect" ocurre inline en FUN_180506250, que busca/crea el nodo y almacena el sensor compartido antes de emitir signal +0x50.
 - La correspondencia de slot +0x08 con FUN_180510d40 sigue sin confirmación por falta de tabla vtable.
+
+
+## 2026-11-28 — Arranque diferido y geometría
+
+- FUN_18050f000 prepara eventos y streams y marca helper +0x64; FUN_180510d40 procesa esa marca llamando a FUN_18050fb20 antes del camino ordinario de frames.
+- FUN_18050fb20 consume los ajustes de resolución RGB/Depth (80×60, 320×240, 640×480 o 1280×960), actualiza dimensiones/parámetros de cámara y genera datos geométricos/calibración consultando el dispositivo por vtable +0x60.
+- Al terminar, FUN_18050fb20 llama al sensor por vtable +0x10 con argumento 3 y limpia helper +0x64. Es una fase diferida de configuración, no la copia normal de frames.
+- FUN_180510d40 luego sincroniza depth/color mediante FUN_180510990 y produce RGBDFrame cuando ambos streams están listos y temporalmente alineados.
+- Semántica exacta de las entradas device vtable +0x18/+0x20/+0x30/+0x38/+0x60 y slot de MSKinectSensor +0x08 todavía pendiente de vtables/RTTI.
+- Estimación global sigue ~55%; sin implementación nativa, build ni runtime test.
