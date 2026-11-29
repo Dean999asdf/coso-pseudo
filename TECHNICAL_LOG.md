@@ -1309,3 +1309,14 @@ Sources: `coso.pseudo.part-047` functions `FUN_180506250`, `FUN_180506be0`, `FUN
 - Recover the manager/plugin vtables and exact registration interface before writing ABI-facing code.
 
 Project estimate remains **~55%**; this is meaningful discovery/ownership progress, but the new native backend and FaceShift ABI bridge are not implemented or compiled.
+
+
+## 2026-11-29 — Generic container callbacks separated from sensor lifecycle
+
+Additional inspection of `coso.pseudo.part-047`:
+- `FUN_180505ba0` traverses an ordered tree and erases nodes through `FUN_1805057c0`; `FUN_180505c80` and `FUN_180505d90` perform ordered-tree lookup/relink/erase operations using a two-component integer key. These are container implementation routines, not Kinect stream capture functions.
+- `FUN_180506020` and `FUN_180506130` run under a `CRITICAL_SECTION`, walk entries in that container, call per-entry virtual methods at +0x10 and +0x18, and conditionally remove entries. Their role is generic entry/observer maintenance; no direct link to `FUN_18050f000`, `FUN_18050fac0`, or frame acquisition has been established.
+- `FUN_180504150` and `FUN_180504170` are small callback wrappers that gate calls to those two maintenance routines using counters at offsets +0x114..+0x11C of a surrounding object. This is evidence of a callback/notification layer, but not enough to identify it as the MS Kinect driver scheduler.
+- A textual scan of `coso.pseudo.part-045` through `part-052` still finds no caller references for `FUN_180506250`, `FUN_180506be0`, `FUN_18050f000`, or `FUN_18050fac0` outside their own definitions in part-047. This does not rule out indirect vtable dispatch or references in unscanned data/raw disassembly.
+
+Do not label these container/callback routines as the sensor scheduler without vtable, RTTI, or raw control-flow evidence. Next investigation should pivot to constructor/vtable data and registration of the driver callback object. Progress remains **~55%**; no production plugin code or FaceShift ABI integration was added in this pass.
