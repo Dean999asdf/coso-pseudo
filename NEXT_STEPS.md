@@ -531,3 +531,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. The experimental `FramePairSynchronizer` now rejects timestamp delta equal to its threshold, matching the strict predicate in `FUN_180510990`. Re-run the committed tests from a fresh checkout, then add tests for repeated mismatch/reacquisition and concurrent listener publication. Its one-deep replacement policy remains provisional.
 6. Continue the highest-priority ABI blocker: obtain Ghidra .rdata/RTTI pointer arrays for `fs::SensorPlugin`, `fs::SensorPluginInterface`, `fs::MSKinectSensorPlugin`, `fs::MSKinectSensor`, and `fs::SensorDriverThread`. Do not write guessed virtual prototypes.
 7. Keep the global estimate at ~55% until native plugin implementation, exact target-toolchain compilation, FaceShift loading, device enumeration, RGB/depth delivery and sustained tracking are evidenced.
+
+
+## 2026-11-29 — Follow-up after map-entry recovery
+
+1. Recover values and cross-references for `DAT_1805cbb40`, `DAT_1805ce9c0`, and `DAT_1805cbb30` from the binary's .rdata/data listing. Do not assume the fractional upper bound or quantization scale.
+2. Find every consumer of the 8-byte map entry and establish whether weights are interpreted as 8-bit fixed-point values and what sum they target.
+3. Trace the caller chain of `FUN_18051b5b0` and its three map slots (+0x1a0, +0x1c0, +0x1e0 within each 0x210-byte camera record) to identify stream/camera roles and determine whether this is on the MS Kinect path.
+4. Only after those checks, implement an independently tested remap generator or adapt libfreenect2 registration; do not replace Kinect's factory calibration with FaceShift's generic camera map.
+5. Continue ABI reconstruction in parallel: obtain exact .rdata RTTI/vftable pointer arrays for the plugin and sensor classes. No virtual method signatures are to be guessed.
