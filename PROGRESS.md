@@ -466,3 +466,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Added adapter/FaceShiftRgbdPlanes.hpp and adapter/tests/FaceShiftRgbdPlanesTests.cpp. This conversion is transactional and deliberately allows independent depth/color dimensions; geometry remains a separate future stage.
 - Added adapter/CMakeLists.txt with portable C++17 CTest targets and an optional real-header listener contract target.
 - The new CMake/test targets have not yet been run. Raw vtable arrays, RTTI, exact virtual signatures, plugin build/load, and Kinect hardware validation remain outstanding. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Pair conversion test fixture corrected and smoke-tested
+
+- The initial new pair test failed because its 8-byte row stride had only two padding bytes in the fixture. Corrected it to four padding bytes, matching the declared stride.
+- Local C++17 warnings-as-errors + ASan/UBSan smoke test for converter and pair helper passed against adapter-compatible local header copies.
+- This is not yet a clean checkout CMake/CTest run or a real libfreenect2 SDK/MSVC build. Overall estimate remains **~55%**.
