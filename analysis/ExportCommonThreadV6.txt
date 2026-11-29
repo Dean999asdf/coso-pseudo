@@ -1,0 +1,136 @@
+ExportCommonThreadV6.java> Running...
+=== FS-1_COMMON Thread implementation export V6 ===
+Program: fs-1_common.dll
+Image base: 180000000
+
+===== FUNCTIONS WITH THREAD IN NAME =====
+
+--- FUNCTION Thread @ 180012a90 body=[[180012a90, 180012ad5]] ---
+180012a90  PUSH RBX
+180012a92  SUB RSP,0x30
+180012a96  MOV qword ptr [RSP + 0x20],-0x2
+180012a9f  MOV RBX,RCX
+180012aa2  LEA RAX,[0x18001bdf8]
+180012aa9  MOV qword ptr [RCX],RAX
+180012aac  MOV ECX,0x28
+180012ab1  CALL 0x1800135ee
+180012ab6  MOV qword ptr [RSP + 0x40],RAX
+180012abb  TEST RAX,RAX
+180012abe  JZ 0x180012ac9
+180012ac0  MOV RCX,RAX
+180012ac3  CALL 0x180012a30
+180012ac8  NOP
+180012ac9  MOV qword ptr [RBX + 0x8],RAX
+180012acd  MOV RAX,RBX
+180012ad0  ADD RSP,0x30
+180012ad4  POP RBX
+180012ad5  RET
+  XREFS TO ENTRY:
+    1800243b8 | DATA
+    18002b590 | DATA
+    Entry Point | EXTERNAL
+    180022d88 | DATA
+    18000a7f7 | UNCONDITIONAL_CALL
+
+--- FUNCTION ~Thread @ 180012b60 body=[[180012b60, 180012b73]] ---
+180012b60  LEA RAX,[0x18001bdf8]
+180012b67  ADD RCX,0x8
+180012b6b  MOV qword ptr [RCX + -0x8],RAX
+180012b6f  JMP 0x180012ae0
+  XREFS TO ENTRY:
+    1800243e0 | DATA
+    Entry Point | EXTERNAL
+    18000ab0a | UNCONDITIONAL_CALL
+    180017777 | UNCONDITIONAL_CALL
+    18001774f | UNCONDITIONAL_CALL
+    180012b98 | DATA
+
+--- FUNCTION auto_n_threads @ 180012ce0 body=[[180012ce0, 180012d24]] ---
+180012ce0  MOV dword ptr [RSP + 0x8],ECX
+180012ce4  PUSH RBX
+180012ce5  SUB RSP,0x20
+180012ce9  MOV EBX,ECX
+180012ceb  CALL qword ptr [0x1800193e0]
+180012cf1  MOV EDX,EAX
+180012cf3  MOV EAX,0x4
+180012cf8  TEST EDX,EDX
+180012cfa  CMOVLE EDX,EAX
+180012cfd  MOV dword ptr [RSP + 0x38],EDX
+180012d01  TEST EBX,EBX
+180012d03  JG 0x180012d0d
+180012d05  MOV EAX,EDX
+180012d07  ADD RSP,0x20
+180012d0b  POP RBX
+180012d0c  RET
+180012d0d  LEA RAX,[RSP + 0x38]
+180012d12  LEA RCX,[RSP + 0x30]
+180012d17  CMP EDX,EBX
+180012d19  CMOVGE RAX,RCX
+180012d1d  MOV EAX,dword ptr [RAX]
+180012d1f  ADD RSP,0x20
+180012d23  POP RBX
+180012d24  RET
+  XREFS TO ENTRY:
+    180024480 | DATA
+    18002b650 | DATA
+    Entry Point | EXTERNAL
+Thread-named functions: 3
+
+===== SYMBOLS WITH THREAD IN NAME =====
+EXTERNAL:000000a6 | Function | GetCurrentThreadId | namespace=KERNEL32.DLL
+EXTERNAL:000000a7 | Function | DisableThreadLibraryCalls | namespace=KERNEL32.DLL
+EXTERNAL:000000b0 | Function | TlsAlloc | namespace=KERNEL32.DLL
+EXTERNAL:000000b1 | Function | TlsGetValue | namespace=KERNEL32.DLL
+EXTERNAL:000000b2 | Function | TlsSetValue | namespace=KERNEL32.DLL
+EXTERNAL:000000b3 | Function | TlsFree | namespace=KERNEL32.DLL
+180012a90 | Function | Thread | namespace=fs::Thread
+180012a90 | Label | ??0Thread@fs@@QEAA@XZ | namespace=Global
+180012b60 | Function | ~Thread | namespace=fs::Thread
+180012b60 | Label | ??1Thread@fs@@UEAA@XZ | namespace=Global
+180012ce0 | Function | auto_n_threads | namespace=fs::Thread
+180012ce0 | Label | ?auto_n_threads@Thread@fs@@SAHH@Z | namespace=Global
+180012e80 | Label | ?run_wrapper@Thread@fs@@AEAAXXZ | namespace=Global
+180012ef0 | Label | ?start@Thread@fs@@QEAAXXZ | namespace=Global
+180013000 | Label | ?wait@Thread@fs@@QEAA_NH@Z | namespace=Global
+1800141d0 | Function | tls_callback_0 | namespace=Global
+180019040 | Label | PTR_GetCurrentThreadId_180019040 | namespace=Global
+180019048 | Label | PTR_DisableThreadLibraryCalls_180019048 | namespace=Global
+180019090 | Label | PTR_TlsAlloc_180019090 | namespace=Global
+180019098 | Label | PTR_TlsGetValue_180019098 | namespace=Global
+1800190a0 | Label | PTR_TlsSetValue_1800190a0 | namespace=Global
+1800190a8 | Label | PTR_TlsFree_1800190a8 | namespace=Global
+18001ab60 | Label | s_assert_m_thread_owning_the_lock_=_18001ab60 | namespace=Global
+18001ac00 | Label | s_assert_m_thread_owning_the_lock_=_18001ac00 | namespace=Global
+18001bdf8 | Label | ??_7Thread@fs@@6B@ | namespace=Global
+18001be10 | Label | s_The_thread_does_not_terminate,_d_18001be10 | namespace=Global
+180024b08 | Label | s_??0Thread@fs@@QEAA@XZ_180024b08 | namespace=Global
+180024c10 | Label | s_??1Thread@fs@@UEAA@XZ_180024c10 | namespace=Global
+180024e0b | Label | s_??_7Thread@fs@@6B@_180024e0b | namespace=Global
+18002532e | Label | s_?auto_n_threads@Thread@fs@@SAHH@_18002532e | namespace=Global
+180025ad7 | Label | s_?run_wrapper@Thread@fs@@AEAAXXZ_180025ad7 | namespace=Global
+180025c05 | Label | s_?start@Thread@fs@@QEAAXXZ_180025c05 | namespace=Global
+180025ee6 | Label | s_?wait@Thread@fs@@QEAA_NH@Z_180025ee6 | namespace=Global
+180029994 | Label | _tls_index | namespace=Global
+ff00000058 | Label | ThreadLocalStoragePointer | namespace=Global
+ff00000070 | Label | CsrClientThread | namespace=Global
+ff00000078 | Label | Win32ThreadInfo | namespace=Global
+ff000007f8 | Label | GdiThreadLocalInfo | namespace=Global
+ff00001480 | Label | TlsSlots | namespace=Global
+ff00001680 | Label | TlsLinks.Flink | namespace=Global
+ff00001688 | Label | TlsLinks.Blink | namespace=Global
+ff00001778 | Label | ThreadPoolData | namespace=Global
+ff00001780 | Label | TlsExpansionSlots | namespace=Global
+Matching symbols: 43
+
+===== RTTI / VFTABLE STRING SEARCH HINTS =====
+In Ghidra Listing, also inspect symbols containing:
+  ??0Thread@fs@@QEAA@XZ
+  ??1Thread@fs@@UEAA@XZ
+  ??_7Thread@fs@@6B@ (if present)
+  .?AVThread@fs@@
+If names are undecorated or absent, inspect RTTI TypeDescriptors for fs::Thread.
+
+===== IMPORTED THREAD-RELATED FUNCTIONS =====
+
+=== V6 export complete ===
+ExportCommonThreadV6.java> Finished!
