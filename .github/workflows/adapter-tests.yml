@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - research/remap-grid-followup-2026-11-29
+    paths:
+      - "adapter/**"
+      - ".github/workflows/adapter-tests.yml"
   pull_request:
     paths:
       - "adapter/**"
