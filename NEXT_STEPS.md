@@ -551,3 +551,13 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Decode the signal callback thunks and inspect the raw `fs::SensorDriverThread::vftable` / base `fs::Thread::vftable` before selecting the worker entry point.
 5. Trace disconnect/erase, sensor stop, worker stop/join, callback disconnection, event closure, and buffer release as one ordered teardown graph. Do not implement shutdown from inferred ordering.
 6. Keep overall estimate at ~55% until compile, FaceShift load, and runtime/hardware milestones.
+
+
+## Updated teardown investigation
+
+1. FUN_18051c7b0 is the SensorDriver destructor: thread object first, driver state second. Do not treat this alone as proof of safe shutdown.
+2. Inspect the actual implementation/call target of fs::Thread::~Thread and its stop/join behavior. The decompiler currently shows an unresolved indirect/external call.
+3. Map the two Boost.Signals2 connections created by FUN_18051bf60 (FUN_18051cdb0, FUN_18051ce20) to their bound SensorDriver methods; RTTI in FUN_18051d3c0 identifies a zero-argument SensorDriver member bind, but not yet the method semantics.
+4. Queue destructor FUN_18051c8b0 calls FUN_18051cce0 to destroy pending tasks and release their sensor shared_ptrs. Prove worker termination/join occurs before this drain in the real call graph.
+5. Keep device enumeration stop FUN_180506be0 distinct from sensor stream stop FUN_18050fac0; establish their call order from callers/XREFs.
+6. Do not implement teardown until base thread stop/join, callback disconnection, queue draining, registry erase, and device/stream stop ordering are all established. Overall estimate remains ~55%.
