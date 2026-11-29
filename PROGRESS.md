@@ -499,3 +499,8 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Added two Ghidra evidence exporters: `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py`. Both are committed but neither has been run in Ghidra yet.
 - Current blocker: obtain raw QWORD vtables/COL/CHD/BCA, resolve callback target thunks and prove base Thread stop/wakeup/join. Do not implement teardown before that.
 - Overall planning estimate remains ~55%; native bridge implementation, Windows x64/MSVC build, FaceShift load, and hardware integration remain uncompleted.
+
+
+## Latest continuation — subscription map
+- Confirmed the worker constructor installs two subscriptions: driver-state +0x50 -> connection object +0x48, and driver-state +0xD0 -> connection object +0x58. Callback type is zero-argument `fs::SensorDriver` member bind; concrete member methods and signal meanings are still unresolved.
+- New source functions inspected: `FUN_18051cdb0` and `FUN_18051ce20`. Next work is to recover callback thunk machine code and locate signal emitters. Keep ~55% overall; this is further reverse-engineering, not implementation or integration.
