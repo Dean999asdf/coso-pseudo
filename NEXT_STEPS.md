@@ -203,3 +203,12 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 4. Recuperar la vtable real de `fs::SensorDriverThread` y mapear su slot `+0x08`; confirmar o descartar que lleve a `FUN_180510d40`.
 5. Continuar con la destrucción/stop de `fs::Thread`; el destructor base sigue sin resolución suficiente para afirmar join/detach.
 6. Con esas relaciones claras, cerrar el contrato de lifecycle/threading del adaptador y pasar al esqueleto C++ nativo de libfreenect2. No introducir OpenNI2.
+
+
+## Seguimiento worker loop (2026-11-28)
+
+- Recuperar la vtable/arranque de `fs::SensorDriverThread` para saber si `FUN_18051d7e0` o `FUN_18051d990` es el entry point efectivo; no inferirlo por similitud.
+- Identificar la tabla/manager en `0x1805cd4a9` o recuperar el cuerpo de `LAB_18051d9f0`/`LAB_18051da00`; el primer callable es Boost.Bind de un método miembro `fs::SensorDriver::void()`, pero el método exacto no está demostrado.
+- Localizar posibles conexiones externas a signal `+0x90`; su emisión en el idle path sí está confirmada.
+- Mapear vtable slot `+0x08` de los objetos del árbol recorrido por `FUN_18051d500`; posible update `FUN_180510d40`, todavía no probado.
+- Mantener pendiente la unidad del timeout `1000` y el destructor/stop real de `fs::Thread`.
