@@ -244,3 +244,11 @@ Corrección de histórico: una nota anterior de este archivo proponía reexamina
 4. Recuperar fs::MSKinectSensor::vftable desde .rdata y confirmar slot +0x08 contra FUN_180510d40.
 5. Diseñar inicialización libfreenect2 sin copiar tamaños legacy: el adaptador debe usar geometría Kinect v2, calibración y formatos nativos, y exponer el formato/resolución que realmente requiere FaceShift.
 6. Mantener separado el camino one-shot de configuración/calibración (FUN_18050fb20) del camino continuo de captura/sync/entrega RGB-D (FUN_180510d40/FUN_180510990).
+
+
+## Driver concreto MS Kinect
+
+- FUN_180503a10 construye fs::MSKinectSensorDriver: delega en FUN_18051c4c0 (base fs::SensorDriver y creación del worker), instala fs::MSKinectSensorDriver::vftable y crea su campo interno +0x18.
+- FUN_1804fee90 crea el shared_ptr/control block y llama a ese constructor derivado.
+- Siguiente: recuperar vtable de fs::MSKinectSensorDriver y fs::MSKinectSensor desde .rdata/RTTI. No confundir vtable del driver con la vtable del objeto sensor: el polling del árbol invoca el slot +0x08 del sensor, no del driver.
+- Mapear campo derivado param_1[3] del driver y su destructor correspondiente antes de diseñar teardown del adapter.
