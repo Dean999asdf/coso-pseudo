@@ -729,3 +729,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Validate whether the Color and Depth timestamps share one hardware clock domain and measure real inter-stream deltas before selecting the synchronizer threshold.
 4. Do not substitute libfreenect2's built-in Registration output for FaceShift's calibrated remap without proving matching coordinate direction, intrinsics, and consumer semantics.
 5. Continue raw vtable/RTTI extraction and the unresolved FaceShift frame ABI; no plugin build/load milestone changes.
+
+
+## Current continuation override — 2026-11-29 (native libfreenect2 path)
+- Active architecture remains **native FaceShift plugin + libfreenect2**. OpenNI2 tasks in this file are historical only and must not be resumed.
+- Experimental adapter components now exist for timestamp unwrapping, RGB-D frame pairing, pixel-plane conversion, and a thin libfreenect2 `FrameListener`. Portable tests do not constitute a FaceShift-loadable plugin or device integration.
+- New regression `timestamp_unwrapper32_tests` covers wraparound plus delayed cross-stream callback ordering; latest CI run for commit `80b529277dbf3c768eabad5975e55b8a9e6c2e2b` must be checked before marking it green.
+- Next: compile `Libfreenect2FrameListener.hpp` and its test against the exact installed libfreenect2 v0.2.0 headers (include-only compile first; then link only against the matching installed library). Do not infer success from the portable test job.
+- Then measure real color/depth timestamp deltas and callback ordering on the user's working Kinect setup, verify actual frame storage layout, and select the synchronization threshold from measurements.
+- In parallel, resume Ghidra Listing/Data inspection of the complete `fs::MSKinectSensor::vftable` pointer array and target addresses. The split pseudocode parts contain constructor references but are not a substitute for the actual vtable data.
