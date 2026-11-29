@@ -258,3 +258,11 @@ Nota de corrección: las entradas históricas que atribuían a FUN_1805049e0 el 
 - FUN_180510d40 luego sincroniza depth/color mediante FUN_180510990 y produce RGBDFrame cuando ambos streams están listos y temporalmente alineados.
 - Semántica exacta de las entradas device vtable +0x18/+0x20/+0x30/+0x38/+0x60 y slot de MSKinectSensor +0x08 todavía pendiente de vtables/RTTI.
 - Estimación global sigue ~55%; sin implementación nativa, build ni runtime test.
+
+
+## 2026-11-28 — Driver MS Kinect concreto
+
+- FUN_180503a10 confirma el constructor fs::MSKinectSensorDriver: construye fs::SensorDriver mediante FUN_18051c4c0 (que crea el worker) e instala la vtable derivada.
+- FUN_1804fee90 crea el objeto shared_ptr y llama al constructor derivado.
+- Queda enlazado el worker genérico previamente analizado con el driver Kinect real. Las vtables concretas aún requieren recuperación de .rdata/RTTI.
+- Progreso global permanece ~55%; todavía no hay plugin nativo implementado, compilado ni probado.
