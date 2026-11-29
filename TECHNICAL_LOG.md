@@ -1148,3 +1148,13 @@ Source: `coso.pseudo.part-047`, function `FUN_18050fb20` at 0x18050fb20.
 - The function is adjacent to the generic camera/registration machinery, but this alone does not establish a call relationship to `FUN_18051b5b0` or an MS Kinect stream role.
 - GitHub code search for `FUN_18051b5b0` and the three globals returned no indexed matches (the repository search indexes the default branch, while this investigation is on the work branch); neighboring pseudo chunks were therefore fetched and scanned directly. The caller chain and raw .rdata/global initializers remain unresolved.
 - No code or binary artifacts changed in this investigation; this entry records source findings only.
+
+
+## 2026-11-29 — Cross-chunk search for camera-map caller
+
+- Scanned the available `coso.pseudo.part-*` chunks on the work branch (parts 001–052, including the previously inspected 047–048 and 049–052) for direct textual references to `FUN_18051b5b0` and related map functions/globals.
+- No direct callsite to `FUN_18051b5b0` was found outside its own function definition in the available decompiler corpus. The search also did not reveal a direct textual reference to `FUN_18051bab0` outside its definition.
+- This is a bounded negative result: it does not prove the routine is unused. Possible explanations include indirect calls, callback/function-pointer dispatch, missing pseudo chunks, or call references represented only in Ghidra xref metadata rather than decompiled text.
+- Consequently, do not infer the owner class or Kinect relationship from adjacency or the three-slot layout. Next trace the containing state object's constructor/destructor, vtable/RTTI, and raw xrefs in Ghidra; if available, export xref listings for the function address and its callers.
+- Attempted to fetch the previously named `fs-1_MSKinectSensorPlugin.dll.c` at repository root on this branch; GitHub returned 404, so its current path/branch availability must be resolved before using it as a source. No substitute file was assumed.
+- No source code or binary artifacts were modified in this investigation.
