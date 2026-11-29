@@ -400,3 +400,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Recovered the original sensor constructor defaults: depth selector=2 and color selector=2, both mapping to **640×480**.
 - Initial FaceShift integration should target two 640×480 planes. Kinect v2 native planes must be resampled/registered with consistent calibration; simply passing native sizes or resizing each plane independently is not sufficient.
 - No code, ABI, build, load, or hardware milestone completed; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Geometric mapping path narrowed
+- Original setup samples a 3D grid at 600, 800, and 1000 mm, calls nested device vtable +0x60 for coordinate mapping, performs matrix inversion, and packages a mapping/calibration update.
+- This confirms geometric registration is part of the original device setup. Exact virtual implementation and calibration constants remain unresolved; no guessed values will be used.
+- No source/build/ABI/hardware milestone completed; overall estimate remains **~55%**.
