@@ -1175,3 +1175,12 @@ Implementation correction:
 - Updated converter and pair tests to assert horizontal mirroring. The pair test continues to preserve independent depth/color dimensions and timestamps.
 - Rebuilt the local CMake mirror in Release mode with GCC 14.2.0 / CMake 3.31.6; 3/3 portable tests passed after the orientation change.
 - Validation limitation remains: the local build used adapter-compatible local copies and is not yet a clean checkout of the exact remote branch, MSVC/SDK build, or Kinect capture comparison. Overall estimate remains ~55%.
+
+
+## 2026-11-29 — libfreenect2 public Frame constructor verified; SDK test link contract corrected
+
+- Re-fetched the v0.2.0 public frame_listener.hpp. It defines Frame and FrameListener in that header; Frame's constructor and virtual destructor are exported out-of-line, and the four-argument constructor used by the listener test is valid.
+- Because Frame construction/destruction require libfreenect2 symbols, an include-directory-only listener test cannot be linked as an executable. Updated adapter/CMakeLists.txt:
+  - LIBFREENECT2_INCLUDE_DIR alone builds an OBJECT compile-check target, validating header/API compatibility without linking.
+  - Supplying both LIBFREENECT2_INCLUDE_DIR and LIBFREENECT2_LIBRARY builds and registers the runnable listener CTest.
+- Re-ran the portable local CMake mirror after the CMake adjustment: 3/3 portable tests passed. The SDK-specific target remains unrun because no installed libfreenect2 SDK/library is available in this environment.
