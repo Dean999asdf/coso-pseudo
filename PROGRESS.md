@@ -530,3 +530,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - FUN_180506250 is attributed to MSKinectSensorDriver.cpp:0x52, performs Kinect SDK ordinal enumeration, creates/registers the legacy sensor, and dispatches void() signal +0x50 on successful discovery.
 - Periodic worker loops dispatch the distinct void() signal +0x90. Error/no-device branches dispatch string signal +0x110 with a user-facing status message.
 - The second worker subscription (+0xD0) and actual callback member pointers remain unresolved. No native implementation/build/runtime milestone; estimate remains ~55%.
+
+
+## 2026-11-29 — Re-audit of the Ghidra C export
+
+- Re-fetched `fs-1_MSKinectSensorPlugin.dll.c` from main (25,498 bytes; current blob SHA recorded in TECHNICAL_LOG.md).
+- Confirmed it contains type declarations and generic MSVC RTTI structure layouts, but no function bodies, raw vftable QWORD arrays, or concrete COL/CHD/BCA records.
+- This is a type reference, not the missing vtable export. ABI/lifecycle gate remains open; next evidence must come from executing the committed Ghidra exporters against the original program.
+- No code/build/runtime milestone. Overall planning estimate remains ~55%; original DLL and Release V1.0 untouched.
