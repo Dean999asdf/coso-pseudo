@@ -569,3 +569,25 @@ Se inspeccionaron FUN_18051b490 y FUN_18051b540 en part-048 para no confundir la
 - Esto afina la cadena: discovery SDK → construcción del sensor → asociación de contexto con FUN_18051b490 → inserción/actualización por nombre en el árbol del driver → signal +0x50 → worker recorre árbol, comprueba enabled y llama virtual +0x08.
 
 Corrección de redacción para el checkpoint anterior: FUN_18051b490 es asociación/configuración del sensor con contexto del driver; no es por sí misma la inserción del nodo del árbol. El árbol se modifica dentro de FUN_180506250.
+
+
+## Start diferido y configuración geométrica del sensor — 2026-11-28
+
+Se siguió la llamada FUN_18050fb20 desde FUN_180510d40 y se comparó con FUN_18050f000.
+
+### Secuencia confirmada
+
+1. FUN_18050f000 toma el mutex del estado base del sensor, consulta el dispositivo por su vtable +0x18 con argumento 0x22, crea los eventos de depth/color, configura los streams mediante vtable +0x30 con selectors 4 y 1, invoca vtable +0x38 con flag 0x20000, encola el comando tipo 3 y marca helper +0x64 = 1.
+2. FUN_180510d40, en su camino de update, comprueba el estado habilitado base_state+0x6D; si helper +0x64 está activo llama a FUN_18050fb20 antes de intentar obtener el par sincronizado con FUN_180510990.
+3. FUN_18050fb20 comprueba flags base_state+0x6C/+0x6D, toma la configuración de resolución RGB y Depth del objeto en sensor+0x2A8 (helper +0x28/+0x2C) y mapea los valores 0..3 a 80×60, 320×240, 640×480 y 1280×960.
+4. La rutina actualiza dimensiones en el contexto de cámara (state+0x70), calcula parámetros intrínsecos/proyección usando constantes globales y genera una malla de puntos/rayos. Durante el bucle consulta el dispositivo mediante su vtable +0x60, pasando los selectores/dimensiones configurados. La semántica exacta del método SDK +0x60 aún no está identificada.
+5. Al terminar, construye/actualiza estructuras auxiliares de geometría/calibración, llama al sensor mediante su vtable +0x10 con argumento 3 y limpia helper +0x64 = 0.
+6. En FUN_180510d40, después de esa fase diferida, FUN_180510990 espera/sincroniza los buffers depth y color; solo si ambos están listos y sus timestamps pasan la tolerancia se construye fs::RGBDFrame.
+
+### Interpretación y límites
+
+- FUN_18050fb20 es una fase de configuración/reconfiguración diferida disparada una vez después de que FUN_18050f000 marca el helper. No es el camino ordinario de copia de cada frame.
+- FUN_18050f000 configura/activa la adquisición; FUN_18050fac0 llama al dispositivo por vtable +0x20 y cierra ambos eventos. Los significados exactos de las entradas SDK +0x18/+0x20/+0x30/+0x38/+0x60 siguen pendientes.
+- La resolución 640×480 observada es el ajuste inicial del helper; la rutina admite cuatro escalones de resolución. No trasladar estas dimensiones directamente a libfreenect2: deben mapearse a las geometrías reales Kinect v2 y al contrato de FaceShift.
+- El hallazgo fortalece la relación de FUN_180510d40 con el polling del sensor, pero no prueba que sea exactamente el slot +0x08 de fs::MSKinectSensor::vftable. La tabla .rdata sigue siendo la prueba pendiente.
+- No se modifica la estimación global ni se declara implementación/build/runtime test.
