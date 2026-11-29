@@ -86,7 +86,8 @@ public:
             ? static_cast<std::uint64_t>(c) - static_cast<std::uint64_t>(d)
             : static_cast<std::uint64_t>(d) - static_cast<std::uint64_t>(c);
 
-        if (delta > max_delta_) {
+        // Match FaceShift's recovered predicate: timestamp delta must be strictly less.
+        if (delta >= max_delta_) {
             if (d < c) depth_.reset();
             else color_.reset();
             return std::nullopt;
