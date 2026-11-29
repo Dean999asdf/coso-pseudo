@@ -495,3 +495,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Verified the v0.2.0 Frame declaration and constructor in frame_listener.hpp. Since Frame constructor/destructor are out-of-line, the listener test needs the actual libfreenect2 library to link and run.
 - Updated CMake: include directory alone enables a compile-only OBJECT target; include directory plus library enables the runnable listener CTest.
 - Portable local CMake mirror still passes 3/3 tests. SDK-specific compile/link validation remains pending.
+
+
+## 2026-11-29 — Source artifact limitation recorded
+
+- The requested standalone fs-1_MSKinectSensorPlugin.dll.c and original DLL are not present at the repository root on the research branch; the available evidence is the split coso.pseudo.part-NNN exports.
+- Raw .rdata vtable arrays therefore remain unavailable from the current repository files. No estimate change.
