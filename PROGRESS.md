@@ -668,3 +668,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Per-queue insertion rejects non-increasing timestamps using sensor/frame virtual +0xA8. The combiner uses three stream-presence bits (1, 2, 4), three per-stream histories and a combined queue; it matches candidate frames within the configured tolerance and prunes old queue entries above the threshold.
 - FUN_18051b190 builds an fs::Sensor callback and FUN_18051b000 forwards it through an executor-like virtual +0x18 interface. Actual dispatch thread semantics remain unproven.
 - Stream names, queued frame type and combined queue consumer remain unresolved. Global estimate remains **~55%**.
+
+
+## 2026-11-29 — Stream mask and queue topology clarified
+- The three FrameCombiner mask bits originate from three locked bool settings at sensor offsets +0x30, +0x50 and +0x70, contributing values 1, 2 and 4. Their semantic stream names remain unknown.
+- Distinguished per-sensor FrameCombiner instances (array stride 0x210, base +0x200) from the downstream image queue at context +0x28. Sensor callbacks are dispatched through a separate executor-like object at context +0x18 after the downstream queue reaches its batch count.
+- This prevents conflating stream combination, image delivery, and callback notification in the future native plugin architecture. Global estimate remains **~55%**.
