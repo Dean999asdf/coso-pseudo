@@ -73,9 +73,13 @@ public:
         view.layout = layout;
         view.timestamp = clock_.unwrap(frame->timestamp);
 
-        return stream == Stream::Depth
-            ? synchronizer_.publish_depth(view)
-            : synchronizer_.publish_color(view);
+        // The bool return means ownership transfer to libfreenect2, not
+        // successful publication. We always retain no Frame ownership.
+        if (stream == Stream::Depth)
+            synchronizer_.publish_depth(view);
+        else
+            synchronizer_.publish_color(view);
+        return false;
     }
 
 private:
