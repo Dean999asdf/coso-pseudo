@@ -501,3 +501,13 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 
 - The requested standalone fs-1_MSKinectSensorPlugin.dll.c and original DLL are not present at the repository root on the research branch; the available evidence is the split coso.pseudo.part-NNN exports.
 - Raw .rdata vtable arrays therefore remain unavailable from the current repository files. No estimate change.
+
+
+## 2026-11-29 — RGBDFrame construction path and calibration payloads identified
+
+- Traced FUN_180510d40 beyond pixel copying: it allocates a new fs::RGBDFrame, sets metadata/timestamp, attaches two CameraParameters<float> payloads, then attaches depth and color Image objects.
+- Depth Image is float x1, allocated as width*height*sizeof(float); color Image is uint8 x3, allocated as width*height*3. Both allocations are 16-byte aligned and tightly contiguous.
+- Depth and color dimensions come from separate sensor-state fields (+0x98/+0x9C vs +0x10/+0x14); they are not forced to match in this function.
+- Two camera-parameter blocks are copied from sensor-state offsets +0x08 and +0x90. Their exact semantic association/field meanings remain unproven, but their presence shows that image planes alone are not the complete FaceShift frame contract.
+- No geometric registration/remap is visible in this publication path. Current adapter remains a plane conversion layer, not yet a full RGBDFrame producer.
+- No code change or new test in this step. Overall estimate remains **~55%**: the frame data contract is better understood, but calibration interpretation, ABI/vtables, SDK build, plugin load and hardware validation remain blockers.
