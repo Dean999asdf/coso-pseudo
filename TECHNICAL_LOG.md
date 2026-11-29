@@ -1226,3 +1226,18 @@ Implementation correction:
 - FUN_1805193f0 copies a CameraParameters<float> object from per-camera record +0x08; FUN_1805198a0 copies from +0x90. These are two distinct 0x88-byte parameter records inside a 0x210-byte stream record. The frame-publication path's direct copy from +0x08 and +0x118 is a different set of fields/record view and must not be conflated with those two getters without reconstructing the enclosing structure offsets.
 - Clarification to the previous raw-layout note: FUN_18050b000 copies 23 32-bit values at offsets +0x08..+0x60 (after the vptr); FUN_18050b320 copies a larger 32-value region through +0x84. These are distinct copy helpers/record shapes even though both set the CameraParameters<float> vftable. Keep the two shapes separate in future struct work.
 - FUN_1805266c0 gives a useful route to semantic field identification, but still does not establish all remaining distortion/extrinsic fields. No typed calibration adapter or production code changed in this step.
+
+
+## 2026-11-29 — CameraParameters projection and extrinsic matrix layout recovered
+
+- A major semantic breakthrough came from FUN_180525dd0 (part-048): it transforms a 3D point using a 3x4 matrix at object offsets +0x34..+0x60, performs perspective normalization, then applies a 2x3 projection matrix stored at +0x10..+0x24 to produce two image coordinates.
+- The exact projection equations in the decompilation are:
+  - projected_u = Xc*(+0x14) + Yc*(+0x10) + Zc*(+0x18)
+  - projected_v = Xc*(+0x20) + Yc*(+0x1C) + Zc*(+0x24)
+  where Xc/Yc/Zc are the perspective-normalized coordinates derived from the 3x4 transform.
+- FUN_1805266c0 scales +0x10 and +0x20 directly and applies half-pixel-corrected scaling to +0x18 and +0x24. This strongly identifies +0x10/+0x20 as focal-scale terms and +0x18/+0x24 as principal-point terms; +0x14/+0x1C are cross-axis projection coefficients (often zero for a conventional camera, but must not be assumed zero).
+- The 3x4 block at +0x34..+0x60 is used as a full affine camera transform (three rows of four floats). FUN_180525ab0 initializes this block to identity, supporting that interpretation.
+- The leading integer fields at +0x08/+0x0C are scaled as image extents in FUN_1805266c0, so width/height is a strong interpretation. The three floats at +0x28/+0x2C/+0x30 are not consumed by FUN_180525dd0 and remain unidentified; do not label them distortion coefficients without further evidence.
+- This gives a partial semantic layout for the 23-scalar FUN_18050b000 camera record: width/height (probable), 2x3 projection matrix (confirmed by use), three auxiliary floats (unknown), and 3x4 transform (confirmed by use). It is substantially more than the prior raw-offset-only state, but is not yet a complete calibration schema.
+- Important distinction: FUN_18050b320 copies 32 scalar words, while FUN_18050b000 copies the 23-scalar projection/transform object. Keep those layouts separate.
+- No production adapter code changed; no calibration mapping was guessed or committed.
