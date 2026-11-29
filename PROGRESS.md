@@ -687,3 +687,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Recovered the consumer loop in FUN_18051a3a0: it drains combined items from each per-sensor FrameCombiner, forwards each shared payload into the separate downstream image queue, increments the batch counter, and dispatches the Sensor callback when the batch threshold is reached.
 - FUN_180522c60 copies the combined queue's front shared pointer and calls FUN_180522d40 to pop/release that slot while retaining the output reference. This establishes FIFO-like combined-queue delivery and distinguishes it from per-stream candidate history.
 - Exact dynamic payload type and per-stream history eviction semantics remain open. No native plugin build/load or hardware milestone; global estimate remains **~55%**.
+
+
+## 2026-11-29 — Candidate matching behavior clarified
+- `FUN_180522f80` checks requested stream-presence predicates and directly queues a complete frame when all requested streams are present. Otherwise it searches per-stream histories and selects the nearest eligible timestamp candidate, merges the missing payload, and queues the combined frame.
+- The combiner timestamp comes from a frame virtual returning `double` at byte offset +0xA8. `Sensor.cpp` pairs it with a second clock value from +0xE0 through `GlobalClockSynchronizer::add_time_sample`; this reinforces that the native adapter must respect FaceShift's timestamp domain rather than compare raw Kinect timestamps blindly.
+- Candidate-search constants `DAT_1805cbbe0` and `DAT_1805ce508`, and tolerance source `DAT_1805cbb80`, still require raw data decoding. Stream names remain unassigned.
+- No plugin build/load/device test. Global estimate remains **~55%**.
