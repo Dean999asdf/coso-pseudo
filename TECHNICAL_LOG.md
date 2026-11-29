@@ -1305,3 +1305,13 @@ Implementation correction:
 - When growth is required, it reserves at least the requested element count and otherwise grows capacity by approximately 1.5×; it then default-constructs the new range via FUN_180526940. Shrinking adjusts the logical end pointer without shrinking allocation.
 - The three record members therefore follow a standard contiguous vector-like layout: begin/data pointer, logical end pointer, allocation end pointer. This matches the destructor's pointer at +0x1A8/+0x1C8/+0x1E8 and associated size/capacity fields.
 - Search across both available pseudo parts found no reader references to these member offsets; the only explicit uses of +0x1A8/+0x1C8/+0x1E8 are destructor cleanup. Consumer tracing remains open and may require the missing binary/pseudo sections or indirect access paths.
+
+
+## 2026-11-29 — Three calibration paths compared field-by-field
+
+- FUN_18050b320 (part-047) copies the complete CameraParameters<float> payload from source offsets +0x08..+0x84 into a destination object, preserving the base projection/extrinsics and the distortion coefficient region at +0x68..+0x84 (with the +0x64 gap).
+- FUN_180523ab0 (part-048) copies only the first block through source +0x60 and explicitly zeros destination fields +0x68..+0x84. It therefore creates a CameraParameters object with distortion disabled/zeroed rather than preserving those coefficients.
+- In FUN_18051b5b0, the first remap path may select either this zero-distortion copy or a full-parameter copy, depending on the state returned by FUN_180521c80(param_1+0x150). The second and third paths select between full-parameter copies and the same short-copy helper at source blocks +0x90 and +0x118.
+- The remap generation flags are unambiguously partitioned from param_2: bit 0 enables the first path, bit 1 the second, and bit 2 the third. Each path also checks its own boolean state holder at param_1+0x150, +0x170, and +0x190 before selecting the parameter-copy mode.
+- The three scalar values from FUN_180521bb0 at param_1+0x90, +0xD0, and +0x110 are passed as the third argument to each remap builder; their actual semantic meaning remains unresolved.
+- These findings distinguish calibration behavior across the three paths, but do not yet map path 1/2/3 to RGB/depth/IR. The available pseudo text contains no direct readers of the remap buffers and no direct callsite of FUN_18051b5b0 outside its own function body; invocation may be indirect or lie in omitted sections.
