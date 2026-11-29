@@ -70,3 +70,8 @@ Source: `coso.pseudo.part-047`, fetched from the repository; functions and excer
 - Confirmed from pseudocode: vtable assignment, helper allocation, mode defaults, dimensions selected by mode, buffer allocation sizes.
 - Hypothesis: first buffer is a 16-bit depth buffer and second is a 32-bit color/RGBA buffer.
 - Not established: listener lifecycle, sensor enumeration, actual stream formats, runtime crash causality.
+
+### Factory path identified
+- The direct caller previously noted near `18050c...` is actually `FUN_18050f680` at `18050f680`.
+- It allocates `0x2a8` bytes, calls `FUN_18050b770(local_18,param_2,param_3,param_4,param_5)`, then passes the resulting object through `FUN_180506d10`, `FUN_180524bf0`, and `FUN_18051b230`.
+- This confirms `FUN_18050b770` is reached through a factory/shared-pointer style construction path. It still does not show a listening callback or prove which of the later calls starts streaming; those callees are the next targets.
