@@ -659,3 +659,9 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - First connection subscribes to driver-state signal at state +0x50 via `FUN_18051cdb0`; second subscribes to state +0xD0 via `FUN_18051ce20`. Both use a callback closure passed to `FUN_1805194b0` and stored through `FUN_1805158d0`.
 - The callback RTTI says the closure is a zero-argument `fs::SensorDriver` member bind. Actual member-function pointers are still in LAB_18051d9f0 / LAB_18051da00 and require disassembly.
 - Next: export the thunk bytes/disassembly and find emitters of state +0x50/+0xD0; separately resolve Thread destructor's indirect target and vtable. No lifecycle implementation until stop/join order is proven.
+
+
+## 2026-11-29 — Driver-state signal inventory
+- `FUN_18051c1d0` constructs Boost.Signals2 signals at state offsets +0x50, +0x70, +0x90, +0xB0, +0xD0, +0xF0 (all `void()`) and +0x110 (`void(const std::string&)`).
+- SensorDriverThread subscribes to the first (+0x50) and fifth (+0xD0) void signals. Their meanings and callback member functions remain unresolved; locate emitters and inspect thunk bytes.
+- Export script now includes the state constructor and both subscription helpers. Still needs execution in Ghidra.
