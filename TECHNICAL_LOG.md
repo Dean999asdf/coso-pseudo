@@ -1114,3 +1114,14 @@ Inspected the committed pseudocode directly in `coso.pseudo.part-047` and `coso.
 - FUN_18051cdb0 and FUN_18051ce20 are invoked by FUN_18051bf60 to establish two Boost.Signals2 connections between the driver and its thread. The connection members are subsequently released in FUN_18051c600; the precise callback actions remain unproven. RTTI helper FUN_18051d3c0 names a bound zero-argument member function of fs::SensorDriver, but the target method still needs to be mapped to a vtable/slot or code pointer.
 - Separate device-enumeration shutdown: FUN_180506be0 locks the enumeration mutex, invokes the enumerated device's virtual slot +0x10 (stop), and clears the stored device pointer. This is distinct from per-sensor stream stop FUN_18050fac0; no ordering between these paths is established yet.
 - Critical unresolved safety question: does fs::Thread::~Thread stop/join before SensorDriver state and queue are destroyed? Need inspect its actual implementation and raw vtable/call graph. Until then, do not mirror destructor order in the new plugin or assume queue destruction is race-free. No build/load/runtime validation; overall estimate remains ~55%.
+
+
+## 2026-11-29 — SensorDriver signal subscriptions and teardown boundary
+
+- Re-inspected `FUN_18051c1d0`: the driver state constructs seven Boost.Signals2 signals at offsets +0x50, +0x70, +0x90, +0xB0, +0xD0, +0xF0 and +0x110. The first six are zero-argument `void()` signals; +0x110 carries a string reference.
+- `FUN_18051cdb0` subscribes a callback to the signal at state +0x50; `FUN_18051ce20` subscribes a second callback to state +0xD0. Their connection holders are retained in the SensorDriverThread object at +0x48 and +0x58, then released by `FUN_18051c600` before the embedded `fs::Thread` base destructor is called.
+- Constructor creates these callables from `LAB_18051d9f0` and `LAB_18051da00`, but their target member methods are still not recovered. Do not assign start/stop semantics to either signal yet.
+- `FUN_18051c600` only proves connection-holder release and subsequent base-destructor invocation. The decompiler resolves `fs::Thread::~Thread` as an unresolved jump-table/indirect dispatch, so join/stop/detach behavior remains unknown.
+- `FUN_18051c6b0` destroys the driver's seven signal objects, queue/mutex-related state, and registered tree. `FUN_18051cce0` drains queued nodes and releases each queued callable and sensor shared ownership; it does not prove worker wakeup or join.
+- `FUN_18051d500` still establishes periodic sensor dispatch through virtual slot +0x08 while holding the registry mutex. The exact worker vtable entry and safe shutdown sequence remain unresolved.
+- No native plugin code, real libfreenect2 SDK build, FaceShift load, or hardware integration test was performed. Overall planning estimate remains ~55%.
