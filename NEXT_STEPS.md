@@ -380,3 +380,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Keep FaceShift ABI work blocked on Ghidra .rdata exports: fs::SensorPlugin, fs::SensorPluginInterface, fs::MSKinectSensorPlugin, fs::MSKinectSensor, and fs::SensorDriverThread vtables plus RTTI/XREFs.
 6. No percentage increase until the scaffold compiles/tests and a real FaceShift-loadable plugin is implemented and integrated.
 
+
+
+## Synchronizer tests and compile gate — 2026-11-28
+
+- Added adapter/tests/FramePairSynchronizerTests.cpp. Host-side g++ C++17 compile with warnings-as-errors and ASan/UBSan passed against a local working copy matching the current fetched header.
+- Still required: run the committed source unchanged against the actual repository checkout; compile with the intended Windows x64 MSVC toolset; add concurrency and allocation-failure behavior tests if the class is retained for production.
+- Before a libfreenect2 bridge is written, verify the exact 0.2.0 Frame API, timestamp field type/clock units, bytes_per_pixel, dimensions, row stride assumptions, and listener ownership/lifetime from headers/source. Do not cast timestamps or guess frame formats before this check.
+- The synchronizer is a one-deep latest-frame staging primitive, not a full queue or a guaranteed closest-pair matcher. Confirm that this drop policy is suitable for the original FaceShift readiness/synchronization behavior before integration.
+
