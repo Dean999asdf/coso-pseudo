@@ -1,4 +1,5 @@
 #include "../FramePairSynchronizer.hpp"
+#include "../TimestampUnwrapper32.hpp"
 
 #include <cassert>
 #include <cstdint>
@@ -67,6 +68,17 @@ int main() {
     assert(extreme_pair);
     assert(extreme_pair->timestamp_delta_abs ==
            std::numeric_limits<std::uint64_t>::max());
+
+
+    // Shared uint32 clock extension across rollover and a late pre-wrap frame.
+    coso::rgbd::TimestampUnwrapper32 clock;
+    assert(clock.unwrap(0xfffffff0u) == 0xfffffff0LL);
+    assert(clock.unwrap(0xfffffff8u) == 0xfffffff8LL);
+    assert(clock.unwrap(0x00000004u) == 0x100000004LL);
+    assert(clock.unwrap(0xfffffffcu) == 0xfffffffcLL);
+    assert(clock.unwrap(0x00000008u) == 0x100000008LL);
+    clock.reset();
+    assert(clock.unwrap(42u) == 42);
 
     // reset() clears both pending streams.
     sync.publish_depth(depth);
