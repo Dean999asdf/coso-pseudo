@@ -679,3 +679,6 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - Inspect callers of `FUN_18051c4c0` and adjacent control flow for an explicit start/run operation on the newly allocated worker at SensorDriver +0x10 (state +0x08, worker +0x10 as implied by its construction stores).
 - Confirm the 1000 value's meaning by tracing worker context capture and raw parameter flow into the queue wait; for now call it only the configured worker field, not a proven timeout.
 - Export the SensorDriverThread and Thread vtables, callback thunk bytes, and Thread destructor target before selecting a worker loop or writing lifecycle code.
+
+
+- Exporter update: `analysis/ExportWorkerLifecycle.py` now includes `FUN_18051c4c0`, raw instruction bytes, and outgoing instruction references. Run it in Ghidra and commit the actual output; do not treat the code change as evidence that any thunk/vtable has been resolved.
