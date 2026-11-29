@@ -302,3 +302,8 @@ This section supersedes conflicting historical route descriptions above. Preserv
 ## 2026-11-28 — SensorPlugin driver factory candidate
 
 FUN_1804ff8e0 (part-047, 0x1804FF8E0) queries plugin member +0x68; on a miss it creates an fs::MSKinectSensorDriver via FUN_1804fee90 and caches shared ownership in plugin members +0x68/+0x70 before returning the shared object. This is a high-confidence behavioral candidate for the SensorPlugin driver-provider method, but its C++ name, prototype and vtable slot remain unknown until the interface vtable is recovered. The chain to FUN_180503a10 and the SensorDriver worker constructor is now linked. No implementation/build/runtime test; estimate remains ~55%.
+
+
+## 2026-11-28 — Correction: plugin driver cache is not keyed
+
+Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pair; it does not use the trailing arguments. FUN_1804ff8e0 therefore lazily creates one MSKinectSensorDriver if plugin member +0x68/+0x70 is empty, caches it, and returns a shared_ptr copy. No cache-key semantics are established. This corrects the immediately preceding candidate note. Exact virtual slot and public signature remain unknown.
