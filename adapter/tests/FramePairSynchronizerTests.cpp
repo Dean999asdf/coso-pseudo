@@ -36,6 +36,18 @@ int main() {
     assert(pair->depth.bytes[10] == 0); // unused final-row padding
     assert(!sync.try_take());
 
+    // FaceShift accepts only delta < threshold; equality is rejected.
+    sync.reset();
+    depth.timestamp = 300;
+    color.timestamp = 305;
+    assert(sync.publish_depth(depth));
+    assert(sync.publish_color(color));
+    assert(!sync.try_take()); // delta == max_delta_ is outside the valid window
+    depth.timestamp = 301;
+    assert(sync.publish_depth(depth));
+    auto strict_pair = sync.try_take();
+    assert(strict_pair && strict_pair->timestamp_delta_abs == 4);
+
     // Reject truncated payloads and invalid strides.
     depth.data_size = 9;
     assert(!sync.publish_depth(depth));
