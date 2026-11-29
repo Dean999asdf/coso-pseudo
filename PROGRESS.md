@@ -470,3 +470,28 @@ Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050b770` (0x18050b77
 - Caller/xref and exact sensor shutdown ordering remain unverified. See `TECHNICAL_LOG.md` and `NEXT_STEPS.md` for the evidence and follow-up.
 - The new legacy mode/byte-size adapter helper and its standalone C++17 tests are committed; local sanitizer-enabled compile/run passed. No native FaceShift plugin build or device integration is claimed.
 - Global planning estimate remains **~55%**.
+
+
+## 2026-11-29 — MSKinectSensor deleting-destructor path confirmed
+
+Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050c4b0` (0x18050c4b0), `FUN_18050bd20`, `FUN_18050f2e0`, `FUN_18050f3e0`, and `FUN_180510d40`.
+
+### Sensor teardown evidence
+- `FUN_18050c4b0(undefined8 *param_1,uint param_2)` reads the helper pointer from `param_1[0x54]` (sensor +0x2A0), writes `fs::MSKinectSensor::vftable` to the sensor's first pointer, frees helper allocations at +0x30 and +0x38, then frees the helper.
+- It then calls `FUN_1805182e0(param_1)` to clean up additional sensor state. If bit 0 of `param_2` is set, it also calls `operator_delete(param_1)`. This is strong direct evidence of a deleting-destructor-style routine; do not assume more about its virtual slot until the vtable array/callsite is exported.
+- `FUN_18050bd20` independently frees the same two helper buffers and helper allocation, but it is not needed as the sensor destructor identification now that `FUN_18050c4b0` explicitly performs this sequence.
+- No xref to `FUN_18050bd20` was found in the adjacent pseudocode chunks 046 and 048 or elsewhere in chunk 047 beyond its own definition. Its actual caller remains unresolved.
+
+### Capture-buffer roles clarified
+- `FUN_18050f2e0` waits on helper handle at +0x20 and copies acquired data into helper +0x38 (the 4-byte-per-pixel staging buffer); `FUN_18050f3e0` waits on helper handle at +0x18 and copies into helper +0x30 (the 2-byte-per-pixel staging buffer).
+- `FUN_180510d40` subsequently reads helper +0x30 as 16-bit depth samples, converts each sample using `sample >> 3` to float, and reads helper +0x38 as 4-byte pixels while writing three color bytes per output pixel in reversed channel order. This independently supports depth at +0x30 and color at +0x38.
+- The capture routines also call through the underlying device object's vtable at offsets +0x48 and +0x50, and through a secondary interface at +0x28 and +0x38. These are observed call offsets only; exact virtual method signatures and interface types still require vtable/RTTI evidence.
+
+### Consequence for implementation
+- The sensor-owned helper has a clear lifecycle boundary: constructor allocates it, capture/update paths consume its buffers, and `FUN_18050c4b0` releases both buffers and helper before completing sensor cleanup.
+- Adapter implementation should mirror safe ownership and shutdown ordering, but must not reproduce FaceShift's private object layout or call these private routines. Keep native Kinect v2 capture buffers separate from the legacy 640×480 staging buffers.
+
+### Remaining work
+- Export raw vtable pointer arrays and xrefs to `FUN_18050c4b0` to establish its virtual slot and exact deleting-destructor dispatch.
+- Inspect `FUN_1805182e0` and adjacent sensor cleanup routines to enumerate handles, events, device interfaces, and synchronization objects; establish whether capture is stopped before helper memory is released.
+- Keep global project planning estimate at **~55%**. This is a reverse-engineering milestone, not a native plugin/build/integration milestone.
