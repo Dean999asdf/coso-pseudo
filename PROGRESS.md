@@ -473,3 +473,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The initial new pair test failed because its 8-byte row stride had only two padding bytes in the fixture. Corrected it to four padding bytes, matching the declared stride.
 - Local C++17 warnings-as-errors + ASan/UBSan smoke test for converter and pair helper passed against adapter-compatible local header copies.
 - This is not yet a clean checkout CMake/CTest run or a real libfreenect2 SDK/MSVC build. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Portable CMake tests exercised; Release assertion handling fixed
+
+- Found and fixed a test-harness issue: Release mode defines NDEBUG, which would disable assert-based checks. Added /UNDEBUG (MSVC) and -UNDEBUG (GCC/Clang) to all test targets.
+- Local mirror build with GCC 14.2.0 / CMake 3.31.6 succeeded; CTest passed **3/3** portable tests.
+- The run used local mirror copies, not a clean checkout of the exact GitHub branch, and did not compile the libfreenect2-dependent listener target. No MSVC/SDK/hardware validation yet. Overall estimate remains **~55%**.
