@@ -595,3 +595,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Added explicit +Inf, -Inf, and negative-zero depth normalization regression coverage.
 - Latest clean CI on commit `02a76a197357659522c5540845cda9505fd52ed8` passed **3/3** portable CTest tests after a clean configure and warnings-as-errors build.
 - CI now filters push events to adapter/workflow changes. SDK listener, Windows plugin, FaceShift load, and Kinect runtime remain unverified; overall estimate stays **~55%**.
+
+
+## 2026-11-29 — libfreenect2 v0.2.0 source contract audit
+- Upstream tagged source confirms listener ownership semantics, Frame metadata/formats, timestamp units, depth invalid-value semantics, and absence of a row-stride field. Stock Frame storage is allocated as one width×height×bytes-per-pixel buffer with alignment.
+- Upstream Registration is a separate 512x424 depth-centric mapping path; it is not yet proven equivalent to FaceShift's recovered camera remap.
+- This is source-level confirmation only; local SDK compilation and hardware runtime checks remain outstanding. Overall estimate remains **~55%**.
