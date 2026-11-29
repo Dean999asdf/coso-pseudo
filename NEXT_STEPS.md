@@ -47,3 +47,17 @@
 6. **Required Ghidra data-view task:** locate the global symbol `fs::MSKinectSensor::vftable` in the Listing/Symbol Tree (not just decompiler text), export the pointer array and all target addresses. The current chunk contains constructor/destructor references but not the table entries.
 7. Once slot targets are available, map slot `+0x10` first, then identify start/stop/listen/frame delivery methods.
 8. Keep the destructor finding: helper buffers at `+0x30` and `+0x38` are freed by `FUN_18050c4b0`, confirming helper ownership.
+
+
+## New evidence-driven tasks — 2026-11-28
+1. Trace the concrete frame object passed to FUN_18051a3a0. Recover its vtable and map slots +0x10 (width), +0x18 (height), +0x40 (depth pointer), +0xA8 (timestamp), +0xC8 (frame index/sequence), and +0xD8 (frame operation). These offsets are confirmed call sites in FUN_18051a3a0; semantic details beyond width/height/depth need verification.
+2. Find all callers / signal connections that invoke FUN_18051a3a0, to identify the concrete frame producer and callback entry point.
+3. Resolve the MSKinectSensor virtual slot +0x10 used by FUN_180515b30/FUN_180515bc0 after setting changes. This is an apply/reconfigure callback, not yet identified as stream startup.
+4. For the OpenNI2 bridge, verify depth stream is actually enabled and each acquired frame returns a non-null depth pointer with valid dimensions and lifetime. Record exact OpenNI pixel format, stride, dimensions, and timestamp.
+5. Compare OpenNI depth dimensions with the FaceShift frame contract; never assume 640x480 allocation means Kinect depth is 640x480. Kinect v2 native depth is typically 512x424, and any resize/conversion must be explicit and stride-aware.
+6. Do not bypass Sensor.cpp's invalid-depth assertion with a dummy pointer or disabled check. Fix the producer contract.
+
+### Concrete assertion contract
+- In FUN_18051a3a0, when depth processing is active and cutoff > 0, frame virtual getter +0x40 must return a valid depth pointer.
+- Width and height are read through frame virtual slots +0x10 and +0x18; depth processing consumes width*height samples.
+- A valid pointer must remain alive through the entire synchronous processing call.
