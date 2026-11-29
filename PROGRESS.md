@@ -240,3 +240,11 @@ El argumento de espera se inicializa en 1000, pero no está confirmada la unidad
 - Estimación global se mantiene ~55%. El reverse engineering de arquitectura avanza, pero no hay bridge nativo, compilación ni prueba runtime. Arquitectura fija: Kinect v2 → libfreenect2 → plugin nativo FaceShift; OpenNI2 descartado.
 
 Nota de corrección: las entradas históricas que atribuían a FUN_1805049e0 el mantenimiento del árbol de sensores quedan supersedidas. Es dispatch Boost.Signals2; el árbol de sensores es recorrido por FUN_18051d500.
+
+
+## 2026-11-28 — Precisión adicional del registro y estado
+
+- FUN_18051b540 bloquea el estado base del sensor y devuelve el byte +0x6D; FUN_18051d500 usa ese resultado como gate enabled/active antes de invocar el slot virtual +0x08.
+- FUN_18051b490 configura/asocia el sensor compartido con un contexto del driver; no es la inserción del nodo.
+- La inserción/actualización por nombre "Microsoft Kinect" ocurre inline en FUN_180506250, que busca/crea el nodo y almacena el sensor compartido antes de emitir signal +0x50.
+- La correspondencia de slot +0x08 con FUN_180510d40 sigue sin confirmación por falta de tabla vtable.
