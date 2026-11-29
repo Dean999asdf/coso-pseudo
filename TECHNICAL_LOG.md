@@ -273,3 +273,39 @@ This is the carry-forward checkpoint for subsequent sessions. The current planni
 **Implementation status:** no native plugin code has been implemented or compiled in this checkpoint; no new-plugin enumeration, RGB/depth integration, or sustained tracking test has been demonstrated. Do not describe the plugin as built or working.
 
 **Required recordkeeping:** every substantive future analysis batch must be appended here with source/function/address, observed behavior, confidence, and unresolved questions. Update NEXT_STEPS.md for the next concrete task. Update PROGRESS.md only when milestone evidence or the planning estimate changes. Repository commits—not chat continuity—are the durable record.
+
+## 2026-11-28 — Acquisition setup/stop lifecycle evidence (part-047)
+
+Source: direct fetch and inspection of `coso.pseudo.part-047` from the repository. Addresses below are Ghidra virtual addresses from the exported pseudocode.
+
+### `FUN_18050f000` at `0x18050f000` — stream setup / start candidate
+- Takes the sensor object and locks the mutex at `*(param_1 + 0x298) + 0xA0`.
+- Calls the device object's virtual slot `+0x18` with argument `0x22`; only continues when the returned status is nonnegative.
+- Creates a manual-reset, initially nonsignaled event (`CreateEventW(..., TRUE, FALSE, ...)`) and stores it at acquisition-helper offset `+0x18`.
+- Calls device virtual slot `+0x30` with stream selector `4` and a mode/config field at helper `+0x28) (Ghidra expresses it as `puVar2[5]`).
+- Creates a second manual-reset event at helper offset `+0x20`, then calls device slot `+0x30` with selector `1` and a mode/config field at helper `+0x2C`.
+- Calls device virtual slot `+0x38` with the device's first stored argument and `0x20000`.
+- Resets timestamp/frame-token fields at helper offsets `+0x50` and `+0x58`; queues a type-3 command/event through `FUN_180517a50` and `FUN_1805111d0`; sets helper byte `+0x64 = 1`.
+- Strongly consistent with stream initialization/startup, but the MSKinectSensor vtable slot mapping is not yet recovered. Do not label selectors 4 and 1 as depth/color yet; resolve the concrete device API/enums first.
+
+### `FUN_18050fac0` at `0x18050fac0` — stop candidate
+- Calls the device object's virtual slot `+0x20`.
+- Closes the two event handles stored at helper offsets `+0x18` and `+0x20`.
+- Strongly consistent with stopping the device and releasing the event wait handles. Exact class-vtable slot and call path still need confirmation.
+
+### Acquisition waiters and synchronization — confirmed structure, ownership still open
+- `FUN_18050f3e0` waits on helper handle `+0x18`; on signal it calls device slot `+0x48` with stream argument from helper `+0x08), reads accessor slot `+0x28`, copies payload into helper buffer `+0x30), sets ready byte `+0x40`, stores metadata at `+0x44), timestamp/token at `+0x50), then releases accessor via `+0x38` and frame via device slot `+0x50`.
+- `FUN_18050f2e0` is parallel: waits on helper handle `+0x20`, uses helper stream argument `+0x10), copies into helper buffer `+0x38), sets ready byte `+0x41`, stores metadata at `+0x48), timestamp/token at `+0x58), and releases corresponding accessor/frame.
+- `FUN_180510990` pairs the two streams by timestamp and ready flags. The two acquisition functions are structurally parallel, but their semantic stream identities are still not established.
+- Search of this chunk found `CreateEventW` and `WaitForSingleObject`, but no `CreateThread`, `_beginthreadex`, `SetEvent`, or `ResetEvent`. Therefore this chunk does not identify who dispatches/runs the acquisition waiters or signals the events. Do not claim the two functions themselves are dedicated worker threads.
+
+### Adjacent lifecycle observations
+- `FUN_1805182e0` is the base `fs::Sensor` destructor path. It checks task state through `FUN_1805195c0` and, if active, calls `FUN_180519960` before destroying the base sensor helper. This is evidence of a separate generic sensor task/lifecycle, but it is not yet proven to be the owner of `FUN_180510d40` or the two acquisition waiters.
+- `FUN_180519960` obtains a task object and calls its virtual slots `+0x10` and `+0x18), clearing a state byte between them. The task object's vtable/implementation remains unidentified.
+- `FUN_180513240` takes the sensor mutex and invokes both acquisition functions with timeout zero; it looks like a nonblocking/manual poll path, but its role and callers need verification.
+
+### Confidence / unresolved
+- High confidence: event handles, event offsets, selectors 4 and 1, setup calls, stop call, buffers/ready flags, timestamp fields, and stop closing the two handles are directly visible in pseudocode.
+- Medium confidence: `FUN_18050f000` is the start/setup method and `FUN_18050fac0` is its stop counterpart; confirm through the MSKinectSensor vtable pointer array/callers.
+- Unresolved: which selector is depth vs color; meaning of device slots +0x18/+0x20/+0x30/+0x38/+0x48/+0x50; who runs the waiters; who signals the events; whether the base Sensor task invokes the frame-update method; and exact shutdown ordering.
+- No native plugin code was written, compiled, or runtime-tested in this analysis batch.
