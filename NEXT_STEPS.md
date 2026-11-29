@@ -446,3 +446,8 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 ### Depth conversion design correction
 - Preferred: build FaceShift's `Image<float,1>` directly from libfreenect2's float-millimetre depth plane after verifying units/calibration/range. The `mm << 3` encoding is only needed if reusing the legacy intermediate uint16 helper buffer; it is not needed when constructing the downstream float image directly.
 - Establish an explicit policy for per-pixel invalid depth values (non-positive/NaN/infinity). The fatal assertion is specifically about a null depth-plane pointer, not proof that every sample must be finite.
+
+
+## Depth cutoff behavior — part-048 cross-check (2026-11-28)
+- `FUN_180527c90` applies the FaceShift cutoff in-place: samples greater than the cutoff become 0.0f; samples at/below remain. Base Sensor's default cutoff is 3000. This supports float-mm compatibility with libfreenect2, but verify runtime calibration/range.
+- Do not rely on FaceShift cutoff code to sanitize NaN/Inf/negative values: the visible comparison does not clear NaNs. Define explicit invalid-sample normalization in the native conversion layer and test it.
