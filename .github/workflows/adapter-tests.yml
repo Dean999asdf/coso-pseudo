@@ -24,3 +24,28 @@ jobs:
         run: cmake --build build/adapter --config Release --parallel 2
       - name: Test
         run: ctest --test-dir build/adapter -C Release --output-on-failure
+
+  libfreenect2-header-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out adapter source
+        uses: actions/checkout@v4
+      - name: Check out libfreenect2 v0.2.0 headers
+        uses: actions/checkout@v4
+        with:
+          repository: OpenKinect/libfreenect2
+          ref: v0.2.0
+          path: deps/libfreenect2
+      - name: Stage exact public listener header
+        run: |
+          mkdir -p build/libfreenect2-headers/libfreenect2
+          cp deps/libfreenect2/include/libfreenect2/frame_listener.hpp build/libfreenect2-headers/libfreenect2/
+          printf '#pragma once\\n#define LIBFREENECT2_API\\n' > build/libfreenect2-headers/libfreenect2/config.h
+      - name: Configure listener compile check
+        run: >-
+          cmake -S adapter -B build/listener
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DLIBFREENECT2_INCLUDE_DIR=${{ github.workspace }}/build/libfreenect2-headers
+      - name: Compile listener test against upstream v0.2.0 API
+        run: cmake --build build/listener --config Release --target libfreenect2_listener_compile --parallel 2
