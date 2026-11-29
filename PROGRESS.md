@@ -101,3 +101,23 @@ This is an end-to-end milestone estimate, not a measure of how much source analy
 - FUN_180509370 creates a shared fs::two_d::Image<unsigned_char,3> for the color plane.
 - FUN_18052ad00 and FUN_18052ab60 install/update accessor objects for these planes and log/assert if an existing accessor does not support modification. The exact null-input behavior still needs inspection.
 - This confirms the original producer's depth plane is a single-channel float image, while its color plane is a three-channel unsigned-byte image. It does not establish OpenNI2's input pixel format or depth units.
+
+
+## Architecture correction — authoritative decision (2026-11-28)
+**The project target is a native FaceShift sensor plugin fed directly by libfreenect2. OpenNI2 is abandoned; Unity is excluded.** Earlier OpenNI2-based notes in this file are historical exploration only and must not guide implementation or testing.
+
+Recovered prior-session estimate: **55% overall engineering progress**, with approximate sub-estimates:
+- Original FaceShift MSKinect architecture reverse-engineered: 85%.
+- Sensor buffers and synchronization understood: 80%.
+- Native libfreenect2 bridge design: 70%.
+- Native bridge implementation: 0%.
+- Integration/runtime tests: 0%.
+
+These are planning estimates, not verified build milestones. Hardware capture through libfreenect2 0.2.0 / Protonect had already been verified. The next work is to replace/reimplement the original MSKinect acquisition side while preserving FaceShift's downstream frame-processing path.
+
+
+## Native acquisition-path follow-up — 2026-11-28
+- Re-inspected FUN_18050f3e0 and FUN_18050f2e0: two acquisition routines wait on distinct events, obtain a frame through a device virtual call at +0x48, copy the returned payload into distinct helper-owned buffers, set per-stream ready flags, record metadata/timestamp fields, release the frame accessor at +0x38, and release the device frame at +0x50.
+- FUN_180510990 alternates between these acquisition routines based on timestamp/counter state and accepts a synchronized pair only when both stream-ready flags are set and the timestamp delta is below a global threshold. Exact stream identity for each routine and exact timestamp units still need confirmation.
+- FUN_180510d40 is the downstream FaceShift frame builder/processor: it consumes the helper buffers, creates fs::RGBDFrame and calls FUN_18051a3a0. This is the key seam for a native libfreenect2 replacement: feed the same helper buffers/metadata contract, preserving downstream processing.
+- No plugin code has been implemented or compiled yet.
