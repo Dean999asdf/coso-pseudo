@@ -1458,3 +1458,15 @@ No source implementation, compilation, plugin load, or runtime test occurred. Or
 - Removed the Python/PyGhidra versions so Script Manager no longer presents the obsolete scripts that required a Python runtime.
 - Java scripts have been committed but **have not yet been compiled or executed inside the user's Ghidra installation**. The next validation is to refresh the Script Manager, run both scripts, and capture their console output. If Java compilation reports an API mismatch, fix the Java source against the installed Ghidra version.
 - No original DLL, Release V1.0, native plugin source, or runtime behavior changed. Overall planning estimate remains ~55%.
+
+
+## 2026-11-29 — Ghidra Java exporters executed; SensorDriverThread RTTI resolved
+
+- User successfully ran both Java GhidraScript exporters; both outputs terminate with `Finished!`.
+- Archived the exact outputs under `analysis/ExportMsvcRttiVtables.txt` and `analysis/ExportWorkerLifecycle.txt`; removed their root-level duplicates. Added interpretation in `analysis/GHIDRA_EXPORT_REVIEW_2026-11-29.md`.
+- RTTI now positively identifies vftable `0x1805cd3d8` as `fs::SensorDriverThread`; CHD lists `fs::Thread` as its base. Slots: +0x00 `FUN_18051c960` (deleting-destructor wrapper), +0x08 `FUN_18051d7d0`, +0x10 `FUN_18051d990`. The exact role of the latter two still requires entry disassembly; do not label them start/stop/run yet.
+- The separate table `0x1805cd3f8` is RTTI-identified as `fs::SensorDriver`, with three `_purecall` slots; constructor `FUN_18051c4c0` installs it on the driver object. This is not the worker vtable.
+- Callback thunk bytes resolved: `0x18051d9f0` copies state +0x4c to worker +0x40; `0x18051da00` copies state +0x48 to worker +0x40 only when state +0x28 is null. Worker loop reads worker +0x40 before its queue wait. Exact timeout semantics/units still need full call-site analysis.
+- Thread destructor `FUN_18051c820` is a jump through IAT slot `0x1805c9608` (external ordinal 0x0e); target semantics remain unresolved. No stop/wakeup/join guarantee is proven.
+- Expanded `analysis/ExportWorkerLifecycle.java` to include vtable entry `0x18051d7d0` and 100 instructions from worker loop `0x18051d7e0`; rerun it for the next evidence batch.
+- No native adapter, build, DLL load, or hardware integration milestone. Overall estimate remains ~55%.
