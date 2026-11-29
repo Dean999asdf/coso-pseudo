@@ -650,3 +650,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Recover DAT_1805ce9c0 and verify the weight scale/quantization rule; retain the observed sum target of 128.
 3. Determine whether libfreenect2 already provides rectified streams or whether the adapter must generate equivalent maps from its calibration model.
 4. Add a standalone remap-map representation only after the stream association and coordinate direction are proven; unit-test border clamping, fractional weights, and exact 8-byte layout.
+
+
+## 2026-11-29 — Follow-up after locating all three remap call sites
+
+1. Trace the producer and consumer of the 0x210-byte records processed by FUN_18051b5b0; identify what each parameter block at +0x08, +0x90, and +0x118 represents.
+2. Trace the consumers of remap outputs at +0x1A0, +0x1C0, and +0x1E0. Determine table allocation size, element count, lifetime, and whether the maps are applied to CPU images, GPU textures, or another representation.
+3. Identify the three synchronized state holders at param_1+0x90, +0xD0, and +0x110. FUN_180521bb0 returns their stored 32-bit values, which are forwarded to FUN_180526df0 as its third argument.
+4. Determine the meaning of the three independent enable bits in FUN_18051b5b0's param_2 before assigning stream names (color/depth/IR).
+5. Keep all three stream labels and coordinate directions unresolved until producer/consumer evidence is found. Do not change adapter remap code yet.
