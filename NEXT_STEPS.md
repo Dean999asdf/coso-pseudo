@@ -720,3 +720,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Obtain the original plugin/interface and MSKinectSensor raw vtable arrays plus RTTI from Ghidra; current pseudocode export does not contain those pointer arrays.
 5. Keep remap-map stream identity/consumer and CameraParameters semantic layout unresolved until disassembly/call-site evidence identifies them.
 6. Do not claim native plugin implementation, FaceShift enumeration, or tracking until an ABI-compatible Windows build and runtime test exist. Overall planning estimate stays ~55%.
+
+
+## 2026-11-29 — SDK source audit follow-up
+
+1. Compile `Libfreenect2FrameListener.hpp` and `Libfreenect2FrameListenerTests.cpp` against the exact local v0.2.0 SDK. Upstream header audit confirms ownership semantics and no explicit stride member, but this is not a substitute for the user's installed headers/library.
+2. Log actual callback `type/format/width/height/bytes_per_pixel/status/timestamp/sequence` for the CPU/TurboJPEG backend and any selected alternate backend; compare row samples and pitch assumptions.
+3. Validate whether the Color and Depth timestamps share one hardware clock domain and measure real inter-stream deltas before selecting the synchronizer threshold.
+4. Do not substitute libfreenect2's built-in Registration output for FaceShift's calibrated remap without proving matching coordinate direction, intrinsics, and consumer semantics.
+5. Continue raw vtable/RTTI extraction and the unresolved FaceShift frame ABI; no plugin build/load milestone changes.
