@@ -1213,3 +1213,16 @@ Implementation correction:
 - FUN_180523ab0 additionally initializes the interface subobject beginning at +0x68; FUN_1805246c0 restores the ICameraParameters base vftable at +0x68. This is consistent with a 0x68-byte concrete data prefix plus an interface-base subobject. Treat this as a raw layout observation only.
 - FUN_180525aa0 returns the 64-bit field at +0x10, but one isolated getter is insufficient to name the full parameter vector.
 - Do not infer focal lengths, principal point, distortion coefficients, transforms, units, or depth-vs-color assignment from the offsets/count alone. Recover those through named symbols, getter call sites, or comparison with known SDK calibration values before defining a typed adapter structure.
+
+
+## 2026-11-29 — CameraParameters scaling semantics partially recovered
+
+- Traced FUN_1805266c0 in part-048. It modifies a CameraParameters-like object using a scalar:
+  - integer fields at +0x08 and +0x0C are multiplied by the scalar and rounded to nearest integer (using DAT_1805cbb30 as the half-unit adjustment);
+  - float fields at +0x10 and +0x20 are multiplied directly;
+  - float fields at +0x18 and +0x24 are first adjusted by DAT_1805cbb30, scaled, then have the same half-unit value subtracted.
+- This pattern is strongly consistent with image dimensions plus focal lengths and principal-point coordinates under image resizing (the half-pixel correction is characteristic of pixel-center coordinate scaling). However, field names/order are not proven by symbols, so treat width/height, fx/fy, cx/cy as a working hypothesis only, not a finalized ABI schema.
+- In FUN_18051a3a0 (part-047), the plugin copies camera parameter records from each stream's per-camera record at stride 0x210, then applies FUN_1805266c0 with stream-specific scale values obtained from FUN_180521bb0 at sensor offsets +0xD0, +0x90, and +0x110. It also separately copies the two camera records from record offsets +0x08 and +0x90 via FUN_1805193f0/FUN_1805198a0.
+- FUN_1805193f0 copies a CameraParameters<float> object from per-camera record +0x08; FUN_1805198a0 copies from +0x90. These are two distinct 0x88-byte parameter records inside a 0x210-byte stream record. The frame-publication path's direct copy from +0x08 and +0x118 is a different set of fields/record view and must not be conflated with those two getters without reconstructing the enclosing structure offsets.
+- Clarification to the previous raw-layout note: FUN_18050b000 copies 23 32-bit values at offsets +0x08..+0x60 (after the vptr); FUN_18050b320 copies a larger 32-value region through +0x84. These are distinct copy helpers/record shapes even though both set the CameraParameters<float> vftable. Keep the two shapes separate in future struct work.
+- FUN_1805266c0 gives a useful route to semantic field identification, but still does not establish all remaining distortion/extrinsic fields. No typed calibration adapter or production code changed in this step.
