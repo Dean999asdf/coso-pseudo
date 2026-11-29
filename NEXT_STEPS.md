@@ -808,3 +808,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Determine which object is returned by FUN_180519c60 in FUN_18051b000 and identify the executor interface behind its virtual +0x18 call; test whether dispatch is synchronous or asynchronous from implementation/callers.
 4. Keep the combiner's +0xC0 pruning threshold (5) distinct from its +0xC4 timestamp tolerance (float supplied by caller). Find the caller that configures the tolerance.
 5. Recover the combined queue consumer after +0x90 and the concrete shared frame payload before designing the FaceShift-facing plugin wrapper.
+
+
+## 2026-11-29 — Stream mask and queue separation
+
+1. Identify the names/meaning of the three bool settings at sensor offsets +0x30, +0x50 and +0x70; their mask contributions are respectively 1, 2 and 4.
+2. Recover the array owner at base +0x200, its per-sensor FrameCombiner instances (stride 0x210), and the caller-supplied tolerance.
+3. Trace the image queue at context +0x28 separately from the per-sensor FrameCombiner array. Recover the shared payload copied/enqueued and the batch counter/limit at owner +0x88/+0x8C.
+4. Identify the dispatcher object at context +0x18 and the semantics/threading of its virtual +0x18 callback submission.
