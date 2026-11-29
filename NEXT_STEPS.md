@@ -389,3 +389,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Before a libfreenect2 bridge is written, verify the exact 0.2.0 Frame API, timestamp field type/clock units, bytes_per_pixel, dimensions, row stride assumptions, and listener ownership/lifetime from headers/source. Do not cast timestamps or guess frame formats before this check.
 - The synchronizer is a one-deep latest-frame staging primitive, not a full queue or a guaranteed closest-pair matcher. Confirm that this drop policy is suitable for the original FaceShift readiness/synchronization behavior before integration.
 
+
+
+## libfreenect2 v0.2.0 listener bridge — next validation
+
+1. Compile adapter/Libfreenect2FrameListener.hpp against the exact installed v0.2.0 headers and library; ensure Frame::Format and Frame::Type enum values match the SDK build.
+2. Run with a device or Protonect-derived harness and log actual frame type, format, dimensions, bytes_per_pixel, status, timestamp and sequence. Confirm Color reports BGRX or RGBX and Depth reports Float.
+3. Use one shared TimestampUnwrapper32 for both listener objects. Measure observed timestamp deltas and derive max_delta empirically; v0.2.0 documentation says roughly/exactly 0.1 ms, not 0.125 ms.
+4. Confirm frame callback concurrency and shutdown order: stop device streams before destroying listeners, synchronizer, timestamp unwrapper, or any callback target.
+5. Validate invalid depth pixels (non-positive/NaN/Inf) and choose an explicit policy only after inspecting the original FaceShift depth conversion and downstream expectations.
+6. Do not connect these planes to FaceShift until original expected depth scale, color channel order, image dimensions, registration/calibration and vtable/ABI are resolved.
+
