@@ -184,3 +184,37 @@ Source: coso.pseudo.part-047, full decompilation of FUN_18051a3a0 at address 0x1
 - Confirmed: depth getter slot +0x40, width slot +0x10, height slot +0x18, and exact invalid-depth assertion condition in the generic processing path.
 - Not established: concrete frame class vtable implementation, which adapter constructs the frame, or whether OpenNI2 driver currently returns null depth.
 - Next: identify the concrete frame implementation behind param_2, inspect its vtable slots +0x10, +0x18, +0x40, +0xA8, +0xC8, +0xD8; then map the sensor vtable slot +0x10 and frame callback connection.
+
+## 2026-11-28 — Original MSKinectSensor RGBDFrame producer path
+
+Source: direct inspection of coso.pseudo.part-047 and coso.pseudo.part-048.
+
+### FUN_180510d40 — frame construction and delivery
+- This function checks sensor state under the mutex at param_1 + 0x298 + 0xA0, checks a sensor/helper state, and enters a frame-update path when the helper's update counters differ.
+- It creates a shared fs::RGBDFrame through FUN_180509550. That function allocates a shared-control object and calls FUN_180524440; the latter invokes the IRGBDFrame base constructor and sets the object's vtable to fs::RGBDFrame::vftable.
+- It obtains depth-related dimensions through FUN_180509460 using settings/metadata at helper state offsets +0x98 and +0x9c. It walks the sensor depth buffer at helper offset +0x30, reads ushort samples, shifts each sample right by 3, and writes float values into the prepared depth image.
+- It obtains color dimensions through FUN_180509370 using offsets +0x10 and +0x14. It walks the color buffer at helper offset +0x38, reads four-byte pixels, and writes three-byte pixels in source byte order 2,1,0.
+- It passes the prepared depth image to FUN_180524190 and the prepared color image to FUN_180525a80.
+- It then calls FUN_18051a3a0(param_1,&local_1a0,3) with the shared frame object.
+- This is direct evidence of a native sensor frame producer feeding the generic FaceShift frame-processing function. It is not evidence that the separate OpenNI2 bridge is working.
+
+### fs::RGBDFrame construction and data setters
+- FUN_180509550 allocates a shared object/control block, installs std::_Ref_count_obj<fs::RGBDFrame>::vftable, and invokes FUN_180524440.
+- FUN_180524440 calls fs::IRGBDFrame::IRGBDFrame, then sets fs::RGBDFrame::vftable, initializes fields at offsets +0x08, +0x10, +0x18, and allocates a 0x248-byte internal state object at +0x20.
+- FUN_180524190 calls FUN_18052ad00 on the internal state at frame +0x20 +0x60, then FUN_180524c80 to clear/update associated cached state.
+- FUN_180525a80 calls FUN_18052ab60 on the internal state at frame +0x20 +0xe8.
+- The exact mapping of these internal storage members to IRGBDFrame virtual getters, including slot +0x40, still needs to be established from the RGBDFrame vtable or getter call targets.
+- The decompiler prototypes for FUN_180524190 and FUN_180525a80 appear to omit arguments used at their call sites. Verify their true signatures in Ghidra Listing before assigning parameter semantics.
+
+### Implications for the invalid-depth assertion
+- Previous finding remains: FUN_18051a3a0 invokes frame-interface slot +0x40 for depth and asserts if it returns null while depth processing is active and cutoff is positive.
+- New evidence shows the original MSKinectSensor update path constructs an fs::RGBDFrame, populates a depth image from its helper depth buffer, and passes the frame into that processor.
+- Therefore, next inspect the conditions guarding FUN_180510d40, the dimensions/validity returned by FUN_180509460, and whether the source buffer at helper +0x30 can be empty or unavailable. Then resolve the RGBDFrame virtual slot +0x40 to confirm it exposes the storage populated through FUN_180524190.
+- The conversion ushort >> 3 is confirmed as an operation; its physical unit/calibration is not established.
+- The color byte reorder 2,1,0 is confirmed; the source FOURCC/pixel format is not established.
+
+### Progress recalibration
+- Current end-to-end estimate: approximately 35%.
+- Historical ~60% estimate is retained as a prior session statement, not treated as current verified completion.
+- Rationale: hardware/libfreenect2 capture is working, and substantial native FaceShift internals are now mapped; OpenNI2 enumeration, FaceShift device enumeration, stable stream delivery, sustained tracking, and reproducible final build are still unverified.
+- No implementation code, compilation, or runtime test was completed in this analysis pass.
