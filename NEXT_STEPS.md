@@ -782,3 +782,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Identify how the callback/worker created in FUN_18050f000 reaches FUN_180510d40 and whether it is the same SensorDriverThread instance or a separate per-sensor worker.
 4. Treat 640x480 as the observed default legacy mode, not a universal FaceShift requirement. Resolve which configuration paths select 80x60, 320x240, 640x480 or 1280x960 before adapting resolutions.
 5. Compare the legacy two-plane conversion with adapter FaceShiftPlaneConverter, but preserve the adapter's Kinect v2 native dimensions and do not add resize/registration until the FaceShift consumer and camera parameters prove the required geometry.
+
+
+## 2026-11-29 — FaceShift sensor consumer / image queue
+
+1. Recover the raw vtable for the object passed as param_2 to FUN_18051a3a0. Current virtual offsets observed include +0xC8, +0xA8, +0xE0, +0xD8, +0x68, +0x28, +0x48, +0x08 and +0xF0; map each through Ghidra's vtable data/RTTI before naming it.
+2. Trace the shared object passed to the image queue's virtual +0x08 method after FUN_180519c60; establish whether this is fs::RGBDFrame or a wrapper and recover exact layout, plane ownership, dimensions and timestamp fields.
+3. Inspect FUN_18051b190 and FUN_180522f80 to understand queue batching and per-sensor stream bookkeeping.
+4. Follow FUN_180514de0, FUN_180515030 and FUN_180515280 to map each stream-specific data path and camera-parameter transform.
+5. Build the native libfreenect2 sensor wrapper against this FaceShift consumer contract only after the vtable and frame object are grounded. The current listener/pair/plane adapter is staging code, not the final ABI.
