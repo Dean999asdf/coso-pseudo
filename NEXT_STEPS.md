@@ -668,3 +668,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Recover FUN_180526fb0 allocation/container semantics and verify exact width×height overflow behavior and ownership.
 4. Identify the third argument forwarded by FUN_180526a80 to FUN_180526df0; do not assume it is a stream selector until its use is traced.
 5. Preserve the current 55% estimate until a concrete ABI-compatible frame path and executable plugin build are achieved.
+
+
+## 2026-11-29 — Consumer references not present in available pseudo parts
+
+1. Continue searching indirect/virtual call paths that receive the 0x210 camera record or its remap-vector members; direct textual references to +0x1A8/+0x1C8/+0x1E8 are absent outside destruction.
+2. If no consumer appears, identify missing pseudo sections or obtain the corresponding disassembly for downstream image processing; do not infer application from the writer alone.
+3. Check whether the three maps are copied/moved through FUN_18050bb50 or passed to image-processing code through opaque pointers/iterators rather than fixed record offsets.
