@@ -29,3 +29,10 @@
 - Frames reach FaceShift without null/invalid depth assertions or dumps.
 - Facial tracking runs continuously through a sustained test.
 - Record a reproducible build/configuration and regression test.
+
+## New immediate tasks from 2026-11-28 pseudocode inspection
+1. In Ghidra, inspect the complete caller at/near `18050c...` that allocates `0x2a8` bytes and calls `FUN_18050b770`. Capture its name, full prototype, callers, and XREFs.
+2. Inspect all reads/writes of the helper object's offsets `+0x28`, `+0x2C`, `+0x30), and `+0x38`. Identify which buffer is depth/color by following consumers and copy/convert routines.
+3. Inspect all call sites of `FUN_18050b880` and confirm the true calling convention/argument count; Ghidra's current prototype appears incomplete relative to the call site.
+4. Find the vtable entries for `fs::MSKinectSensor` and identify start/stop/listen/frame callbacks. This is the route to the original listening question.
+5. Compare the actual OpenNI2 modes advertised by the freenect2 driver against the modes requested by FaceShift; do not assume that the 640x480 internal allocation is necessarily the requested sensor mode.
