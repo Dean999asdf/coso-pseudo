@@ -548,3 +548,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Locate call sites of `FUN_18051b5b0` and decode the flag values to determine when each of the three map pipelines is rebuilt.
 3. Trace the three camera-parameter records and map consumers to identify stream roles; do not label them RGB/depth/IR based only on their count.
 4. Recover the remap quantization globals and exact map consumer before implementing byte-identical interpolation.
+
+
+## 2026-11-29 — Caller/global trace refinement
+
+1. Use the camera-state setup in `FUN_18050fb20` (resolution choices 80×60 through 1280×960) as a lead for recovering camera geometry globals, but do not assume it calls or owns `FUN_18051b5b0`.
+2. Continue with raw binary data: locate initialization/xrefs for `DAT_1805cbb30`, `DAT_1805cbb34`, `DAT_1805cbb40`, and `DAT_1805ce9c0`; the adjacent camera setup proves multiple geometric uses, not numeric values.
+3. Find the owner of `FUN_18051b5b0` by tracing constructor/destructor and RTTI references; then locate actual call sites and inspect the three map consumers.
+4. Do not write a production remap quantizer until exact global values, rounding/weight-sum behavior, and consumer semantics are established.
