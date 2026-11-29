@@ -773,3 +773,11 @@ The Java port removes the Python/Jython/PyGhidra runtime dependency. It does not
 4. Locate the actual OS/CRT thread creation and start path, plus all writers to the stop-like byte at captured context +0x21.
 5. Do not implement thread teardown until stop/wakeup/join behavior and object lifetime ordering are proven. Current export establishes destructor order only, not synchronization.
 6. Overall estimate remains ~55%; no native bridge build/load/hardware milestone.
+
+
+## 2026-11-29 — After Thread base/import V3
+
+1. Resolve the external import library and full metadata for IAT `0x1805c9600` (`Thread`) and `0x1805c9608` (`~Thread`). The V3 export proves they are external imports but not which DLL supplies them.
+2. Inspect the provider DLL/exported implementation or its symbols for the Thread constructor, destructor, and start/stop/wait operations.
+3. Determine whether the imported base constructor starts the OS thread internally; the derived `FUN_18051bf60` body contains no explicit start call.
+4. Keep the shutdown implementation blocked until the base destructor's synchronization guarantees and worker lifetime are established.
