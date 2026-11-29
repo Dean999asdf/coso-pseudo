@@ -426,3 +426,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Resolved the apparent distortion-field overread: the double projection path receives an extended camera object initialized as CameraParameters<double> plus eight additional zeroed qwords at +0xb8..+0xf0.
 - This gives a more precise path for transforming calibration alongside the 640×480 output resampling, but callers, field semantics, global half-pixel constant, and device mapping vtable remain unresolved.
 - No plugin ABI proof, real SDK/MSVC build, FaceShift load, or hardware validation completed. Overall planning estimate remains **~55%**.
+
+
+## 2026-11-29 — Calibrated per-pixel camera remap identified
+- Cross-reference shows FUN_180526df0 uses FUN_1805266c0 to resize camera intrinsics and then generates a per-pixel remap grid through FUN_1805270c0 and FUN_180523c70, including pixel-center offsets.
+- This is direct evidence that FaceShift has a camera-aware resampling path; it strengthens the design requirement to transform calibration/remap geometry rather than resize depth/color planes independently.
+- Exact mapping direction, use by the MS Kinect producer, and equivalence to libfreenect2 registration remain to be established. No ABI/build/load/hardware milestone; estimate remains **~55%**.
