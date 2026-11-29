@@ -1137,3 +1137,14 @@ Additional direct inspection of `FUN_18051b5b0` and its immediately following fu
 - This proves three separately configured map pipelines exist per camera record. It does not identify their semantic stream names (RGB/depth/IR/etc.) or prove that this is the MS Kinect device's active path.
 - Immediately following `FUN_18051b5b0`, `FUN_18051bab0(param_1,index)` locks the camera-record container and checks that index is nonnegative and less than the record count. It logs "stream index out of bounds for camera" and returns false when invalid. This is a bounds validator, not evidence of a direct caller relationship to `FUN_18051b5b0`.
 - No ABI, plugin source, original decompiler files, or Release V1.0 artifacts were modified.
+
+
+## 2026-11-29 — Adjacent camera configuration path inspected
+
+Source: `coso.pseudo.part-047`, function `FUN_18050fb20` at 0x18050fb20.
+
+- This routine configures camera dimensions from enumerated resolution choices: 80×60, 320×240, 640×480, and 1280×960 (the selected values are stored in camera-state fields before further setup).
+- It computes additional camera geometry using `DAT_1805cbb30`, `DAT_1805cbb34`, and `DAT_1805cbb40`. This is evidence that these globals participate in camera/projection setup beyond the bilinear-map builder; their values and exact meanings must be recovered from data/initialization references, not inferred from names or one formula.
+- The function is adjacent to the generic camera/registration machinery, but this alone does not establish a call relationship to `FUN_18051b5b0` or an MS Kinect stream role.
+- GitHub code search for `FUN_18051b5b0` and the three globals returned no indexed matches (the repository search indexes the default branch, while this investigation is on the work branch); neighboring pseudo chunks were therefore fetched and scanned directly. The caller chain and raw .rdata/global initializers remain unresolved.
+- No code or binary artifacts changed in this investigation; this entry records source findings only.
