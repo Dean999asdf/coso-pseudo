@@ -564,3 +564,14 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 2. Export Ghidra XREFs/call graph for address 0x18051b5b0 (and 0x18051bab0), including data references and thunk/function-pointer targets; do not rely solely on decompiler text search.
 3. Trace constructor/destructor and RTTI for the state object accessed by `FUN_18051b5b0`, especially the vector at its camera-record container and state offsets +0x90/+0xd0/+0x110 and flags +0x150/+0x170/+0x190.
 4. Resolve the actual repository path/ref for `fs-1_MSKinectSensorPlugin.dll.c`; the root path on the current work branch returned 404. Do not assume the source is absent from all branches or rename it without listing evidence.
+
+
+## 2026-11-29 — Worker dispatch findings and remaining proof
+
+1. Treat `FUN_18051d6c0` as the queue insertion/signal path, separate from the registered-sensor update traversal.
+2. `FUN_18051d500` is the periodic traversal: under the registry mutex it gates each sensor with `FUN_18051b540` and invokes sensor vtable slot +0x08. `FUN_180510d40` remains a strong match for the Kinect update body, but do not finalize the slot mapping without the `.rdata` vtable array.
+3. `FUN_18051d7e0` and `FUN_18051d990` are similar worker-loop candidates. Obtain their containing class/vtable references before assigning either to a Thread override.
+4. Export the raw `fs::SensorDriverThread::vftable` and `fs::MSKinectSensor::vftable` arrays, including pointer targets/thunks. Also export the `fs::Thread` vtable and the bodies for start/stop/join.
+5. Trace the two callback connections initialized at worker offsets +0x48/+0x58 and find the callsites that start and stop the worker. Establish actual shutdown order before designing listener stop, callback exclusion, queue drain, and buffer release.
+6. Concurrency design warning: the original sensor traversal invokes virtual +0x08 while holding the registry mutex. The new adapter should not hold its registry/container lock across libfreenect2 calls or downstream frame processing unless a proven lock-order analysis permits it.
+7. No code/build/runtime milestone was completed; keep the overall planning estimate at ~55%.
