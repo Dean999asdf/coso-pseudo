@@ -193,3 +193,13 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 3. Resolver callbacks `LAB_18051d9f0` y `LAB_18051da00` conectados a señales +0x50 y +0xd0; RTTI del primero ya confirma un bind a método void() de SensorDriver, pero falta dirección del método.
 4. Seguir emisiones de señales +0x50 y +0xd0 y mapear significado de las otras señales +0x70/+0xb0/+0xf0.
 5. Mantener pendiente `fs::Thread::~Thread`: jumptable no recuperada, sin evidencia de stop/join/detach.
+
+
+## Próxima tanda — callbacks y subscribers Boost.Signals2 (2026-11-28)
+
+1. Resolver el destino miembro codificado en el callable `LAB_18051d9f0` (RTTI confirma `boost::bind_t<void, boost::_mfi::mf0<void, fs::SensorDriver>, ...>`) y el callable `LAB_18051da00`.
+2. Buscar en todos los chunks disponibles más conexiones a las señales del driver state, especialmente `+0x90` (emitida en el worker cuando timed dequeue no obtiene item), además de `+0x70`, `+0xB0`, `+0xF0` y string signal `+0x110`.
+3. No interpretar ausencia de conexión en `part-047`–`part-052` como prueba de ausencia de subscribers; puede haber código omitido o una ruta de conexión indirecta.
+4. Recuperar la vtable real de `fs::SensorDriverThread` y mapear su slot `+0x08`; confirmar o descartar que lleve a `FUN_180510d40`.
+5. Continuar con la destrucción/stop de `fs::Thread`; el destructor base sigue sin resolución suficiente para afirmar join/detach.
+6. Con esas relaciones claras, cerrar el contrato de lifecycle/threading del adaptador y pasar al esqueleto C++ nativo de libfreenect2. No introducir OpenNI2.
