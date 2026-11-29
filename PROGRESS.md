@@ -187,3 +187,10 @@ Verified/recovered state: libfreenect2 0.2.0 RGB+depth capture works in Protonec
 - The true BlockingQueue insertion function remains `FUN_18051d6c0`; no direct caller appears in the available part-048 text export. The two Boost.Bind labels in `FUN_18051bf60` remain unresolved.
 - The earlier stale bullet claiming depth-vs-color roles were unresolved is superseded by the later high-confidence stream-role finding: `FUN_18050f3e0` depth, `FUN_18050f2e0` color.
 - No native bridge code was implemented, compiled, or runtime-tested. Estimate remains ~55%.
+
+
+## 2026-11-28 — Worker scheduling detail
+- `SensorDriver` constructor creates a 0x130-byte state and 0x68-byte thread object. State +0x48 defaults to 1000 and is passed to worker +0x40, which candidate loops pass into the timed queue wait virtual call.
+- On the no-item path, candidate loops call `FUN_1805049e0(state +0xa0)` and then periodically invoke `FUN_18051d500`. The primitive at +0xa0 is not yet identified.
+- Worker teardown delegates to `fs::Thread::~Thread`; the wrapper does not itself prove join semantics. Driver destructor order is worker object then state.
+- Estimate remains ~55%; no bridge code/build/runtime validation.
