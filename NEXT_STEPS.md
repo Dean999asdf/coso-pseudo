@@ -561,3 +561,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 5. Run the new portable tests using cmake -S adapter -B build/adapter, cmake --build build/adapter --config Release, and ctest --test-dir build/adapter -C Release --output-on-failure. Then configure with -DLIBFREENECT2_INCLUDE_DIR=<installed include path> to compile the listener test against the real v0.2.0 headers.
 6. Keep the converter pair stage separate from geometric registration; depth 512x424 and color 1920x1080 are intentionally retained until the calibrated 640x480 mapping and its exact consumer are identified.
 7. Keep the overall estimate at ~55% until ABI proof and a real target build/load milestone.
+
+
+## 2026-11-29 — Follow-up after pair-test fixture correction
+
+1. Run the repository's CMake/CTest harness in a clean checkout and capture the actual compiler output; the local smoke test was performed with adapter-compatible local header copies, not the complete remote branch checkout.
+2. Confirm all source files fetched from the research branch match the local tested copies before using the smoke-test result as a branch validation milestone.
+3. Add the remaining optional listener test build using the user's exact libfreenect2 v0.2.0 include directory; this is still required before trusting Frame format and memory assumptions on their machine.
+4. Keep the corrected color row fixture: for width=1, BGRX row bytes=4 and stride=8, the second row begins at byte offset 8, requiring four padding bytes after row 0.
