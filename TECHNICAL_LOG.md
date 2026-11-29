@@ -1145,3 +1145,12 @@ Files added:
 - The first pair test run correctly failed: the test fixture declared an 8-byte color row stride but supplied only 2 bytes of padding between 4-byte pixels, so its second row began at the wrong byte offset. This was a test-data bug, not a converter bug.
 - Corrected adapter/tests/FaceShiftRgbdPlanesTests.cpp to provide four padding bytes after the first row and a full 16-byte two-row source buffer. Re-ran the local host smoke test: converter and pair conversion assertions passed.
 - Scope limitation: this is not yet execution of the repository's CMake/CTest targets against exact fetched branch files, nor a build against the real libfreenect2 SDK/MSVC. Keep that distinction in future status reports.
+
+
+## 2026-11-29 — CMake Release-mode test assertion issue found and fixed
+
+- Exercised the new standalone test harness in a local mirror with GCC 14.2.0 and CMake 3.31.6.
+- First Release build failed under -Werror because CMake's Release configuration defines NDEBUG, compiling away assert() expressions and leaving variables set-but-unused. This also would have silently disabled test assertions if warnings had not stopped the build.
+- Updated adapter/CMakeLists.txt to undefine NDEBUG for test targets in both compiler branches: /UNDEBUG for MSVC and -UNDEBUG for GCC/Clang. Applied to the optional libfreenect2 listener test as well.
+- Rebuilt the local mirror in Release mode: all three portable targets compiled and CTest reported 3/3 passed (frame_pair_synchronizer_tests, faceshift_plane_converter_tests, faceshift_rgbd_planes_tests).
+- Validation boundary: this run used local copies/mirrors of the adapter headers and test sources; it is not yet a clean checkout build of the exact GitHub branch, and it does not include the SDK-dependent listener target. No MSVC or Kinect test.
