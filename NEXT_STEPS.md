@@ -642,3 +642,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Trace who calls FUN_180526df0, what image stream its remap grid targets, and how the generated map is consumed (CPU image remap, GPU texture map, or another stage).
 4. Reconcile the 23-scalar projection/transform block with the 32-scalar full intrinsic+distortion copy. Keep +0x28..+0x30 marked unknown.
 5. Determine the per-stream camera coordinate conventions and extrinsics before converting libfreenect2 calibration into these records.
+
+
+## 2026-11-29 — Bilinear remap semantics
+
+1. Trace all call sites of FUN_180526a80 and identify whether each generated map targets color, depth, or both.
+2. Recover DAT_1805ce9c0 and verify the weight scale/quantization rule; retain the observed sum target of 128.
+3. Determine whether libfreenect2 already provides rectified streams or whether the adapter must generate equivalent maps from its calibration model.
+4. Add a standalone remap-map representation only after the stream association and coordinate direction are proven; unit-test border clamping, fractional weights, and exact 8-byte layout.
