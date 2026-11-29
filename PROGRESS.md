@@ -406,3 +406,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Original setup samples a 3D grid at 600, 800, and 1000 mm, calls nested device vtable +0x60 for coordinate mapping, performs matrix inversion, and packages a mapping/calibration update.
 - This confirms geometric registration is part of the original device setup. Exact virtual implementation and calibration constants remain unresolved; no guessed values will be used.
 - No source/build/ABI/hardware milestone completed; overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Lens distortion math found
+- `FUN_180523e50` performs 3D-to-image projection with nonlinear radial and tangential distortion terms (Brown-Conrady-like), then focal/principal-point-like scaling and offsets.
+- Exact coefficient mapping and calibration values remain unresolved; preserve libfreenect2's calibrated registration and do not invent parameters.
+- No implementation/build/ABI/hardware milestone; overall estimate remains **~55%**.
