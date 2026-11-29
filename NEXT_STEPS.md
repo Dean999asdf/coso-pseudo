@@ -343,3 +343,12 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 3. Find the actual `fs::Thread` start/stop/join implementation and prove whether worker construction starts execution or requires a later explicit start.
 4. Resolve `LAB_18051d9f0` and `LAB_18051da00` to their signal callback targets and map the signal semantics at state offsets +0x50 and +0xd0.
 5. Only after the ABI is confirmed, implement a minimal native adapter preserving the queue/update lifecycle and the original RGB-D pipeline; do not introduce OpenNI2 or Unity.
+
+
+## MS Kinect SDK stream lifecycle — evidence-driven follow-up (2026-11-28)
+1. In Ghidra, export the device-interface vtable used by `FUN_18050f000`; resolve slots +0x18, +0x20, +0x30, and +0x38, including prototypes and XREFs.
+2. Trace the two `FUN_18050f000` configuration calls (selectors 4 and 1) into their device stream modes. Do not label them RGB/depth until correlated with consumers and buffer writes.
+3. Trace helper fields +0x18, +0x20, +0x28, +0x2C, +0x30, and +0x38 from `FUN_18050b880`, startup `FUN_18050f000`, and frame producer `FUN_180510d40`; distinguish mode fields, event handles, and frame buffers by actual reads/writes.
+4. Keep the separate thread question open: `FUN_18050fac0` stops the Kinect device interface, whereas `fs::Thread` start/stop/join remains unresolved.
+5. Extract the actual `fs::MSKinectSensor::vftable` QWORD array and resolve the target behind the periodic sensor-update virtual +0x08 call in `FUN_18051d500`.
+6. No implementation/build/runtime progress from this inspection; maintain ~55% overall.
