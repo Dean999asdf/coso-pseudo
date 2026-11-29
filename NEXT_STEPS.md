@@ -570,3 +570,17 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Continue tracing sensor registry removal and device stop order; then close the plugin factory/interface ABI with Ghidra .rdata/RTTI/Listing exports.
 5. Only after those contracts are sufficiently established, begin the separate x64 MSVC native plugin implementation around the existing libfreenect2 adapter scaffold.
 
+
+
+## 2026-11-29 — Adapter boundary test completed; ABI evidence remains active
+
+Completed in this session:
+1. Corrected the extreme timestamp test in adapter/tests/FramePairSynchronizerTests.cpp. The strict FaceShift boundary rejects delta == tolerance, including UINT64_MAX; delta UINT64_MAX - 1 is accepted.
+2. Ran the reconstructed adapter test with GCC C++17, AddressSanitizer, and UndefinedBehaviorSanitizer: PASS. This does not count as a Windows x64/MSVC plugin build or runtime integration milestone.
+
+Next active tasks (do not restart earlier work):
+1. Export raw .rdata QWORD arrays and RTTI for fs::SensorDriverThread::vftable, fs::Thread::vftable, fs::MSKinectSensor::vftable, and the nested device interface vtable.
+2. Resolve LAB_18051d9f0 and LAB_18051da00 member-function pointers and correlate signal emissions/subscriptions at driver-state +0x50 and +0xD0.
+3. Prove base fs::Thread stop/join behavior and the ordered shutdown graph before designing plugin teardown.
+4. Continue the native bridge only after the FaceShift factory/interface ABI and lifecycle contracts are evidenced; keep implementation in a separate adapter/plugin source tree and preserve original DLL/Release V1.0.
+5. Keep overall planning estimate at ~55% until a Windows x64/MSVC plugin build, FaceShift device enumeration, stable RGB/depth delivery, and sustained tracking have evidence.
