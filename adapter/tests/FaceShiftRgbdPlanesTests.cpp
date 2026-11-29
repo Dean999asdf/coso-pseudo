@@ -31,7 +31,8 @@ int main() {
     pair.color.bytes_per_pixel = 4;
     pair.color.layout = PixelLayout::BGRX32;
     pair.color.timestamp = 104;
-    pair.color.bytes = {3, 2, 1, 99, 0xAA, 0xAA, 0xAA, 0xAA,\n                        30, 20, 10, 88, 0xBB, 0xBB, 0xBB, 0xBB};
+    pair.color.bytes = {3, 2, 1, 99, 0xAA, 0xAA, 0xAA, 0xAA,
+                        30, 20, 10, 88, 0xBB, 0xBB, 0xBB, 0xBB};
 
     FaceShiftRgbdPlanes out;
     assert(convert_pair_to_faceshift_planes(pair, out));
