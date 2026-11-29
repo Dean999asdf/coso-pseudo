@@ -388,3 +388,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The original sensor's deferred setup maps two separate mode settings to 80×60, 320×240, 640×480, or 1280×960; depth and color dimensions are stored independently and used by the per-frame image constructors.
 - This exposes a new Kinect v2 integration constraint: native libfreenect2 sizes (512×424 depth, 1920×1080 color) may not match FaceShift's configured output modes. Any scaling/registration must keep camera intrinsics and mapping data consistent.
 - No native conversion, ABI proof, compilation, FaceShift load, or hardware validation was completed. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Original pair wait policy confirmed
+- Pairing waits first on the older stream (0x33 ms), falls back to the other (0x11 ms), and accepts only when both streams are ready and timestamp delta is strictly below `DAT_1805cbb70`.
+- The threshold's numeric value and time units are still unknown; keep the adapter tolerance configurable/calibrated. The timeout values are wait durations, not synchronization tolerance.
+- No implementation/build/test milestone completed; overall estimate remains **~55%**.
