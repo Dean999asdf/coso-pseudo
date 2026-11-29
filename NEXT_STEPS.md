@@ -620,3 +620,10 @@ Source: `coso.pseudo.part-047`, direct inspection of `FUN_18050b770` (0x18050b77
 - The constructor proves the MSKinectSensor vftable pointer is installed, but does not expose its raw slot array. It does not yet prove the plugin-interface ABI or registration entry point.
 - Next inspect the full sensor constructor/destructor pair and helper teardown, then map exact helper offsets consumed by `FUN_18050f2e0`, `FUN_18050f3e0`, and `FUN_180510d40`. In parallel, obtain raw Ghidra .rdata/RTTI/vftable pointer arrays and xrefs; do not infer virtual signatures from the update behavior alone.
 - Original pseudocode exports, original DLL, and Release V1.0 remain unmodified. Global project planning estimate remains ~55%; no native plugin, FaceShift load, or Kinect delivery milestone is claimed.
+
+
+## 2026-11-29 — Legacy staging-helper release routine located
+
+Additional inspection of `coso.pseudo.part-047` identified `FUN_18050bd20` (0x18050bd20): it receives a pointer to a helper object, calls `operator_delete__` on the pointers stored at helper offsets +0x30 and +0x38, then deletes the helper object itself. These offsets match the two allocations observed in `FUN_18050b880` (depth and color staging buffers). This is a strong structural match for the helper/buffer release routine, but its caller and exact C++ ownership wrapper are not yet established from this pseudo chunk; do not assign it as the sensor destructor without xref evidence.
+
+Next: export raw xrefs/callers for `FUN_18050bd20` and the sensor destructor candidate(s), confirm the helper pointer at sensor +0x2A0 is passed to this deleter, and establish shutdown ordering before coding production ownership. Keep the helper's native object layout opaque in the adapter; only the verified dimensions/byte-count model is implemented.
