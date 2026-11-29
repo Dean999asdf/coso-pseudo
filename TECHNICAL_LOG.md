@@ -1450,3 +1450,11 @@ No source implementation, compilation, plugin load, or runtime test occurred. Or
 - No script execution against the user's Ghidra project has yet been observed; the port is committed but still needs user-side execution and output review. If PyGhidra is unavailable in the installed Ghidra version, report the exact Ghidra version before choosing a compatibility route.
 - Correction: the scripts were already present in the repository; the earlier statement that they were absent was incorrect. The actual failure was the Jython runtime directive.
 - No binary, Release V1.0, plugin source, or runtime test was modified/completed by this correction.
+
+## 2026-11-29 — Ghidra exporters converted to Java
+
+- Added `analysis/ExportMsvcRttiVtables.java` and `analysis/ExportWorkerLifecycle.java` as standalone Java `GhidraScript` implementations of the two prior Python exporters.
+- Preserved the candidate vftable addresses/slot counts and worker lifecycle target addresses. The scripts remain evidence collectors; they do not assign class identities or infer unresolved virtual/lifecycle semantics.
+- Removed the Python/PyGhidra versions so Script Manager no longer presents the obsolete scripts that required a Python runtime.
+- Java scripts have been committed but **have not yet been compiled or executed inside the user's Ghidra installation**. The next validation is to refresh the Script Manager, run both scripts, and capture their console output. If Java compilation reports an API mismatch, fix the Java source against the installed Ghidra version.
+- No original DLL, Release V1.0, native plugin source, or runtime behavior changed. Overall planning estimate remains ~55%.
