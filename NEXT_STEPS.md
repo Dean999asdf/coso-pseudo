@@ -435,3 +435,10 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 4. Stop candidate `FUN_18050fac0` calls device vtable slot +0x20 then closes both event handles. Resolve concrete device vtable and thread/waiter shutdown ordering before implementing teardown.
 5. Verify all helper mode/selector field offsets against raw Ghidra Listing; the decompiler's pointer indexing is easy to misread. Do not rely on the provisional extra field comments in TECHNICAL_LOG without that check.
 
+
+## RGBDFrame accessor ownership — verified in part-048 (2026-11-28)
+1. Preserve the lifetime of each converted image object through a shared owner: depth setter `FUN_18052ad00` installs `RAMAccessor<Image<float,1>>`; color setter `FUN_18052ab60` installs `RAMAccessor<Image<unsigned_char,3>>`.
+2. The setters retain the image shared pointer/control block; they do not immediately deep-copy all pixel bytes. Keep backing storage alive for the entire accessor lifetime.
+3. A null image passed to either setter clears that accessor. Do not call the depth setter with null while depth processing is enabled.
+4. Continue mapping the RGBDFrame vtable slots and getter +0x40 to the depth accessor, then design a native producer that creates equivalent image/accessor objects only after ABI/toolchain compatibility is established.
+
