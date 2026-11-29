@@ -1315,3 +1315,15 @@ New evidence:
 Next falsification/confirmation step: run `analysis/ExportWorkerLifecycle.py` in the loaded Ghidra program, capture raw disassembly and incoming references for both callback labels and the Thread destructor thunk, then export `fs::SensorDriverThread::vftable` and `fs::Thread::vftable` QWORD arrays with COL/CHD metadata. The constructor call graph must also be searched for an explicit Thread start/run operation. No Ghidra script execution is claimed in this update.
 
 No native adapter/plugin source changed, no build or runtime test occurred, and original DLL/Release V1.0 remain untouched. Overall planning estimate remains ~55%.
+
+
+## 2026-11-29 — SensorDriver owner construction chain
+Inspected `FUN_18051c4c0` alongside `FUN_18051c1d0` and `FUN_18051bf60`.
+
+New structural evidence:
+1. `FUN_18051c4c0` is the `fs::SensorDriver` construction path: it writes the SensorDriver vptr, allocates a `0x130`-byte state object and initializes it through `FUN_18051c1d0`, then allocates a `0x68`-byte SensorDriverThread object and initializes it through `FUN_18051bf60`.
+2. The state constructor sets a 32-bit value at state +0x48 to `1000` and stores its second constructor argument at +0x4c. The worker constructor stores its fourth visible argument at worker +0x40. The SensorDriver construction call passes the state +0x48 value in that argument position. This establishes a 1000-valued worker configuration field at construction; do not call it a proven queue timeout until the captured worker context/parameter mapping is confirmed in raw disassembly.
+3. The worker allocation size `0x68` is consistent with the layout already observed: Thread base subobject at +0x28, driver pointer at +0x38, config at +0x40, and two connection holders at +0x48/+0x58. This is a useful full-object layout cross-check, not proof of thread startup or teardown semantics.
+4. The worker constructor still has no visible explicit start call. The construction chain shown here only establishes allocation and initialization.
+
+This narrows the next investigation to the callers/continuation around SensorDriver construction and the exact thread-start dispatch, rather than guessing signal meanings. Ghidra raw vtable entries and the callback/destructor thunk output are still required. No Ghidra execution, native code change, build, or runtime test is claimed. Original DLL/Release V1.0 untouched; overall estimate remains ~55%.
