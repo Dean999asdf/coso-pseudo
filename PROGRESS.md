@@ -457,3 +457,12 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Host C++17 warnings-as-errors + ASan/UBSan smoke test passed using a local shim matching the repository's `OwnedPlane` and `PixelLayout` declarations. This is not a compile against the actual repository header or SDK.
 - Converter is still ABI-independent and not connected to the listener, calibrated registration/remap, or FaceShift RGBDFrame construction.
 - Overall estimate remains **~55%**. No MSVC build, FaceShift load, device enumeration, stream test, or tracking test has occurred.
+
+
+## 2026-11-29 — Plugin subobject offsets recovered; pair conversion and CMake harness added
+
+- Inspected the concrete plugin constructor and Qt qt_metacast body in coso.pseudo.part-047. Confirmed QObject view at offset 0, SensorPlugin/interface adjusted view at +0x10, and exact IID string com.faceshift.Plugin.SensorPluginInterface.
+- Confirmed the plugin constructor initializes three SensorPlugin metadata strings; the 3-character middle field remains unresolved and is not assumed to be a version.
+- Added adapter/FaceShiftRgbdPlanes.hpp and adapter/tests/FaceShiftRgbdPlanesTests.cpp. This conversion is transactional and deliberately allows independent depth/color dimensions; geometry remains a separate future stage.
+- Added adapter/CMakeLists.txt with portable C++17 CTest targets and an optional real-header listener contract target.
+- The new CMake/test targets have not yet been run. Raw vtable arrays, RTTI, exact virtual signatures, plugin build/load, and Kinect hardware validation remain outstanding. Overall estimate remains **~55%**.
