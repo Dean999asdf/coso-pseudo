@@ -709,3 +709,12 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - Immediate evidence gate remains: execute `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py` in the original Ghidra project and commit the complete outputs. The first must show QWORD slot targets and COL/CHD/BCA values; the second must show thunk/destructor disassembly and XREFs.
 - After output arrives, first resolve `LAB_18051d9f0`, `LAB_18051da00`, `0x18051c820`, the worker vtable/run entry and Thread stop/join path. Do not begin teardown or virtual dispatch implementation before this evidence gate is closed.
 - No plugin code/build/runtime milestone; retain ~55%.
+
+
+## 2026-11-29 — New producer transform requirement
+
+1. Preserve the newly confirmed `FUN_180510d40` transforms in the adapter design: horizontal mirror of each depth/color row; depth `uint16 >> 3` to float; color source four-byte to destination three-byte permutation `dst[2]=src[0]`, `dst[1]=src[1]`, `dst[0]=src[2]`, dropping source byte 3.
+2. Before coding the plane converter, inspect the legacy SDK frame format/metadata in the nested device interface and confirm source color byte semantics, row stride, depth invalid-value encoding, and depth units. The pseudocode proves the memory operations, not those semantic labels.
+3. Implement calibrated depth-to-color registration/remapping from libfreenect2's native 512x424 float-mm depth and 1920x1080 BGRX color to the configured FaceShift plane only after the intended calibration path and output geometry are established. Do not substitute independent nearest-neighbor resizing.
+4. Add focused converter tests using synthetic asymmetric images so horizontal mirroring, channel permutation, row order, and depth shift are unambiguous.
+5. Keep the ABI/lifecycle gate active in parallel: execute the two committed Ghidra exporters and commit their output before implementing native FaceShift virtual dispatch or teardown. Overall estimate remains ~55%.
