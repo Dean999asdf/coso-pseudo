@@ -582,3 +582,10 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The research branch synchronizer now uses the strict `delta >= max_delta` rejection predicate, consistent with recovered FaceShift behavior; an equality-boundary regression test was added.
 - These changes are committed, but compilation and CTest execution are still pending. This is not a runtime or integration milestone.
 - Current overall planning estimate remains **~55%**. Native plugin implementation/build and FaceShift runtime integration remain unverified.
+
+
+## 2026-11-29 — Portable adapter CI milestone
+- Added a GitHub Actions clean-checkout build/test workflow on the research branch.
+- Fixed two issues exposed by actual CI: a literal escaped newline in an RGB-D fixture and an extreme-timestamp test that contradicted the strict `delta < max_delta` boundary.
+- Latest clean CI commit `6bbe8f1565f54ffb9aa58c9e38795317bc607e6d` built all portable targets with warnings-as-errors and passed **3/3 CTest tests** using GCC 15.2.0.
+- This is a verified portable-host test milestone only. SDK listener compilation, Windows/MSVC build, plugin ABI/load, and Kinect streaming remain unverified. Overall estimate remains **~55%**.
