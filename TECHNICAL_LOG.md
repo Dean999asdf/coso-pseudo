@@ -591,3 +591,16 @@ Se siguió la llamada FUN_18050fb20 desde FUN_180510d40 y se comparó con FUN_18
 - La resolución 640×480 observada es el ajuste inicial del helper; la rutina admite cuatro escalones de resolución. No trasladar estas dimensiones directamente a libfreenect2: deben mapearse a las geometrías reales Kinect v2 y al contrato de FaceShift.
 - El hallazgo fortalece la relación de FUN_180510d40 con el polling del sensor, pero no prueba que sea exactamente el slot +0x08 de fs::MSKinectSensor::vftable. La tabla .rdata sigue siendo la prueba pendiente.
 - No se modifica la estimación global ni se declara implementación/build/runtime test.
+
+
+## Confirmación del driver Kinect concreto — 2026-11-28
+
+Se localizó la construcción de fs::MSKinectSensorDriver en part-047:
+
+- FUN_180503a10 construye primero la base mediante FUN_18051c4c0(param_1,param_2,1,param_4,...), que es el constructor genérico fs::SensorDriver ya analizado.
+- Después instala fs::MSKinectSensorDriver::vftable y crea/inicializa un campo interno adicional en param_1[3].
+- FUN_1804fee90 asigna el bloque de shared control y llama a FUN_180503a10 para construir el objeto compartido de fs::MSKinectSensorDriver.
+- Esto enlaza inequívocamente el worker genérico SensorDriverThread con el driver concreto MS Kinect; no es una clase genérica no relacionada.
+- La tabla vtable sigue sin exportarse como array en estos pseudocódigos. El constructor solo evidencia el puntero simbólico instalado, no sus entradas ni la dirección exacta del método update.
+
+Cadena de objetos con evidencia ahora: fábrica shared_ptr FUN_1804fee90 → constructor derivado FUN_180503a10 → constructor base SensorDriver FUN_18051c4c0 / worker FUN_18051bf60 → árbol de sensores poblado por FUN_180506250 → MSKinectSensor FUN_18050b770 → polling virtual +0x08 por FUN_18051d500.
