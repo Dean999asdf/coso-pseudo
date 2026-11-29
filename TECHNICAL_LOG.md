@@ -1184,3 +1184,9 @@ Implementation correction:
   - LIBFREENECT2_INCLUDE_DIR alone builds an OBJECT compile-check target, validating header/API compatibility without linking.
   - Supplying both LIBFREENECT2_INCLUDE_DIR and LIBFREENECT2_LIBRARY builds and registers the runnable listener CTest.
 - Re-ran the portable local CMake mirror after the CMake adjustment: 3/3 portable tests passed. The SDK-specific target remains unrun because no installed libfreenect2 SDK/library is available in this environment.
+
+
+## 2026-11-29 — Repository source availability check
+
+- Checked the exact repository-root paths fs-1_MSKinectSensorPlugin.dll.c, fs-1_MSKinectSensorPlugin.dll, MSKinectSensorPlugin.dll, and README.md on the research branch; GitHub returned NOT_FOUND for these paths.
+- The present reverse-engineering evidence is in the split coso.pseudo.part-NNN exports, especially part-047 and part-048, plus the tracked engineering logs and adapter sources. Do not claim direct access to the standalone fs-1_MSKinectSensorPlugin.dll.c or original PE binary from this repository state.
