@@ -752,3 +752,14 @@ Steps:
 6. Do not interpret candidate addresses as confirmed classes or implement thread teardown until raw vtable/RTTI and destructor evidence is reviewed.
 
 The Java port removes the Python/Jython/PyGhidra runtime dependency. It does not require installing Python.
+
+
+## New evidence from successful Java Ghidra export — 2026-11-29
+
+1. The confirmed `fs::SensorDriverThread` vftable is `0x1805cd3d8`, with `fs::Thread` in its RTTI base hierarchy. Slot +0x00 is deleting destructor `FUN_18051c960`; slots +0x08/+0x10 point to `FUN_18051d7d0` and `FUN_18051d990`. Inspect `0x18051d7d0` before assigning virtual semantics.
+2. The separate `0x1805cd3f8` table is `fs::SensorDriver`, not SensorDriverThread; its three entries are purecall placeholders.
+3. Callback thunks `LAB_18051d9f0` and `LAB_18051da00` copy state values +0x4c and conditionally +0x48 into worker +0x40. Trace signal emissions and confirm how +0x40 is passed into the timed queue wait.
+4. Resolve imported target behind IAT `0x1805c9608` / external ordinal 0x0e used by `FUN_18051c820` and `FUN_18051c960`. Until resolved, stop/wakeup/join behavior remains unknown.
+5. Rerun the expanded `analysis/ExportWorkerLifecycle.java` (commit includes +0x18051d7d0 entry and a 100-instruction dump of `FUN_18051d7e0`); upload/commit the new output. Raw prior outputs are archived in `analysis/`.
+6. Export the actual `fs::Thread` base-subobject vftable and constructor writes to worker +0x28. Do not infer the base table from the derived SensorDriverThread table.
+7. Keep project estimate ~55%; successful static exports are reverse-engineering evidence, not native implementation or runtime integration.
