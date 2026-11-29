@@ -376,3 +376,9 @@ Follow-up inspection of FUN_180519c60 shows it only copies a shared_ptr-like pai
 
 ### Clarification: preferred depth conversion path (2026-11-28)
 The earlier scaffold bullet listing “float-mm depth to the original uint16 encoding” describes an unimplemented compatibility idea, not the preferred implementation. Current preferred design is direct float-mm -> `fs::two_d::Image<float,1>` after calibration/range verification, with explicit invalid-pixel sanitization. The uint16 intermediate/shift path is unnecessary if the native producer constructs the downstream float image directly.
+
+
+## 2026-11-29 — RGBDFrame accessor map refined
+- Confirmed the original Kinect frame's depth and color accessor locations within the allocated CameraData object: depth +0x60 and color +0xe8. A third accessor at +0x170 exists but remains semantically unidentified and is not populated by the inspected Kinect producer.
+- This narrows the data-plane integration target to the two streams already used by the original Kinect producer; it does not solve the public frame ABI, sensor vtable, plugin factory contract, or native build.
+- Overall planning estimate remains **~55%**. No source code, compiler, FaceShift load, or hardware validation milestone was completed.
