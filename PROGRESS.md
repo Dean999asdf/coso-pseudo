@@ -517,3 +517,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - The constructor does not visibly start the thread. The two worker-loop candidates both show timed queue waits, queued-callable dispatch, and periodic sensor dispatch, but their concrete vtable/entry association remains unresolved.
 - `FUN_18051c960` calls the Thread base destructor but does not resolve the thunk at 0x18051c820 or prove stop/join behavior.
 - Next gate: execute the Ghidra exporter, capture raw thunk and destructor disassembly, and export SensorDriverThread/Thread vtables plus constructor start-call references. No code/build/runtime milestone; overall remains ~55%.
+
+
+## 2026-11-29 — SensorDriver construction chain
+- `FUN_18051c4c0` constructs the SensorDriver state (`0x130` bytes) and SensorDriverThread (`0x68` bytes) using `FUN_18051c1d0` and `FUN_18051bf60` respectively.
+- The state constructor initializes state +0x48 to 1000; the SensorDriver construction path passes that value to the worker constructor, which stores its fourth visible argument at worker +0x40. Meaning remains provisional until raw parameter/capture flow is resolved.
+- This confirms construction/layout only; no explicit worker start call or safe stop/join has been established. No implementation/build/runtime milestone; overall remains ~55%.
