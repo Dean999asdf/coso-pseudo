@@ -432,3 +432,12 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Cross-reference shows FUN_180526df0 uses FUN_1805266c0 to resize camera intrinsics and then generates a per-pixel remap grid through FUN_1805270c0 and FUN_180523c70, including pixel-center offsets.
 - This is direct evidence that FaceShift has a camera-aware resampling path; it strengthens the design requirement to transform calibration/remap geometry rather than resize depth/color planes independently.
 - Exact mapping direction, use by the MS Kinect producer, and equivalence to libfreenect2 registration remain to be established. No ABI/build/load/hardware milestone; estimate remains **~55%**.
+
+
+## 2026-11-29 — Remap-map generation traced through packed interpolation representation
+
+- Inspected `FUN_180526a80` → `FUN_180526df0` → `FUN_1805270c0` / `FUN_180523c70` → `FUN_180526b40` in `coso.pseudo.part-048`.
+- Confirmed FaceShift generates a camera-aware per-output-pixel coordinate map using scaled camera parameters, explicit half-pixel terms, and the original camera projection/distortion model.
+- The final map packs clamped 16-bit integer source coordinates and four byte-sized interpolation weights. The exact downstream consumer and compatibility with any external remap API remain unverified.
+- Found three separately gated map families in `FUN_18051b5b0` at camera-record offsets +0x1a0/+0x1c0/+0x1e0, driven by parameter groups +0x90/+0xd0/+0x110. Their stream identities and connection to the MS Kinect producer are unresolved.
+- No code, ABI, SDK/MSVC build, FaceShift load, or hardware milestone changed. Overall estimate remains **~55%**.
