@@ -226,3 +226,17 @@ El análisis de `FUN_18051d7e0`/`FUN_18051d990` confirma dequeue temporizado med
 El argumento de espera se inicializa en 1000, pero no está confirmada la unidad. La entrada real del worker, los callbacks type-erased y el stop/join siguen pendientes.
 
 **Estimación global: ~55% (sin cambio).** Sin implementación nativa, compilación o runtime test. Arquitectura fija: Kinect v2 → libfreenect2 → plugin nativo FaceShift; OpenNI2 descartado.
+
+
+## 2026-11-28 — Sensor Kinect derivado y registro
+
+- Identificado FUN_180516ee0 como constructor base fs::Sensor: crea los settings/streams genéricos (RGB, Depth, IR y frame stream).
+- Identificado FUN_18050b770 como constructor de fs::MSKinectSensor: llama a la base, instala fs::MSKinectSensor::vftable y crea el helper de streams en offset +0x2A0.
+- FUN_18050c4b0 es el destructor derivado; libera buffers/helper y delega al destructor base FUN_1805182e0.
+- FUN_180506250 descubre el dispositivo Microsoft Kinect, construye el sensor mediante FUN_18050f680 → FUN_18050b770, lo registra en el árbol del driver y emite la señal Boost.Signals2 +0x50.
+- FUN_18051d500 recorre el árbol de sensores y llama al vtable slot +0x08 de cada sensor activo. Esto conecta de forma concreta el worker con fs::MSKinectSensor, pero la dirección exacta de esa entrada requiere recuperar la tabla .rdata.
+- FUN_180510d40 sigue como candidato de alta confianza para ese update virtual, no como equivalencia probada.
+- Próximo hito: exportar fs::MSKinectSensor::vftable desde Ghidra y resolver slot +0x08; comparar con FUN_180510d40. También mapear start/stop del helper con lifecycle del sensor.
+- Estimación global se mantiene ~55%. El reverse engineering de arquitectura avanza, pero no hay bridge nativo, compilación ni prueba runtime. Arquitectura fija: Kinect v2 → libfreenect2 → plugin nativo FaceShift; OpenNI2 descartado.
+
+Nota de corrección: las entradas históricas que atribuían a FUN_1805049e0 el mantenimiento del árbol de sensores quedan supersedidas. Es dispatch Boost.Signals2; el árbol de sensores es recorrido por FUN_18051d500.
