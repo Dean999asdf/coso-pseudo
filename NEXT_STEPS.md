@@ -695,3 +695,8 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - FUN_180506250 calls FUN_180504760 with driver-state +0x120 and a string on both SDK-enumeration failure and no-compatible-device branches.
 - State constructor FUN_18051c1d0 maps +0x120 to the implementation of signal<void(const std::string&)> at state +0x110. This is a confirmed user-facing status/error-message signal.
 - FUN_1805049e0 is used with void() signal implementations: state +0x50 in the discovery-success path and state +0x90 in periodic worker loops. +0xD0 remains unresolved.
+
+
+## 2026-11-29 — Derived SDK interface lifecycle candidate
+- FUN_180506be0 locks driver-state +0x40, checks the MSKinectSensorDriver-owned pointer-holder at full-object +0x18, invokes the stored interface's virtual slot +0x10, then clears it. Likely interface release/cleanup, but the exact SDK interface/method is not decoded.
+- The worker exporter now includes FUN_1804fee90, FUN_180503a10, FUN_180506250, FUN_180506be0, FUN_180504d60, FUN_1805049e0 and FUN_180504760. Commit 76be620; still unexecuted in Ghidra.
