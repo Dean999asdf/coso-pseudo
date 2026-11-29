@@ -736,3 +736,19 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 4. Open the original FaceShift program in CodeBrowser, open Script Manager, refresh the script directories, and run both exporters.
 5. Send the complete Script Manager/console output, especially all vtable candidates and the disassembly/xrefs around 0x18051c820.
 6. If pyghidraRun.bat is missing or fails, report the exact Ghidra version and the full launcher error. Do not install the Jython extension yet; use it only if the installed Ghidra version cannot support PyGhidra and we explicitly choose that fallback.
+
+## Ghidra exporter execution — Java path (2026-11-29)
+
+The former Python/PyGhidra exporters have been replaced by Java GhidraScript files:
+- `analysis/ExportMsvcRttiVtables.java`
+- `analysis/ExportWorkerLifecycle.java`
+
+Steps:
+1. Pull/download both `.java` files into the Ghidra user script directory (or add the repository's `analysis` directory to Script Manager script paths).
+2. Open the original FaceShift program in CodeBrowser.
+3. Open Script Manager and refresh script directories. The scripts should appear under the FaceShift category.
+4. Run `ExportMsvcRttiVtables.java`, then `ExportWorkerLifecycle.java`.
+5. Save and send the complete console output. The scripts are not yet validated against the user's installed Ghidra version; if Java compilation fails, send the full compiler error.
+6. Do not interpret candidate addresses as confirmed classes or implement thread teardown until raw vtable/RTTI and destructor evidence is reviewed.
+
+The Java port removes the Python/Jython/PyGhidra runtime dependency. It does not require installing Python.
