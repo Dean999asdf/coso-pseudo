@@ -576,3 +576,9 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 
 
 - New reverse-engineering result: the three synchronized 32-bit values at sensor offsets `+0x90/+0xD0/+0x110` are float camera scale factors. They are applied by `FUN_1805266c0` to focal lengths, principal points, and image dimensions (with half-pixel correction and integer rounding). The paired byte-valued settings at `+0x150/+0x170/+0x190` are boolean-like controls. Overall estimate remains **~55%**.
+
+
+## 2026-11-29 — Branch reconciliation checkpoint
+- The research branch synchronizer now uses the strict `delta >= max_delta` rejection predicate, consistent with recovered FaceShift behavior; an equality-boundary regression test was added.
+- These changes are committed, but compilation and CTest execution are still pending. This is not a runtime or integration milestone.
+- Current overall planning estimate remains **~55%**. Native plugin implementation/build and FaceShift runtime integration remain unverified.
