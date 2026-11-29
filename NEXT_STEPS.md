@@ -427,3 +427,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 6. Confirm constructor argument semantics of `FUN_18050f910` and `FUN_18050f760`, and map RGBDFrame depth/color accessors.
 7. ABI blocker remains the real `fs::MSKinectSensor::vftable` array and concrete target of SensorDriver dispatch slot +0x08. No plugin-load/build milestone has been reached.
 
+
+## Original stream selector mapping — confirmed from setup and waiters (2026-11-28)
+1. Treat legacy selector 4 as the depth-associated stream and selector 1 as the color-associated stream only within this FaceShift wrapper. Do not reuse these integers as libfreenect2 enum values.
+2. Depth waiter `FUN_18050f3e0`: event +0x18, copied destination +0x30, ready flag +0x40, timestamp +0x50.
+3. Color waiter `FUN_18050f2e0`: event +0x20, copied destination +0x38, ready flag +0x41, timestamp +0x58.
+4. Stop candidate `FUN_18050fac0` calls device vtable slot +0x20 then closes both event handles. Resolve concrete device vtable and thread/waiter shutdown ordering before implementing teardown.
+5. Verify all helper mode/selector field offsets against raw Ghidra Listing; the decompiler's pointer indexing is easy to misread. Do not rely on the provisional extra field comments in TECHNICAL_LOG without that check.
+
