@@ -645,3 +645,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 - Verify the script runs in the installed Ghidra version; if it errors, preserve the error and adjust only the exporter, not the original binary/project.
 - Use the TypeDescriptor names, COL offsets, CHD/BCA inheritance paths and constructor XREFs together to classify tables. Then map raw QWORD targets to functions and prove SensorDriverThread run/stop and MSKinectSensor update/start/stop slots.
 - Do not claim the exporter ran or any table was identified until its output is committed and reviewed.
+
+
+## 2026-11-29 — Worker callback type and lifecycle export
+- New evidence: `FUN_18051d3c0` identifies the stored Boost.Bind callback type as a zero-argument `fs::SensorDriver` member-function bind, but does not identify the bound member function. Keep both callback semantics unresolved.
+- Added `analysis/ExportWorkerLifecycle.py` to dump disassembly and incoming references for `LAB_18051d9f0`, `LAB_18051da00`, `fs::Thread::~Thread` thunk address `0x18051c820`, worker-loop candidates, dispatch, queue enqueue and lifecycle functions. Run it in Ghidra and commit its output before making lifecycle claims.
+- The old top-level anchor saying stream identity is an active task is superseded: depth/color role is already high-confidence (`FUN_18050f3e0` depth, `FUN_18050f2e0` color). Current gate is raw vtable/RTTI, callback target, and Thread stop/join proof.
+- Do not implement shutdown or virtual dispatch from inferred destructor order. No code build or runtime integration milestone; retain ~55%.
