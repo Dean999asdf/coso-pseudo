@@ -186,3 +186,10 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 7. Reexaminar `FUN_1805049e0` como mantenimiento de contenedor/tree protegido por critical section; identificar el tipo concreto de los elementos y del objeto en driver-state +0xa0. No tratarlo como wake primitive.
 8. Para `fs::Thread::~Thread`, conseguir la vtable/Listing/bytes de Ghidra: el pseudocódigo disponible solo muestra un thunk con jumptable no recuperada. Confirmar start/stop/join antes de diseñar teardown.
 9. Inspeccionar read-only data/vtables del worker; part-049 a part-052 no contienen un cuerpo legible de `fs::Thread::~Thread` (solo aparece una referencia unwind en part-052).
+
+## Worker signals — corrección y siguiente análisis (2026-11-28)
+1. **Corregido:** `FUN_1805049e0` es, con alta confianza, el invocador/emisor interno de Boost.Signals2. Confirmación: `FUN_18051c1d0` inicializa signal<void()> en state +0x90 y su shared implementation pointer en +0xa0; worker loops pasan +0xa0 a `FUN_1805049e0`. No es un registry tree ni un Win32 event.
+2. Rastrear todos los subscribers de la señal +0x90 (la que emite el worker cuando timed dequeue no devuelve item); identificar dónde se conecta y qué hace el callback.
+3. Resolver callbacks `LAB_18051d9f0` y `LAB_18051da00` conectados a señales +0x50 y +0xd0; RTTI del primero ya confirma un bind a método void() de SensorDriver, pero falta dirección del método.
+4. Seguir emisiones de señales +0x50 y +0xd0 y mapear significado de las otras señales +0x70/+0xb0/+0xf0.
+5. Mantener pendiente `fs::Thread::~Thread`: jumptable no recuperada, sin evidencia de stop/join/detach.
