@@ -505,3 +505,25 @@ Se inspeccionó la cadena de registro de slots y los constructores del worker en
 ### Consecuencia para el análisis
 
 Queda confirmado el mapa parcial: worker constructor → callable → helper de conexión → señal Boost.Signals2. El siguiente paso es resolver los cuerpos/thunks `LAB_18051d9f0` y `LAB_18051da00`, así como buscar otros sitios de conexión para `+0x90` y las señales restantes. No cambia aún el diseño del plugin nativo ni el porcentaje global: no hay implementación/build/runtime test.
+
+
+## Worker loop — semántica de ejecución y camino idle (2026-11-28, continuación)
+
+Se volvió a inspeccionar el cuerpo completo de `FUN_18051d7e0` y `FUN_18051d990` en `part-048`.
+
+### Confirmado por el flujo de control
+
+- Ambos bucles consultan el objeto de cola mediante su vtable slot `+0x10`, pasando el parámetro almacenado en el worker en `+0x40` como espera/timeout y un flag cero. El valor inicial de ese parámetro viene del driver state `+0x48`, inicializado a `1000` por `FUN_18051c1d0`. Esto confirma que 1000 se usa como argumento de espera de la cola, pero la unidad temporal exacta no está demostrada.
+- Cuando la cola devuelve un item, el loop obtiene/retiene el callable del item y ejecuta su virtual slot `+0x10`; luego libera/destruye el item/callable por slot `+0x20`.
+- Si el dequeue temporizado no obtiene item (el parámetro local de espera queda en cero), el loop llama `FUN_1805049e0(*(driver_state + 0xA0))`, es decir, emite la señal Boost.Signals2 cuyo objeto signal está en `+0x90`.
+- Mientras el estado stop del thread siga falso, ambos loops llaman `FUN_18051d500`, que recorre el árbol/registro de sensores bajo mutex y, para cada objeto que pasa `FUN_18051b540`, invoca su vtable slot `+0x08`. Esto es evidencia directa de un camino periódico de polling/update de sensores.
+- La equivalencia de ese slot `+0x08` con `FUN_180510d40` sigue siendo una hipótesis de alta confianza por el papel de update observado en part-047, no una correspondencia probada: falta la tabla vtable concreta o el objeto derivado exacto.
+- Los dos loops son estructuralmente muy similares; `FUN_18051d990` incluye un guard temprano si su referencia interna `+0x10` es null. No se debe elegir uno como entry point real sin recuperar la vtable y el camino de arranque.
+
+### Límites actuales
+
+- No se encontró en los chunks `part-047`–`part-052` otra conexión explícita a la señal `+0x90`.
+- `LAB_18051d9f0` y `LAB_18051da00` son callables type-erased; el RTTI confirma el tipo Boost.Bind del primero, pero la dirección del método miembro no está recuperada. `FUN_180519b40` retorna cero, lo que lleva al constructor a preparar el callable manager en la dirección `0x1805cd4a9`; el cuerpo de ese manager no está presente como función legible en los chunks.
+- El destructor del worker llama `fs::Thread::~Thread`, pero el código de ese destructor/dispatch no está recuperado con suficiente detalle para afirmar join, detach o política de parada.
+
+Implicación: el contrato observado del driver incluye ejecución de trabajos en cola más polling de sensores en el camino idle. El adaptador libfreenect2 deberá respetar el lifecycle/serialización que se termine de confirmar; no copiar todavía una política de threads especulativa.
