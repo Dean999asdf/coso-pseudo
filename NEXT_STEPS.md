@@ -638,3 +638,10 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 3. Implement and test calibrated Kinect v2 registration/remapping before converting to FaceShift's legacy 640x480 planes. Current source-level inputs are 512x424 float-mm depth and 1920x1080 BGRX color; do not independently resize the planes.
 4. Continue the ABI gate: export actual QWORD slots and COL/CHD/BCA for MSKinectSensor, SensorDriverThread, Thread, plugin interface and nested device interface; resolve worker callback thunks and base Thread stop/join before writing teardown or virtual dispatch.
 5. No code changed, compiled, or runtime-tested in this audit. Keep overall planning estimate at ~55%.
+
+
+## Ghidra export automation — 2026-11-29
+- Run `analysis/ExportMsvcRttiVtables.py` in the original FaceShift Ghidra program and save the complete console output as a repository artifact (for example `analysis/ghidra_vftable_rtti_export.txt`).
+- Verify the script runs in the installed Ghidra version; if it errors, preserve the error and adjust only the exporter, not the original binary/project.
+- Use the TypeDescriptor names, COL offsets, CHD/BCA inheritance paths and constructor XREFs together to classify tables. Then map raw QWORD targets to functions and prove SensorDriverThread run/stop and MSKinectSensor update/start/stop slots.
+- Do not claim the exporter ran or any table was identified until its output is committed and reviewed.
