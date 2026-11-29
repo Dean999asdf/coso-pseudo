@@ -36,3 +36,10 @@
 3. Inspect all call sites of `FUN_18050b880` and confirm the true calling convention/argument count; Ghidra's current prototype appears incomplete relative to the call site.
 4. Find the vtable entries for `fs::MSKinectSensor` and identify start/stop/listen/frame callbacks. This is the route to the original listening question.
 5. Compare the actual OpenNI2 modes advertised by the freenect2 driver against the modes requested by FaceShift; do not assume that the 640x480 internal allocation is necessarily the requested sensor mode.
+
+## Follow-up tasks from Sensor base constructor
+1. Resolve `fs::MSKinectSensor::vftable` and list each slot with function address/prototype. Prioritize slot `+0x10` (called by settings callbacks), plus start/stop and frame callback methods.
+2. Inspect `FUN_180521340` and `FUN_1805213a0` to determine what setting data is changed and why callbacks differ.
+3. Inspect the functions that connect Boost.Signals2 objects created in `FUN_180516c20`; identify event names/consumers and whether any signal starts/stops frame acquisition.
+4. Trace the `Stream RGB`, `Stream Depth`, `Stream IR` settings into the MS Kinect helper object and compare the selected stream modes with OpenNI2 advertised modes.
+5. Locate the native plugin's frame-arrival entry point and confirm whether it is a callback, polling loop, or worker thread.
