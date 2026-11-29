@@ -1137,3 +1137,11 @@ Files added:
 - adapter/tests/FaceShiftRgbdPlanesTests.cpp: verifies independent dimensions, per-stream timestamps, pair delta/newer flag, invalid-depth normalization, channel order, and destination unchanged on failure.
 - adapter/CMakeLists.txt: standalone C++17 CTest harness for the synchronizer, plane converter, and pair converter tests; optionally compiles the listener contract test when LIBFREENECT2_INCLUDE_DIR is supplied.
 - These new files were committed to the research branch. The CMake harness and new tests have not yet been executed in this environment; do not report them as passing. No target SDK/MSVC compile or hardware test occurred.
+
+
+## 2026-11-29 — Pair conversion regression test: corrected padded-row fixture
+
+- Ran a host-side C++17 warnings-as-errors + ASan/UBSan smoke test for the plane converter and the new pair conversion helper using the local adapter-compatible header copies available in the runtime.
+- The first pair test run correctly failed: the test fixture declared an 8-byte color row stride but supplied only 2 bytes of padding between 4-byte pixels, so its second row began at the wrong byte offset. This was a test-data bug, not a converter bug.
+- Corrected adapter/tests/FaceShiftRgbdPlanesTests.cpp to provide four padding bytes after the first row and a full 16-byte two-row source buffer. Re-ran the local host smoke test: converter and pair conversion assertions passed.
+- Scope limitation: this is not yet execution of the repository's CMake/CTest targets against exact fetched branch files, nor a build against the real libfreenect2 SDK/MSVC. Keep that distinction in future status reports.
