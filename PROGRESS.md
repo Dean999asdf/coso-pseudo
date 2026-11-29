@@ -440,3 +440,11 @@ The earlier scaffold bullet listing “float-mm depth to the original uint16 enc
 - Commits: `4955deef0dbff5ad086658f3ed18bb4a5561915c` (implementation), `9c626b623d3cbda74dde662c7a8c9e8c863075ec` (test). The test has **not yet been executed** in this session.
 - Cross-checked the calibrated remap path: `FUN_180526df0` creates an output-resolution map and for each pixel uses `FUN_1805270c0` plus `FUN_180523c70` (inverse projection → distortion/project → forward projection). Exact helper coordinate semantics and relevance to MS Kinect depth/color registration remain unresolved.
 - No plugin build/load/runtime milestone changed. Overall planning estimate remains **~55%**.
+
+## 2026-11-29 — Acquisition start/stop and driver loop cross-check
+
+- Confirmed from pseudocode that `FUN_18050f000` configures selectors 4 and 1, creates the two frame events, and starts the nested device through vtable slot +0x38; `FUN_18050fac0` stops through slot +0x20 and closes both events.
+- Confirmed both wait routines copy frame data into FaceShift-owned helper buffers before releasing acquired frame/device handles. `FUN_180513240` provides a separate zero-timeout poll path, but its external callers remain unidentified.
+- Traced sensor construction through `FUN_18050f680` → `FUN_18050b770` → shared ownership/`FUN_18051b230`; traced driver periodic dispatch through `FUN_18051d500` virtual sensor slot +0x08. Worker loop candidates `FUN_18051d7e0` and `FUN_18051d990` both process queued callbacks and periodically dispatch registered sensors; raw vtable data is still needed to choose the actual entry.
+- Clarified strict timestamp tolerance comment in adapter (commit `1868cf1`).
+- No compile/build/runtime milestone. **Overall remains ~55%.**
