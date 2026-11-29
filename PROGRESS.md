@@ -36,3 +36,10 @@ Suggested milestone accounting:
 
 ## Handoff
 Read TECHNICAL_LOG.md and NEXT_STEPS.md before continuing. Update this file whenever a milestone changes.
+
+## Latest evidence update — 2026-11-28
+- Directly inspected `FUN_18050b770` and `FUN_18050b880` in `coso.pseudo.part-047`.
+- Confirmed the FaceShift class constructor sets the `fs::MSKinectSensor` vtable and initializes a helper object.
+- Confirmed the helper's two mode fields default to index 2, which maps to 640x480; it allocates width*height*2 and width*height*4 byte buffers.
+- This is useful progress toward understanding the 640x480 behavior, but it does not yet prove the exact stream pixel formats or solve the invalid-depth crash.
+- No new percentage claimed: the previously communicated ~60% remains historical only until the integration milestones are retested.
