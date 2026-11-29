@@ -409,3 +409,11 @@ Do not treat metacast success or the IID string alone as a complete plugin contr
 - Check both BGRX and RGBX paths. The unused fourth byte must not be treated as alpha unless a later consumer contract proves that.
 - Always return false from onNewFrame because this adapter copies and does not take ownership. Stop device streams before destroying listener state.
 
+
+
+## Build-toolchain compatibility gate
+
+- The current standalone synchronizer uses C++17 (std::optional and nested namespace syntax). Before incorporating it into the FaceShift plugin project, identify the exact MSVC toolset/runtime expected by the FaceShift installation and the libfreenect2 build.
+- If the required compiler cannot use C++17, port the helper to the supported standard (for example, replace optional return with bool plus output parameter and use traditional nested namespace blocks) rather than forcing a toolset change that could break plugin ABI compatibility.
+- The Qt 4.8.6 verification key alone does not identify the exact MSVC compiler version.
+
