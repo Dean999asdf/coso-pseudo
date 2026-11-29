@@ -912,3 +912,9 @@ Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; 
 
 Correction for field interpretation: `FUN_18050f000` uses pointer arithmetic in decompiler output; rely on the explicit call arguments and offsets above. The second selector is read from helper +0x10; the second mode from helper +0x20? Verify raw Listing before assigning all helper mode offsets. The confirmed conclusions are selector 4 → depth buffer +0x30, selector 1 → color buffer +0x38, event handles +0x18/+0x20, and timestamps +0x50/+0x58.
 
+
+### Field-offset clarification for the stream setup mapping
+A follow-up reread of the exact `FUN_18050f000` call arguments resolves the provisional offset note above:
+- Depth-associated setup: selector storage at helper +0x08; event handle at +0x18; mode value at +0x28; destination buffer +0x30; ready flag +0x40; timestamp +0x50.
+- Color-associated setup: selector storage at helper +0x10; event handle at +0x20; mode value at +0x2c; destination buffer +0x38; ready flag +0x41; timestamp +0x58.
+The setup calls device vtable +0x30 with selector 4 and mode at +0x28, then selector 1 and mode at +0x2c. The waiter bodies independently confirm the selector storage, event, buffer, ready flag and timestamp offsets. This clarification supersedes the provisional offset uncertainty in the preceding stream-selector entry.
