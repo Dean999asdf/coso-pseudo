@@ -1017,3 +1017,15 @@ Source: `coso.pseudo.part-047`, SHA `b9b56c6a7ff537f66b4c2f5aac1b5f4095361bfd`; 
 - Implementation consequence: the new Kinect v2 adapter needs calibrated depth↔color geometry (libfreenect2 registration/calibration or equivalent) and then a controlled resampling into the legacy 640×480 FaceShift output modes. A naive resize is explicitly insufficient. Preserve original calibration metadata and verify transform direction using known points.
 - Next reverse-engineering target: recover the nested device vtable +0x60 target and the global calibration constants/initializers; compare their behavior with libfreenect2 registration APIs. Do not hardcode guessed focal lengths or transform values.
 - No code/build/runtime test performed; overall estimate remains ~55%.
+
+
+## 2026-11-29 — Camera lens-distortion model located
+
+Source: `coso.pseudo.part-048`, SHA `b070e0bbbae7efb7aec7b00bb2ff3249750af92d`; inspected `FUN_180523e50` and `FUN_1805267d0`.
+
+- `FUN_180523e50` maps a 3D point into normalized image coordinates (x/z, y/z), then applies a nonlinear radial/tangential lens-distortion model using multiple double-valued camera parameters stored in the object around offsets +0xb8 through +0xf0, before applying focal/principal-point-like terms at +0xc8/+0xd0. Exact member names/order still need constructor/setter cross-reference.
+- The radial component is a ratio of polynomial expressions in r²; the remaining terms include x², y² and xy cross terms consistent with a Brown-Conrady-style distortion formulation. This is strong evidence that the original calibration path models lens distortion, not only a pinhole camera.
+- If input Z is zero, the function passes the point through unchanged. Otherwise output z is set to 1 and x/y become distorted image coordinates.
+- `FUN_1805267d0` computes and clamps a centered crop/ROI rectangle against supplied image bounds. It is an image-geometry utility, not the depth/color registration operation itself.
+- Integration implication: use libfreenect2's calibrated registration/camera parameters as the primary Kinect v2 geometric model; do not substitute a simplistic focal-only pinhole projection. If FaceShift requires its own camera model, populate/convert the distortion parameters consistently and validate projected landmarks against known captures.
+- Exact coefficient convention and mapping direction remain unconfirmed; no coefficient values are guessed. No code/build/runtime test performed; estimate remains ~55%.
