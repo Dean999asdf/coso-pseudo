@@ -172,3 +172,13 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 3. Map `fs::SensorDriverThread::vftable` from read-only data to choose the actual run-loop candidate and lifecycle overrides.
 4. Inspect the base `fs::Thread` implementation and its vtable/destructor for actual start, stop, wake, and join behavior.
 5. Continue to keep the SensorSetting vector at +0x38 separate from the sensor registry tree used by `FUN_18051d500` and the BlockingQueue object; find independent producers/removers for each.
+
+
+## Worker timing and teardown follow-up — 2026-11-28
+1. Inspect `fs::Thread::~Thread` and its vtable/overrides; `FUN_18051c600` delegates to it, so do not assume join semantics.
+2. Trace object at driver-state +0xa0 and `FUN_1805049e0` to determine whether it is a condition/event notification or another lifecycle primitive.
+3. Resolve `LAB_18051d9f0` and `LAB_18051da00` from raw Listing/machine code and identify exact bound member pointers.
+4. Search signal emission sites for state signals +0x50 and +0xd0; identify callback semantics.
+5. Obtain `fs::SensorDriverThread::vftable` to select between `FUN_18051d7e0` and `FUN_18051d990`.
+6. Find producer/removal paths for the BlockingQueue and sensor tree independently; do not conflate with SensorSetting vector.
+7. Use the confirmed wait interval as a scheduling clue only; do not encode 1000ms polling into the libfreenect2 plugin until API semantics and intended timing are verified.
