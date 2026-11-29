@@ -700,3 +700,12 @@ Next: inspect the v0.2.0 packet parser/processor path that populates RgbPacket::
 ## 2026-11-29 — Derived SDK interface lifecycle candidate
 - FUN_180506be0 locks driver-state +0x40, checks the MSKinectSensorDriver-owned pointer-holder at full-object +0x18, invokes the stored interface's virtual slot +0x10, then clears it. Likely interface release/cleanup, but the exact SDK interface/method is not decoded.
 - The worker exporter now includes FUN_1804fee90, FUN_180503a10, FUN_180506250, FUN_180506be0, FUN_180504d60, FUN_1805049e0 and FUN_180504760. Commit 76be620; still unexecuted in Ghidra.
+
+
+## 2026-11-29 — Re-audit of current C export
+
+- `fs-1_MSKinectSensorPlugin.dll.c` was fetched from main and inspected in full. It is a type/declaration export (25,498 bytes), not a function decompilation or raw vtable/RTTI-instance export.
+- Do not spend another pass trying to infer slots from this file. Its RTTI declarations only describe structure layouts.
+- Immediate evidence gate remains: execute `analysis/ExportMsvcRttiVtables.py` and `analysis/ExportWorkerLifecycle.py` in the original Ghidra project and commit the complete outputs. The first must show QWORD slot targets and COL/CHD/BCA values; the second must show thunk/destructor disassembly and XREFs.
+- After output arrives, first resolve `LAB_18051d9f0`, `LAB_18051da00`, `0x18051c820`, the worker vtable/run entry and Thread stop/join path. Do not begin teardown or virtual dispatch implementation before this evidence gate is closed.
+- No plugin code/build/runtime milestone; retain ~55%.
