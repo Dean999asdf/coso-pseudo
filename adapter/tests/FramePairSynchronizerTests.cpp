@@ -71,16 +71,21 @@ int main() {
     assert(strict_pair);
     assert(strict_pair->timestamp_delta_abs == 4);
 
-    // The full signed timestamp range has an unsigned absolute delta of UINT64_MAX.
+    // Full signed timestamp span is UINT64_MAX; strict '< tolerance' rejects equality.
     FramePairSynchronizer extremes(std::numeric_limits<std::uint64_t>::max());
     depth.timestamp = std::numeric_limits<std::int64_t>::min();
     color.timestamp = std::numeric_limits<std::int64_t>::max();
     assert(extremes.publish_depth(depth));
     assert(extremes.publish_color(color));
+    assert(!extremes.try_take()); // UINT64_MAX is equal to tolerance, so it must be rejected.
+
+    // The next representable smaller delta is accepted without signed overflow.
+    depth.timestamp = std::numeric_limits<std::int64_t>::min() + 1;
+    assert(extremes.publish_depth(depth));
     auto extreme_pair = extremes.try_take();
     assert(extreme_pair);
     assert(extreme_pair->timestamp_delta_abs ==
-           std::numeric_limits<std::uint64_t>::max());
+           std::numeric_limits<std::uint64_t>::max() - 1);
 
 
     // Shared uint32 clock extension across rollover and a late pre-wrap frame.
