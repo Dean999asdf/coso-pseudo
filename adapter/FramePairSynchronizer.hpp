@@ -73,7 +73,7 @@ public:
     }
 
     // Returns a pair only when both streams exist and their timestamps are
-    // within max_delta_. On mismatch, discards the older pending plane.
+    // strictly less than max_delta_. On mismatch, discards the older pending plane.
     std::optional<FramePair> try_take() {
         std::lock_guard<std::mutex> lock(mutex_);
         if (!depth_ || !color_) return std::nullopt;
