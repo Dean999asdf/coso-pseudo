@@ -164,3 +164,11 @@ Do not resume OpenNI2 tasks. Historical OpenNI2 entries elsewhere in this file a
 5. Inspect `fs::Thread` vtable and destructor implementation to establish start, stop, wake, and join guarantees; object destruction order alone is insufficient.
 6. Confirm the concrete registered sensor type and vtable slot +0x08 target; current match to `FUN_180510d40` remains high-confidence but not formally proven.
 7. Only after lifecycle/ownership is clear, specify the libfreenect2 listener shutdown, pending-frame drain, callback exclusion, unregister, and buffer release sequence. Keep estimate ~55%; no implementation/build/runtime test.
+
+
+## SensorDriver callback wiring — 2026-11-28
+1. Recover the machine-code/Listing body for `LAB_18051d9f0` and `LAB_18051da00` (including embedded member-function pointer constants); RTTI confirms the first wraps a `void()` member of `fs::SensorDriver`.
+2. Find emit/call sites for Boost.Signals2 members at driver-state +0x50 and +0xd0. This should identify what the two callbacks actually do and whether either controls worker start/stop.
+3. Map `fs::SensorDriverThread::vftable` from read-only data to choose the actual run-loop candidate and lifecycle overrides.
+4. Inspect the base `fs::Thread` implementation and its vtable/destructor for actual start, stop, wake, and join behavior.
+5. Continue to keep the SensorSetting vector at +0x38 separate from the sensor registry tree used by `FUN_18051d500` and the BlockingQueue object; find independent producers/removers for each.
