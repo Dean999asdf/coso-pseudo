@@ -32,15 +32,15 @@ Preserve the original `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, original
 Always update `TECHNICAL_LOG.md` with evidence, confidence, unresolved questions and the next falsification test. Keep `NEXT_STEPS.md` as the authoritative task list and update `PROGRESS.md` only for real milestone changes. Commit each substantial checkpoint to this branch. Current rough engineering estimate is ~62%, provisional; do not present it as a measured metric. The plugin ABI/load/integration/tracking milestones remain unverified.
 
 ### Current documentation checkpoint
-- `TECHNICAL_LOG.md`: latest geometry/source audit appended.
-- `NEXT_STEPS.md`: reconciled ordered task list; older contradictory immediate tasks removed from the active list.
-- `PROGRESS.md`: corrected to reflect existing adapter implementation and hardware probes.
-- `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: detailed geometry checkpoint.
-- Latest documentation commits: TECHNICAL_LOG `f096d0cb71ed6d03c149a58bad64cb3b2699ee0b`; NEXT_STEPS `c054e72bcabc9f1776663374f985d1c838fd0026`; PROGRESS `aaf251e9b639118000decb058cddb998cecb6ab7`.
-- This documentation batch did not modify adapter source, compile code, or run hardware tests.
+- `TECHNICAL_LOG.md`: includes V19 call ABI, corrected bilinear normalization (128), and one-shot startup calibration interpretation.
+- `NEXT_STEPS.md`: authoritative ordered plan; current next action is run V20.
+- `PROGRESS.md`: unchanged; ~62% remains a provisional planning estimate, not a measured metric.
+- `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: geometry and calibration distinction documented.
+- `analysis/v19.txt`: exact V19 x64 Listing snapshot copied from main into this work branch.
+- `analysis/ExportKinectMapperTransformV20.java`: expanded Ghidra exporter; committed but not yet run.
+- This work batch changed documentation and added analysis evidence/scripts only. No adapter behavior changed; no build, CTest, Ghidra execution or hardware test was run.
 
-At the beginning of the new session, inspect the current branch and read `SESSION_HANDOFF_2026-11-29.md`, `NEXT_STEPS.md`, `PROGRESS.md`, and `TECHNICAL_LOG.md`. Continue from the immediate next task above. Do not ask the user to repeat known project context.
-
+At the beginning of the next session, inspect branch `work/2026-11-29-remap-sync`, read `NEXT_STEPS.md`, `PROGRESS.md`, `TECHNICAL_LOG.md`, the geometry bridge, `analysis/v19.txt` and the current V20 exporter. Continue by running V20; do not ask the user to repeat known context.
 
 ## 2026-11-29 — New reverse-engineering result
 
