@@ -3,7 +3,8 @@
 // RAII device/session layer for libfreenect2 v0.2.0.
 // This is an acquisition component, not a FaceShift Qt plugin or ABI shim.
 // The caller must supply max_timestamp_delta in libfreenect2 timestamp ticks
-// (the v0.2.0 API documents timestamps in approximately 0.1 ms units).
+// (the v0.2.0 header's approximate 0.1 ms comment is not an exact scale;
+// host-arrival correlation supports 0.125 ms/tick).
 
 #include <libfreenect2/libfreenect2.hpp>
 #include <libfreenect2/frame_listener_impl.h>
