@@ -728,3 +728,17 @@ Output: `analysis/v45` (SHA `a594c14b01312a26c8cf65447f413aab35815b3f`), `CALLER
 ### V45 conclusion / next step
 
 The earlier wording “descriptor” should be treated cautiously: for the identified RAMAccessor specialization, virtual +0x08 returns a shared ownership pair pointing to an Image object. Do not equate that with the actual pixel descriptor or infer the source template type. Next trace the concrete accessor specialization and Image constructor at the **producer side** before the IR frame enters FrameCombiner, and correlate its Image layout with the two uint16 reads in `FUN_5271d0`.
+
+
+## V46 — IR accessor chain vs. sensor-side frame/image producers
+
+Output: `analysis/v46` (SHA `c551f4702d09e2c7f2de5ef71f718bdc8fa10334`), complete marker present; `CALLER_FUNCTIONS_DUMPED=78`.
+
+- Reconfirmed the IR consumer chain: `FUN_180515030` checks the IR wrapper (`FUN_180524120` / `FUN_180528fd0`), obtains its source object via `FUN_180529030`, invokes `FUN_1805271d0`, then installs a newly allocated `Image<unsigned_char,1>` via `FUN_180525a60` / `FUN_18052a9c0`.
+- `FUN_180528230` explicitly constructs `RAMAccessor<Image<unsigned_char,1>>`; its vtable is the destination/cache accessor used by the IR wrapper. It is not evidence that the incoming source accessor passed to `FUN_1805271d0` has the same specialization.
+- `FUN_1805271d0` continues to show two uint16 sample streams per remapped output position, with two independent bilinear coefficient groups and normalization by 128. Source object type, two-plane meaning, and descriptor semantics remain unresolved.
+- `FUN_180522f80` is confirmed as a timestamp-based FrameCombiner. It queries RGB/Depth/IR gates (+0x48/+0x08/+0xf0), compares candidate timestamps through virtual +0xa8, uses tolerance at combiner +0xc4, and carries per-stream queues. `FUN_180522e80` rejects non-increasing/out-of-order frames and logs “frame out of order, ignoring”.
+- The V46 caller inventory exposed a separate sensor-side construction path worth tracing next: `FUN_1804fee90` constructs a shared `MSKinectSensorDriver`; `FUN_18050f680` allocates a 0x2a8-byte object via `FUN_18050b770` and wraps it as `MSKinectSensor`; `FUN_180509550` creates an `RGBDFrame`; `FUN_180509370` creates `Image<unsigned_char,3>`; `FUN_180509460` creates `Image<float,1>`. These are identified constructor/allocation roles, not yet proven as the IR source producer.
+- V46 did not resolve the source accessor specialization or identify the meaning of the two uint16 reads. Next trace should follow `MSKinectSensorDriver`/sensor initialization and the xrefs/callers of the RGBDFrame and image constructors, rather than repeat the destination RAMAccessor analysis.
+- Script-quality note: the V46 script's vtable-dump section contains a literal escaped newline after a line comment; V47 will repair this and add explicit xrefs/roots for the sensor-side constructors and initialization functions.
+
