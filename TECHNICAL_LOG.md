@@ -1416,3 +1416,12 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - After adding that build root through `CMAKE_CXX_FLAGS=/IC:/KinectDev/libfreenect2/build`, Visual Studio 18 / MSVC 19.51 successfully compiled `Libfreenect2CaptureCompile.cpp` and produced `libfreenect2_capture_compile.lib`.
 - This verifies compile-time compatibility of the adapter header with the installed header tree only; it does not verify linking, runtime capture, frame contents, registration, or FaceShift plugin loading.
 - Follow-up automation discovers the generated include root in the standard sibling `build` directory and passes it through a dedicated CMake cache variable instead of global compiler flags.
+
+### User-run Windows verification — 2026-11-29
+
+- Actual user environment: Windows 10 target SDK, Visual Studio 18 2026 generator, MSVC 19.51.36257.0.
+- `validate-libfreenect2.ps1 -IncludeDir C:\KinectDev\libfreenect2\include` passed and compiled `Libfreenect2Capture.hpp` against the user's generated config header.
+- `cmake --build ... --config Release` built all four pure test executables; `ctest --output-on-failure` reported 4/4 passed.
+- The SDK build inventory found `freenect2.lib`, `freenect2-openni2.lib`, and runtime DLLs `freenect2.dll`, `freenect2-openni2.dll`, `libusb-1.0.dll`, `turbojpeg.dll`, and `glfw3.dll`.
+- Added optional CMake target `libfreenect2_device_probe`, gated on explicit include/import-library paths. It copies DLLs only from an explicitly supplied runtime directory and reports live Color+Depth dimensions, formats, status, timestamps, timestamp deltas, and pair rate.
+- The probe has not yet been built or run. No hardware/runtime or FaceShift compatibility claim is made.
