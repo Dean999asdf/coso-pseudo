@@ -112,3 +112,8 @@ The user ran and pushed V21 as `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a
 - Exact RGB/depth/IR identity, each consumer's pixel operation, and whether startup SensorCalibration modifies these CameraParameters remain unresolved. Do not infer these mappings from the offsets alone.
 
 Next exporter should target the three consumer functions, `FUN_180524f90`, complete `FUN_18051a3a0` decompilation and calibration state accessors. Save as `analysis/V22.txt`. V21 was analysis-only: no adapter edits, compilation, tests or Kinect capture occurred.
+
+
+### V22 exporter prepared
+
+`analysis/ExportFaceShiftFrameConsumerV22.java` is committed (commit `364541163322937625a1bac46b3a310fea4c6e90`). It decompiles `FUN_180514de0`, `FUN_180515030`, `FUN_180515280`, `FUN_180524f90` and supporting frame/geometry helpers; requests full `FUN_18051a3a0` decompilation and Listing; and revisits startup calibration plus CameraParameters accessors. Run it against the same FaceShift DLL in Ghidra, save output as `analysis/V22.txt`, then push. Script prepared, not yet executed.
