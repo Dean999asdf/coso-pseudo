@@ -603,3 +603,11 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 
 - Cross-function dataflow now resolves the two acquisition callbacks: `FUN_18050f2e0` → helper `+0x38` → four-byte color conversion, so it is the color callback; `FUN_18050f3e0` → helper `+0x30` → 16-bit depth conversion, so it is the depth callback. Confidence: high from the copy destinations and the consumer's per-pixel operations.
 - The numeric device stream arguments used at setup are not independently decoded and are not assigned names from this mapping.
+
+## 2026-11-29 — Windows SDK compile path prepared
+
+- Added `adapter/validate-libfreenect2.ps1` so the installed libfreenect2 headers can be checked on Windows without Python or another Ghidra export.
+- Added the command and its limits to `adapter/README.md`. The script compiles the `libfreenect2_capture_compile` object target only; it does not link the library, open the Kinect, or load FaceShift.
+- Cross-checked the adapter's API calls against upstream libfreenect2 v0.2.0 source commit `83f88b4`: the listener/device methods and frame fields used by the adapter exist in that release. The v0.2.0 header describes timestamp ticks as roughly or exactly 0.1 ms.
+- This is source-level API verification, not proof that the user's installed SDK headers compile. The PowerShell probe is the next actual compile gate.
+- No hardware, registration, FaceShift ABI, or plugin-load milestone is claimed. `main` and Release V1.0 remain untouched.
