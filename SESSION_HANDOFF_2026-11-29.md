@@ -46,7 +46,7 @@ At the beginning of the new session, inspect the current branch and read `SESSIO
 
 ## 2026-11-29 — New reverse-engineering result
 
-The legacy virtual call at `FUN_18050fb20` +0x60 has been identified with high confidence as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` from Kinect SDK 1.8. It maps a depth pixel and packed Kinect v1 depth value to color pixel coordinates. The call's first two arguments correspond to helper offsets +0x2c (color resolution) and +0x28 (depth resolution), followed by null view-area. The generated point X/Y and depth<<3 are prepared before the call. Exact trailing stack argument order and output pointer order still need Ghidra Listing confirmation.
+The legacy virtual call at `FUN_18050fb20` +0x60 is identified as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` from Kinect SDK 1.8. V19 Listing confirms the complete Windows x64 call ABI: +0x2c color resolution, +0x28 depth resolution, null view area, stack depth X/Y/packed depth, then pColorX and pColorY output pointers. See `analysis/v19.txt`.
 
 Resume by auditing the Windows x64 callsite stack/registers and successful-result coordinate post-processing. Do not port packed Kinect v1 depth to Kinect v2 and do not assume libfreenect2 Registration is geometrically equivalent.
 
