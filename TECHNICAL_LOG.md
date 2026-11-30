@@ -1798,3 +1798,27 @@ Work performed: V20 Listing inspection and documentation only. No adapter code, 
 
 
 V21 follow-up prepared: `analysis/ExportFaceShiftFrameConsumerV21.java`. Unlike the broad V20 listing exporter, it requests decompilation for `FUN_18051a3a0`, startup calibration/parameter helpers, the three-map builder and projection/remap functions; it also exports xrefs and a focused Listing for the frame consumer. V21 has been committed but not run. Its purpose is to resolve whether calibration state and per-camera lens-remap maps affect normal frames after `FUN_180510d40` installs the independent RGB/depth planes.
+
+
+## 2026-11-29 — V21: three lens-remap tables are consumed in the normal frame path
+
+Source: `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a952d118ddd3eefd2b`), focused Ghidra decompilation and Listing. This is reverse-engineering evidence only; no adapter source, build, test or device capture changed.
+
+### Confirmed map generation
+- `FUN_18051b5b0` builds three separate maps for the active frame slot. Their storage offsets are `+0x1a0`, `+0x1c0` and `+0x1e0`, with per-slot stride `0x210`.
+- The three builders receive distinct CameraParameters objects rooted at `param_1+0x90`, `param_1+0xd0` and `param_1+0x110`. Their exact semantic stream identity is not yet established.
+- Each map is generated through `FUN_180526a80` → `FUN_180526df0` → `FUN_180526b40`. `FUN_180526df0` iterates the destination map dimensions, evaluates a coordinate for each destination pixel through `FUN_180523c70`, and stores a pair of float source coordinates. `FUN_180523c70` performs camera normalization, distortion and reprojection via `FUN_180525d90`, `FUN_180523ce0` and `FUN_180525d50`.
+- `FUN_180526b40` clamps the integer source base to the valid 2x2 neighborhood, stores x/y as int16 and quantizes four bilinear coefficients. Its correction logic balances the coefficient total to `0x80` (128), not 255.
+
+### Confirmed normal-frame consumption
+- The Listing for `FUN_18051a3a0` loads the active slot's three maps and passes them to three distinct processing routines: map `+0x1a0` to `FUN_180514de0`, map `+0x1e0` to `FUN_180515030`, and map `+0x1c0` to `FUN_180515280`.
+- The same branches load camera parameters from `param_1+0x90`, `param_1+0x110` and `param_1+0xd0` respectively. This proves the lens-remap maps are not dead startup metadata: they are passed into the normal frame consumer.
+- The Listing also shows three calls to `FUN_180524f90` with distinct camera-parameter structures, but the exact role of those calls and the three stream identities require decompilation of their callees and surrounding frame-consumer code.
+
+### Boundaries and unresolved questions
+- Do not identify the three maps as RGB/depth/IR yet. Their exact stream identity, pixel formats and consumer semantics are not resolved by V21.
+- Do not conflate these camera lens-distortion remaps with the Kinect v1 depth-to-color mapper in `FUN_18050fb20` or with libfreenect2 Registration.
+- V21 does not establish where the `fs::SensorCalibration` solver output is stored or whether it modifies the CameraParameters used by these maps.
+- The frame consumer was exported as a Listing, not a complete decompilation suitable for reconstructing all control/data flow. V22 should decompile `FUN_180514de0`, `FUN_180515030`, `FUN_180515280`, `FUN_180524f90`, and the relevant calibration state accessors, and include the full decompilation of `FUN_18051a3a0` if Ghidra can provide it.
+
+Porting consequence: the current adapter's RGB24 and Float-mm planes are only the input-plane conversion layer. The FaceShift path applies additional camera-specific remapping in its normal frame consumer, so a geometry-equivalent adapter must either reproduce the appropriate per-camera remap or prove that Kinect v2 Registration plus the selected output grid replaces it. No such equivalence is established yet.
