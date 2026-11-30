@@ -570,3 +570,26 @@ Fuente: `analysis/v37`, export de Ghidra del binario `fs-1_MSKinectSensorPlugin.
 
 ### Próximo objetivo V38
 Investigar el tipo `IRGBDFrame` y su relación con los objetos de stream/accessor: constructor/destructor, referencias de datos/RTTI/vtables y constructores que instalan los subobjetos RGB/Depth/IR. Prioridad: localizar qué clase concreta se entrega a `FUN_180525a60` para IR y qué método ocupa vtable `+0x08`. No clasificar automáticamente `IRGBDFrame` como el accessor.
+
+
+## V38 — IRGBDFrame, RGBDFrame y separación entre frame/accessor (2026-11-30)
+
+### Hallazgos confirmados
+- `fs::IRGBDFrame` es una interfaz/base polimórfica: su constructor `FUN_18052cf90` instala `IRGBDFrame::_vftable_` en `0x1805cb3b0`; el destructor virtual `FUN_18050be20` restaura esa misma vtable. El constructor por sí solo no contiene campos de imagen ni demuestra que sea el accessor IR.
+- `FUN_180524440` construye una clase derivada concreta `fs::RGBDFrame`: llama al constructor base `IRGBDFrame`, reemplaza el puntero de vtable por `RGBDFrame::vftable` en `0x1805ce728`, inicializa los campos base en offsets `+0x08/+0x10/+0x18` y reserva un objeto de estado de `0x248` bytes mediante `FUN_1805243d0`, guardándolo en `this+0x20`. Esto identifica un frame RGB-D concreto, no el accessor IR almacenado dentro del wrapper `+0x170`.
+- `FUN_180525180` copia los subobjetos de estado de un `RGBDFrame` por rutas independientes: Depth `+0x60` vía `FUN_180528e90`, RGB `+0xe8` vía `FUN_180528d90` e IR `+0x170` vía `FUN_180528c90`. También copia metadatos/flags del bloque de estado. Refuerza que el frame contiene wrappers separados para cada stream.
+- `FUN_180529030` sigue siendo el getter del descriptor del accessor guardado en el wrapper IR: mutex `+0x80`, shared object `+0x70`, llamada virtual `+0x08`. Si el puntero es null, devuelve dos palabras nulas. V38 no recupera la implementación concreta de ese virtual.
+- `FUN_180525620` delega al getter sobre el subobjeto IR `+0x170`; `FUN_180525a70` delega a `FUN_18052a7a0`, que copia parámetros/dimensiones al wrapper. Esta última no es la instalación del accessor de frame y no debe confundirse con la implementación virtual del getter.
+- `FUN_18051c840` realiza copia/clone de un objeto polimórfico guardado en un holder: usa virtual `+0x20` para liberar el destino anterior y virtual `+0x00` para clonar el objeto fuente. Esto es una ruta genérica de propiedad/clone; no identifica por sí sola el accessor IR.
+
+### Conclusión V38
+`IRGBDFrame` es la base de interfaz de los frames y `RGBDFrame` es una implementación derivada cuyo estado agrupa wrappers RGB, Depth e IR. La hipótesis de que `IRGBDFrame` sea directamente el accessor fuente IR queda descartada como identificación demostrada: el getter `FUN_180529030` trabaja sobre un objeto distinto alojado dentro del wrapper IR. V38 estrecha la búsqueda hacia la construcción del frame `RGBDFrame` y la clase concreta que se instala en su wrapper IR, pero no resuelve todavía esa clase.
+
+### Límites / no demostrado
+- No se exportó el contenido de las tablas de vtable `IRGBDFrame` (`0x1805cb3b0`) ni `RGBDFrame` (`0x1805ce728`) ni los slots de la clase derivada.
+- No se identificó la clase concreta del accessor que implementa el virtual `+0x08` invocado por `FUN_180529030`.
+- No se conoce la semántica de las dos palabras del descriptor ni el significado físico de las dos muestras `uint16` que usa `FUN_1805271d0`.
+- Sin evidencia nueva de carga del plugin, entrega de frames en vivo o tracking end-to-end. V38 es análisis estático de la DLL.
+
+### Próximo objetivo V39
+Exportar las entradas de ambas vtables (`IRGBDFrame` y `RGBDFrame`), el destructor/operaciones virtuales de `RGBDFrame`, `FUN_1805243d0` y los constructores/rebuilders que inicializan los wrappers `+0x60/+0xe8/+0x170`. Rastrear las escrituras al shared object `+0x70` del wrapper IR y localizar el tipo concreto cuyo slot `+0x08` devuelve el descriptor. No etiquetar el accessor como `IRGBDFrame` sin una relación de tipos directa.
