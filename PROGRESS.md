@@ -632,3 +632,11 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - Cadence caveat: displayed per-pair timestamps advance about 533–534 ticks (~53 ms), which does not match the wall-clock consumed rate. Probe telemetry needs consecutive-frame timestamp-gap statistics before inferring sensor cadence or skipped frames.
 - New report: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
 - Milestone is sustained live acquisition only. Registration, FaceShift calibration compatibility, plugin ABI/load, and tracking remain unverified.
+
+
+### Registration diagnostic added — 2026-11-29
+
+- Added `adapter/tests/Libfreenect2RegistrationProbe.cpp` and optional CMake target `libfreenect2_registration_probe`, enabled by the same explicit SDK include/import-library paths as the live capture probe.
+- The diagnostic constructs `libfreenect2::Registration` from the device's factory IR and color camera parameters after device start, then maps each live Color+Depth pair to undistorted 512x424 depth and registered 512x424 color outputs.
+- It reports output dimensions/formats, valid/invalid depth pixel counts, depth range, nonzero registered-color pixels, and a checksum. It does not modify the existing raw capture path or claim FaceShift calibration compatibility.
+- README now contains Windows build/run commands. **Source added only; not yet compiled or run on the user's machine.**
