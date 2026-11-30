@@ -21,11 +21,11 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 5. Physical registration probe recorded 120/120 pairs using factory IR/depth and color camera parameters. Output was undistorted depth 512x424 Float and registered color 512x424 BGRX.
 6. These are adapter/probe milestones only. They are not FaceShift plugin load, stream delivery, or tracking tests.
 
-## Active priority A — finish geometry validation before integrating registration
+## Active priority A — distinguish calibration from runtime registration before integrating geometry
 
 1. [Resolved from V19 Listing] The +0x60 call is `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. The full Windows x64 argument contract, selector roles, depth X/Y/packed-depth stack slots and pColorX/pColorY destinations are recorded in `analysis/v19.txt` and `TECHNICAL_LOG.md`.
 2. Run `analysis/ExportKinectMapperTransformV20.java` in Ghidra and save its console output as `analysis/v20.txt`. This exports the full success-path transform/output helpers, xrefs, generic RGB-D consumer, remap consumers/builders and unresolved constant bytes.
-3. Use V20 to trace the full success-path transform/output consumer. Confirm pixel-center convention, later clipping, invalid-depth behavior and final coordinate dimensions. The visible stage mirrors depth X and returned color X with width-1-X, while Y is not inverted at that immediate stage.
+3. Use V20 to confirm the calibration workflow and trace its consumer. Current evidence shows `FUN_180510d40` calls `FUN_18050fb20` only when helper byte `+0x64` is set, and `FUN_18050fb20` clears it; normal frame pairing and `FUN_18051a3a0` processing then continue. Determine what triggers the flag and which calibration outputs are consumed by the generic frame path.
 4. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
 5. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 6. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
