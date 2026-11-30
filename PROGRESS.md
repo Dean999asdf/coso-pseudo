@@ -640,3 +640,15 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - The diagnostic constructs `libfreenect2::Registration` from the device's factory IR and color camera parameters after device start, then maps each live Color+Depth pair to undistorted 512x424 depth and registered 512x424 color outputs.
 - It reports output dimensions/formats, valid/invalid depth pixel counts, depth range, nonzero registered-color pixels, and a checksum. It does not modify the existing raw capture path or claim FaceShift calibration compatibility.
 - README now contains Windows build/run commands. **Source added only; not yet compiled or run on the user's machine.**
+
+
+## 2026-11-29 — Registration diagnostic compiled and run on physical Kinect v2
+
+- User successfully reconfigured CMake, built `libfreenect2_registration_probe` with Visual Studio 18 / MSVC 19.51, and ran it for 120 paired frames against Kinect v2 serial `007406443747`.
+- Device enumeration, open/start, registration processing, stop/close all completed. **120/120 pairs processed; 0 listener timeouts.**
+- Runtime inputs matched the earlier capture probe: Depth 512x424 Float millimeters; Color 1920x1080 BGRX/RGBX.
+- Outputs: undistorted depth 512x424 Float, 4 Bpp; registered color 512x424 BGRX, 4 Bpp. This confirms the libfreenect2 factory-parameter Registration API executes on the user's actual SDK and Kinect.
+- Across 120 outputs: 23,787,150 valid depth pixels and 2,263,410 invalid depth pixels (mean 198,226 valid / 18,862 invalid per frame); observed depth range 508.849–4,486.64 mm. Registered color had 20,218,591 nonzero pixels in aggregate (mean ~168,488 per frame); checksum `6460199373183031660`.
+- Startup/parser warnings remain: one RGB packet-size/sequence mismatch and depth packet-loss notices (1 and 3 packets in the shown log). They did not stop the run, but packet-perfect transport is not established.
+- **Scope limit:** this validates execution and nonempty output from libfreenect2 Registration with factory camera parameters only. It does not prove geometric/calibration compatibility with FaceShift, exact pixel alignment, original depth scaling equivalence, or plugin integration. No plugin ABI/load or facial tracking test has occurred.
+- Detailed output supplied in the project conversation on 2026-11-29; next engineering step is to compare the registration coordinate/calibration contract with the original FaceShift Kinect geometry path before integrating it.
