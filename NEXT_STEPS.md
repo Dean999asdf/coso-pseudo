@@ -86,11 +86,12 @@ The original virtual call at `FUN_18050fb20` +0x60 is identified as `INuiSensor:
 **Interpretation update:** `FUN_18050f000` sets the calibration flag after sensor/stream initialization; `FUN_180510d40` calls `FUN_18050fb20` when set; `FUN_18050fb20` clears it. The function constructs a 5×5 grid at four depths, gathers depth-to-color correspondences and invokes `fs::SensorCalibration`. This is a one-shot startup calibration path, not proven normal per-frame registration. V20 should trace where the calibration result is consumed. Do not port Kinect v1 packed depth to Kinect v2.
 
 Updated active geometry sequence:
-1. [Resolved, high confidence] identify the +0x60 method and its SDK semantic contract.
-2. [Open] verify outgoing registers/stack arguments and output pointer order from Ghidra Listing.
-3. [Open] recover output coordinate post-processing, clipping and exact target dimensions.
-4. [Open] run measured checkerboard/planar validation for libfreenect2 Registration.
-5. [Open] choose a FaceShift plane relationship only after geometric validation.
+1. [Resolved] V19 Listing confirms the +0x60 method, Windows x64 registers/stack arguments, selector roles and pColorX/pColorY destinations.
+2. [Resolved] `FUN_18050f000` sets the startup calibration flag; `FUN_180510d40` calls `FUN_18050fb20` once when set; `FUN_18050fb20` clears it after fitting a `fs::SensorCalibration` object.
+3. [Open] Run V20 and trace calibration-result storage/consumption plus the three camera lens-remap map consumers.
+4. [Open] Confirm active runtime dimensions and final coordinate conventions after all camera transforms.
+5. [Open] Run measured checkerboard/planar validation for libfreenect2 Registration.
+6. [Open] Choose a FaceShift plane relationship only after geometric validation.
 
 
 ## 2026-11-29 update — separate camera lens-remap pipeline identified
