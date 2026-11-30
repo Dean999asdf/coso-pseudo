@@ -105,4 +105,11 @@ The earlier note that `FUN_180526b40` balances four coefficients to 255 was inco
 
 ## 2026-11-29 update — mapper resolution table
 
-`FUN_18050fb20` explicitly maps both resolution selectors to 80x60, 320x240, 640x480 or 1280x960. Helper offset `+0x28` is the color selector and `+0x2c` is the depth selector. The decompiler assigns `local_238 = local_228` and `local_240 = local_200` before the mapper call; based on the SDK signature, these likely receive color X and color Y respectively. The actual stack-slot order still requires Ghidra Listing confirmation.
+`FUN_18050fb20` explicitly maps both resolution selectors to 80x60, 320x240, 640x480 or 1280x960. Helper offset `+0x28` is the depth selector and `+0x2c` is the color selector. V19 Listing confirms the complete stack ABI at 0x180510504: `[RSP+0x38]` points to colorX at `[RSP+0x78]`; `[RSP+0x40]` points to colorY at `[RSP+0x50]`. Depth X/Y and packed depth are at `[RSP+0x20]`, `[RSP+0x28]`, `[RSP+0x30]`.
+
+
+## 2026-11-29 update — V19 Listing resolves mapper call ABI
+
+`analysis/v19.txt` on `main` (blob `77aafe61ab0eb180c8c05454632c804a2786aec0`) contains the actual x64 Listing for `FUN_18050fb20`. At call `0x180510504`, RCX is the interface pointer, RDX receives color selector `config+0x2c`, R8D receives depth selector `config+0x28`, and R9D is null view area. Stack arguments are depth X at +0x20, depth Y at +0x28, packed depth at +0x30, pColorX at +0x38 (destination `[RSP+0x78]`) and pColorY at +0x40 (destination `[RSP+0x50]`). Negative HRESULT skips the success path.
+
+The visible success path mirrors both depth X and returned color X using width-1-X, leaves Y unmirrored at that step, then applies an inverse 3x3 camera transform and additional vector transforms. Exact final output coordinates remain to be traced.
