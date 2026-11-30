@@ -127,3 +127,62 @@ For the Kinect v2 adapter, preserve the three independent FaceShift input paths.
 3. Trace FUN_180509910 callers/destination fields only if calibration propagation becomes necessary before implementation; current evidence does not justify claiming all three camera states are populated from startup calibration.
 
 This is an evidence update based on already-retained V25 and V20 material. No new Ghidra export or user upload was required.
+
+
+## 9. V26 follow-up: middle image path and depth resampling semantics (2026-11-30)
+
+Source: `analysis/v26`, blob SHA `f29dfea4b67578413b437914533f89296d825394`. The export contains all nine requested targets with matching BEGIN/END markers and a final `V26 COMPLETE`.
+
+### Middle consumer: now characterized, stream label still provisional
+
+V26 resolves the previously unknown accessor and processing helpers:
+
+- `FUN_180524120` returns the subobject at `*(param_1 + 0x20) + 0x170`. Its xrefs include the dispatcher `FUN_18051a3a0` and middle consumer `FUN_180515030`.
+- `FUN_180525a60` installs/updates that same subobject at offset `+0x170`, via `FUN_18052a9c0`.
+- `FUN_1805271d0` is the middle path's pixel resampler. It reads 16-bit unsigned source samples at the four neighboring coordinates encoded in 8-byte bilinear-map entries, combines them using the stored weights, shifts the accumulated result right by 7 (normalization 128), and writes an 8-bit output image. Its tail path also writes one byte per output pixel.
+- `FUN_180514800` is a rectangle/ROI copy helper: it adjusts image bounds, allocates or resizes destination storage, and copies row spans with `memcpy`. It does not perform depth-to-color registration.
+
+This establishes that the middle path is a distinct **16-bit-source to 8-bit-image** pipeline with its own crop/ROI handling. It is consistent with an IR/intensity stream, but V26 does not expose a stream name or vtable implementation proving that semantic identity. Keep the label **IR-like / likely IR, provisional**, not confirmed.
+
+### Depth path: float resampling and invalid-sample behavior
+
+V26 strengthens the depth identification of the third consumer:
+
+- `FUN_180524130` returns the subobject at `*(param_1 + 0x20) + 0x60`.
+- `FUN_180524190` performs depth-plane installation/update through helpers operating on that `+0x60` subobject.
+- `FUN_180527650` is a float-plane bilinear resampler. It reads four neighboring float samples per destination pixel. Nonpositive samples are excluded from the weighted sum; it also accumulates the weights corresponding to valid samples, clamps the denominator to a small positive floor, and divides the weighted sum by that denominator. Thus invalid/nonpositive neighbors do not simply contaminate the interpolated result; the remaining valid weights are renormalized.
+- `FUN_180527c90` is a separate in-place threshold pass over a float array: values strictly greater than the supplied threshold are replaced with 0; values at or below it are retained. The call site in the dispatcher supplies the depth pixel count and a float threshold.
+
+The V26 code does **not** establish the physical unit of these floats. Do not infer millimeters/meters from this routine alone. The adapter's current Kinect v2 depth conversion remains based on the separately measured libfreenect2 depth-in-millimeters behavior, not on an assumed FaceShift threshold unit.
+
+### Startup CameraParameters update helper
+
+`FUN_180509910` is called by `FUN_18050f1f0` after the numerical calibration routine. It conditionally transfers selected values from a double array into a CameraParameters-like object:
+
+- mask bit 0 writes one scalar to offsets `+0x10` and `+0x20`;
+- mask bits 0 and 1 together cause a second scalar to overwrite `+0x20`;
+- mask bit 2 writes two values to `+0x18` and `+0x24`;
+- mask bit 3 copies a group of four values into the parameter block beginning at `+0x68`;
+- mask bits 3 and 4 together copy another four-value group into the adjacent parameter region beginning at `+0x78`;
+- mask bit 8 builds a 3x3 matrix-like object and transfers it to `+0x34`;
+- mask bit 9 transfers a final pointer/value group to `+0x58`.
+
+This is direct evidence that calibration output is selectively written into fields of the supplied CameraParameters object. It still does not identify all downstream copies/propagation into the three per-frame states at dispatcher offsets `+0x90`, `+0xd0`, and `+0x110`; that remains a separate caller/state-flow question.
+
+### Updated stream map
+
+| FaceShift path | Current interpretation | Confidence |
+|---|---|---|
+| `FUN_180514de0` / `FUN_180524ea0` | Color/RGB | Strong; V20 explicit channel conversion and install path |
+| `FUN_180515030` / `FUN_180524120` | 16-bit source resampled to 8-bit image; likely IR/intensity | Processing format confirmed; semantic stream label provisional |
+| `FUN_180515280` / `FUN_180524130` | Float depth plane | Strong; depth accessor/consumer plus float resampler and threshold pass |
+
+### Kinect v2 adapter implications
+
+1. Keep the three FaceShift paths independent.
+2. The middle path cannot be fed arbitrary RGB or libfreenect2 registered color. If confirmed as IR, it will need an explicit 16-bit-to-8-bit conversion/resampling policy matching the expected image range.
+3. The depth path expects float samples and has validity-aware interpolation plus a separate upper-threshold rejection pass. The threshold's unit and value must be established at the caller before reproducing it.
+4. Do not conflate the per-stream lens remap with Kinect v1 depth-to-color registration.
+5. No ABI/load/enumeration/frame-delivery/tracking milestone is established by this reverse-engineering export.
+
+No further broad Ghidra export is justified yet. The highest-value remaining uncertainty is the exact identity and numeric range of the middle 16-bit stream, followed by the caller-supplied depth threshold and the propagation of calibrated CameraParameters into dispatcher state.
