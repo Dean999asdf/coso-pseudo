@@ -131,7 +131,16 @@ public class ExportKinectMapperTransformV20 extends GhidraScript {
             {0x18050b190L, 220},   // transform composition
             {0x180511fb0L, 160},   // vector transform
             {0x1805112a0L, 180},   // transformed point append
-            {0x18050f1f0L, 500},   // downstream geometry/output consumer
+            {0x18050f1f0L, 500},   // SensorCalibration construction and solve
+            {0x180509460L, 220},   // depth Image<float,1> creation
+            {0x180509370L, 220},   // color Image<unsigned char,3> creation
+            {0x180524190L, 180},   // depth plane installation
+            {0x180525a80L, 180},   // color plane installation
+            {0x1805071b0L, 260},   // calibration config extraction
+            {0x18050c1b0L, 220},   // calibration config copy
+            {0x18050b0a0L, 220},   // CameraParameters copy
+            {0x180509b40L, 300},   // SensorCalibration parameter initialization
+            {0x180523fd0L, 240},   // camera projection/residual transform
             {0x18050b9a0L, 300},   // output helper called by FUN_18050f1f0
             {0x180510a60L, 300},   // output helper called by FUN_18050f1f0
             {0x180510820L, 300},   // output helper called by FUN_18050f1f0
@@ -146,7 +155,9 @@ public class ExportKinectMapperTransformV20 extends GhidraScript {
             {0x180525d90L, 180},   // pixel-to-normalized conversion
             {0x180525d50L, 180},   // normalized-to-pixel conversion
             {0x180526b40L, 260},   // bilinear coefficient quantization
-            {0x18051a3a0L, 700},   // generic FaceShift frame consumer
+            {0x18051a3a0L, 900},   // generic FaceShift frame consumer
+            {0x180522f80L, 900},   // FrameCombiner stream merge path
+            {0x180522e80L, 220},   // frame ordering/queue insertion
             {0x180510d40L, 700}    // RGBDFrame construction and dispatch
         };
 
