@@ -1646,3 +1646,39 @@ Source re-inspected: `coso.pseudo.part-048`, complete pseudocode for `FUN_180526
 
 ### Work performed
 Reverse-engineering and documentation correction only. No adapter behavior changed, no build/test run, and no FaceShift integration claim.
+
+
+## 2026-11-29 — Recover resolution modes and mapper output storage
+
+Source: complete pseudocode for `FUN_18050fb20` from `coso.pseudo.part-047`.
+
+### Resolution selectors
+The function reads:
+- `param_1[0x54] + 0x28` as the color-resolution selector.
+- `param_1[0x54] + 0x2c` as the depth-resolution selector.
+
+Both selectors use the same explicit table:
+| Selector | Width | Height |
+|---:|---:|---:|
+| 0 | 80 | 60 |
+| 1 | 320 | 240 |
+| 2 | 640 | 480 |
+| 3 | 1280 | 960 |
+| other | 0 | 0 |
+
+The width/height values are separately stored for the color and depth sides. This extends the earlier observation that selector 2 means 640x480.
+
+### Mapper outputs — current confidence
+Immediately before the virtual call, the decompiler shows:
+- `local_238 = local_228`
+- `local_240 = local_200`
+
+The SDK method signature orders its final output arguments as `pColorX`, then `pColorY`. This makes `local_228[0]` the likely color-X output and `local_200[0]` the likely color-Y output. The decompiler omits the trailing stack arguments from the indirect call, so this pointer association remains a strong signature-based inference until the Ghidra Listing confirms stack-slot order at the call instruction.
+
+### Still open
+- Export Listing/disassembly around the indirect call to confirm Windows x64 stack argument placement and output pointer order.
+- Trace the success branch after the mapper call. It uses returned values in subsequent coordinate/transform calculations, but exact clipping, output convention and final coordinate dimensions are not yet established.
+- The function's switch proves selectable source dimensions, not which resolution the deployed configuration used at runtime.
+
+### Work performed
+Source pseudocode analysis and documentation only. No build, test, hardware capture or adapter behavior change.
