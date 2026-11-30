@@ -1,8 +1,10 @@
 #pragma once
 
-// Recovered FaceShift remap-entry storage layout from FUN_180526b40.
-// This describes the serialized/in-memory entry only; it does not implement
-// camera projection or claim that every Kinect path consumes this map.
+// Recovered FaceShift camera lens-remap entry from FUN_180526b40.
+// This is the per-camera distortion/undistortion map built by
+// FUN_18051b5b0 -> FUN_180526a80 -> FUN_180526df0 -> FUN_180526b40.
+// It is NOT the Kinect v1 depth-pixel-to-color-pixel mapper at FUN_18050fb20
+// +0x60, and it does not implement camera projection itself.
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
