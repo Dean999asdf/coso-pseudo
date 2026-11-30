@@ -547,3 +547,26 @@ V35 todavía no fue ejecutado. No hay nuevos resultados de runtime ni evidencia 
 - Objetivo: seguir la transferencia confirmada en V36 desde `FUN_180525620` / `FUN_180525a70` / `FUN_1805224e0` hasta la construcción concreta del accessor IR, y resolver la implementación de vtable +0x08 que produce el descriptor.
 - Roots adicionales: `FUN_180522dc0`, `FUN_180525620`, `FUN_180525a70`, `FUN_1805224e0`, `FUN_180525180`, `FUN_180524140`, `FUN_1805258b0`, `FUN_1805290c0`, `FUN_180529150`, `FUN_1805227f0`, `FUN_180522c40`, `FUN_180528a30` y `FUN_180522d40`, además de los roots V36.
 - V37 no ha sido ejecutado. No se atribuyen aún una clase concreta ni un formato al descriptor IR.
+
+
+## V37 — IR accessor handoff y frame type (2026-11-30)
+
+Fuente: `analysis/v37`, export de Ghidra del binario `fs-1_MSKinectSensorPlugin.dll`. Script asociado: `analysis/ExportFaceShiftIRProducerV37.java`.
+
+### Confirmado
+- `FUN_180522f80` sigue siendo el FrameCombiner. Inspecciona en cada frame las gates virtuales RGB `+0x48`, Depth `+0x08` e IR `+0xf0`; cuando faltan streams, extrae candidatos de las colas y compara timestamps mediante virtual `+0xa8`, con tolerancia en `param_1+0xc4`.
+- En el handoff IR, FrameCombiner obtiene el subobjeto IR/middle en `FUN_180524120`, ejecuta `FUN_180525a70` sobre el frame acumulado, obtiene el accessor del candidato con `FUN_180525620` y retiene/copia el par shared-pointer mediante `FUN_1805224e0` antes de instalarlo con `FUN_180525a60`. Esto confirma transferencia de propiedad/shared ownership del accessor de IR desde un frame candidato al frame acumulado; no es una conversión del contenido ni construcción del descriptor en el consumidor.
+- `FUN_180525a70` delega a `FUN_18052a7a0` sobre el wrapper IR; `FUN_180525620` delega a `FUN_180529030`. Este último bloquea mutex `+0x80`, lee shared object `+0x70` y llama a su virtual `+0x08` para producir el descriptor de dos palabras. El wrapper expone el objeto polimórfico y no revela su clase concreta.
+- `FUN_180525180` copia el estado del frame y llama por separado a los rebuild/copy helpers de Depth (`FUN_180528e90`, subobjeto `+0x60`), RGB (`FUN_180528d90`, `+0xe8`) e IR (`FUN_180528c90`, `+0x170`). Confirma que los tres wrappers se mantienen independientes al copiar frames.
+- `FUN_180529150` es el getter análogo del wrapper Depth: misma estructura mutex/shared pointer/virtual `+0x08`; no identifica la clase concreta.
+- `FUN_180522dc0` añade shared-pointer entries a una cola circular; `FUN_180522bd0` obtiene el elemento de cola más reciente y `FUN_180522c60` consume una entrada de la cola sincronizada bajo mutex. Estas rutinas apoyan el modelo de colas del FrameCombiner, no describen el formato de píxel IR.
+- El inventario de nombres de V37 encuentra `IRGBDFrame` (constructor en `FUN_18052cf90`, destructor en `FUN_18050be20`) y `ICameraParameters`. Esto da un tipo de interfaz/frame para investigar, pero no demuestra que sea la clase concreta del accessor IR ni identifica su vtable.
+
+### Límites / no demostrado
+- V37 NO identifica la implementación concreta de virtual `+0x08` del accessor IR, la dirección/vtable de su clase, ni la semántica de las dos palabras del descriptor.
+- Tampoco identifica cuáles son las dos muestras uint16 que lee `FUN_1805271d0`, su layout físico o si representan planos IR/depth u otra representación interna. Mantener la conclusión de V34: consumidor IR confirmado, fuente subyacente aún sin tipar.
+- `FUN_18052a7a0` se identifica como destino de la delegación de `FUN_180525a70`, pero V37 no exportó su cuerpo. No inferir semántica más allá de la delegación observada.
+- No hay evidencia nueva de integración con el host FaceShift, carga del plugin, entrega de frames en vivo ni tracking end-to-end.
+
+### Próximo objetivo V38
+Investigar el tipo `IRGBDFrame` y su relación con los objetos de stream/accessor: constructor/destructor, referencias de datos/RTTI/vtables y constructores que instalan los subobjetos RGB/Depth/IR. Prioridad: localizar qué clase concreta se entrega a `FUN_180525a60` para IR y qué método ocupa vtable `+0x08`. No clasificar automáticamente `IRGBDFrame` como el accessor.
