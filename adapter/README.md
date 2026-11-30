@@ -73,6 +73,40 @@ On Windows PowerShell, run the helper script (the path must be the directory tha
 
 The script configures CMake and compiles only the `libfreenect2_capture_compile` object target. It does not require a connected Kinect and does not link an executable. A real hardware test and linking the final application against libfreenect2 are still required.
 
+## Linked live-device probe (Windows)
+
+After the header-only probe succeeds, the optional `libfreenect2_device_probe`
+can verify that the installed import library links and that a Kinect delivers
+Color+Depth frame maps. It intentionally uses the libfreenect2 listener
+directly, so it does not depend on or guess a FaceShift timestamp-pairing
+threshold.
+
+Configure from the repository root using the actual paths found in the local
+SDK build:
+
+```powershell
+cmake -S .\adapter -B .\adapter\build-libfreenect2-sdk -DBUILD_TESTING=ON `
+  -DLIBFREENECT2_INCLUDE_DIR="C:/KinectDev/libfreenect2/include" `
+  -DLIBFREENECT2_GENERATED_INCLUDE_DIR="C:/KinectDev/libfreenect2/build" `
+  -DLIBFREENECT2_LIBRARY="C:/KinectDev/libfreenect2/build/lib/Release/freenect2.lib" `
+  -DLIBFREENECT2_RUNTIME_DIR="C:/KinectDev/libfreenect2/build/bin/Release"
+
+cmake --build .\adapter\build-libfreenect2-sdk --config Release --target libfreenect2_device_probe
+
+& ".\adapter\build-libfreenect2-sdk\Release\libfreenect2_device_probe.exe" "" 120
+```
+
+The first argument is an optional device serial (empty selects the default
+device); the second is the number of paired frame maps to observe. The target
+copies DLLs from the explicitly supplied runtime directory beside the probe.
+The output reports actual frame dimensions, formats, bytes per pixel, status,
+raw timestamps, timestamp-delta distribution, and observed pair rate.
+
+This is a hardware/link diagnostic only. It does not perform FaceShift
+conversion, calibration/registration, or plugin loading. A successful link
+does not guarantee that the Kinect is connected or that its USB backend can
+claim the device. Keep the full console output for diagnosis.
+
 ### API contract checked against v0.2.0
 
 The adapter's API usage was cross-checked against the upstream v0.2.0 source release (commit `83f88b4`): `Freenect2::enumerateDevices/openDevice/openDefaultDevice`, `Freenect2Device::setColorFrameListener/setIrAndDepthFrameListener/start/stop/close`, `SyncMultiFrameListener::waitForNewFrame/release`, and the `Frame` metadata fields are present there. The v0.2.0 header describes timestamps as roughly or exactly 0.1 millisecond ticks. This source review is not a substitute for compiling against the user's installed headers; run the PowerShell probe to check that installation.
