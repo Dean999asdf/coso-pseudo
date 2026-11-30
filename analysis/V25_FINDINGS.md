@@ -712,3 +712,19 @@ Output: `analysis/v44` (SHA `ec8a5201b34c2eee4f58c2e1394a9d86ca9fb1b0`), complet
 ### Next investigation
 
 Export `FUN_180524bf0` and follow the actual object pointer copied out by `FUN_180528f90` into the producer path feeding the IR wrapper. Trace constructors/assignments of the source accessor object (including the alternate `0x1805cf000` family) and connect the resulting object to `FUN_1805271d0`'s two uint16 reads. Keep the scope narrow: one V45 script/output cycle.
+
+
+## V45 — confirms shared_ptr-style ownership pair; source image type still unresolved (2026-11-30)
+
+Output: `analysis/v45` (SHA `a594c14b01312a26c8cf65447f413aab35815b3f`), `CALLER_FUNCTIONS_DUMPED=75`, `V45 COMPLETE`.
+
+- `FUN_180524bf0` is a generic two-qword shared-ownership assignment helper. It receives destination pair at `param_1`, incoming object pointer `param_2`, and incoming control block `param_3`; it releases the old control block with atomic reference-count decrements / virtual destruction when needed, then stores both incoming qwords. This supports the interpretation that `FUN_180528f90` returns a shared_ptr-like pair, not a width/stride descriptor.
+- `FUN_180528f90` reads the object pointer from accessor offset `+0x08`, control block from `+0x10`, increments the control block's strong reference count at `+0x08`, and copies the pair through `FUN_180524bf0`.
+- Critical distinction: the vtable at `0x1805cf1a8` is explicitly `RAMAccessor<Image<unsigned_char,1>>`, installed by the IR wrapper's destination update path `FUN_18052a9c0`. Its getter explains how that accessor exposes its owned Image object; it does **not** yet prove that the source object entering `FUN_5271d0` has the same image template or memory layout.
+- `FUN_180528c90` rebuilds the IR wrapper by reading the existing shared accessor under mutex, calling `FUN_180529030` to copy its owned object pair, creating/rebuilding an `Image<unsigned_char,1>` via `FUN_180527eb0`, then installing it with `FUN_18052a9c0`. This is the IR output/cache rebuild path, not identification of the original producer's source image type.
+- `FUN_1805271d0` remains consistent with the prior findings: it treats the first argument as an Image-like object (dimension at offset 0 and data pointer at +8), reads four `uint16` values per remapped pixel from two related base addresses, applies two separate 4-weight bilinear groups (weights normalized by 128), sums and shifts right 7, and writes byte output. The concrete source Image type and why it contains the two uint16 sample planes remain unresolved.
+- `FUN_180522f80` again confirms the FrameCombiner's RGB/Depth/IR stream gates and its frame matching/queue handling. For IR handoff it obtains the candidate frame's IR wrapper and accessor, then copies/installs that shared object into the accumulated frame. This establishes the frame-to-frame handoff but does not name the concrete source accessor specialization.
+
+### V45 conclusion / next step
+
+The earlier wording “descriptor” should be treated cautiously: for the identified RAMAccessor specialization, virtual +0x08 returns a shared ownership pair pointing to an Image object. Do not equate that with the actual pixel descriptor or infer the source template type. Next trace the concrete accessor specialization and Image constructor at the **producer side** before the IR frame enters FrameCombiner, and correlate its Image layout with the two uint16 reads in `FUN_5271d0`.
