@@ -516,3 +516,11 @@ V35 todavía no fue ejecutado. No hay nuevos resultados de runtime ni evidencia 
 - New producer/queue lead: `FUN_180522f80` is called from the per-frame processing path and queries source frame virtual gates `+0x48` (RGB), `+0x08` (Depth), and `+0xf0` (IR). It maintains/uses queue-like structures and per-stream state. V35 did not yet prove which object is passed into the middle wrapper or resolve the source getter vtable.
 - V35 did not identify the concrete vtable implementation for `+0x08`, descriptor word semantics, or meaning of the two uint16 samples consumed by `FUN_1805271d0`. Do not claim those are a particular Kinect v2 plane or calibration format.
 - Next target V36: trace `FUN_180522f80` and helpers `FUN_180522e80`, `FUN_180522bd0`, `FUN_180522c20`, `FUN_180522840`, plus frame/interface virtual dispatch and assignments reaching the middle wrapper. Goal: identify the producer object and concrete accessor vtable, not merely the consumer.
+
+
+## 27. V36 — targeted IR producer/queue trace prepared (not executed)
+
+- Script: `analysis/ExportFaceShiftIRProducerV36.java`.
+- Starts from V35 consumer/wrapper roots and adds `FUN_180522f80`, `FUN_180522e80`, `FUN_180522bd0`, `FUN_180522c20`, `FUN_180522840`, `FUN_180522a40`, `FUN_180522c60`, and `FUN_1805235e0` as queue/producer candidates.
+- Expands caller-function capture to 140 functions and listing bound to 1800 instructions per captured function.
+- Intended to resolve the per-frame object flow into the IR middle wrapper and concrete virtual descriptor getter. Script is prepared only; no V36 execution or findings claimed.
