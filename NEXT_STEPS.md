@@ -21,10 +21,12 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 5. Physical registration probe recorded 120/120 pairs using factory IR/depth and color camera parameters. Output was undistorted depth 512x424 Float and registered color 512x424 BGRX.
 6. These are adapter/probe milestones only. They are not FaceShift plugin load, stream delivery, or tracking tests.
 
-## Active priority A — settle geometry before integrating registration
+## Active priority A — finish geometry validation before integrating registration
 
-1. Recover the exact target address, vtable slot, calling convention and full argument contract for the original mapper call at interface byte offset +0x60 in `FUN_18050fb20`. Keep its Kinect v1 identity explicit.
-2. Record all four selector modes observed in FUN_18050fb20: 0=80x60, 1=320x240, 2=640x480, 3=1280x960. Then recover the active runtime selection and output coordinate conventions: pixel-center offsets, mirroring/rotation, clipping, invalid-depth behavior, and source/destination direction.
+1. [Resolved from V19 Listing] The +0x60 call is `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. The full Windows x64 argument contract, selector roles, depth X/Y/packed-depth stack slots and pColorX/pColorY destinations are recorded in `analysis/v19.txt` and `TECHNICAL_LOG.md`.
+2. Trace the full success-path transform/output consumer after the mapper call. Confirm pixel-center convention, any later clipping, invalid-depth behavior and final coordinate dimensions. The visible stage mirrors depth X and returned color X with width-1-X, while Y is not inverted at that immediate stage.
+3. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
+4. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 3. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 4. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
 5. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
@@ -52,7 +54,7 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 - `FUN_18050f3e0`: depth acquisition routine; `FUN_18050f2e0`: color acquisition routine (high-confidence identification from buffer consumers).
 - `FUN_180510990`: pairs the two streams using timestamp/counter state and a tolerance; exact original timestamp units/tolerance semantics still need careful documentation.
 - `FUN_180510d40`: consumes paired legacy buffers, constructs `fs::RGBDFrame`, and calls generic frame processing.
-- `FUN_18050fb20`: Kinect v1 depth-to-color coordinate mapping path; virtual interface call at +0x60 remains unresolved.
+- `FUN_18050fb20`: Kinect v1 depth-to-color coordinate mapping path; +0x60 method and full Windows x64 call ABI are resolved from V19 Listing; downstream transform still needs tracing.
 - `FUN_18051a3a0`: generic FaceShift frame consumer; depth-enabled processing requires a valid depth pointer and consistent dimensions.
 
 ## Guardrails
@@ -72,8 +74,8 @@ Current planning estimate: **approximately 62% overall**, provisional and not a 
 
 At the start of the next session:
 1. Confirm branch `work/2026-11-29-remap-sync`.
-2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, and `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`.
-3. Resume at **Active priority A, step 1** unless the user supplies new Ghidra geometry evidence or a calibration capture set.
+2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`, and `analysis/v19.txt`.
+3. Resume at **Active priority A, step 2**: trace the mapper success-path transform/output consumer, then prepare measured-target geometry validation.
 4. Append findings to `TECHNICAL_LOG.md` and update this file after each substantial work batch.
 
 
