@@ -1368,3 +1368,10 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - No claim is made that the experimental float-depth conversion is numerically identical to the original Kinect SDK `uint16 >> 3` representation. Validate values/units against real frames and the original consumer before integration.
 - Original binary, source evidence, and Release V1.0 remain untouched.
 
+
+
+### Build automation note
+
+- Added `.github/workflows/adapter-tests.yml` to run the pure CMake/CTest suite on Ubuntu and Windows for pushes to the active `work/**` branches and pull requests targeting `main`.
+- Added `adapter/README.md` with the acquisition flow, build commands, timestamp-threshold caveat, and explicit non-goals.
+- At the time of this log update, GitHub's Actions runs endpoint returned zero runs for the work branch. Therefore CI execution/result is pending and no test pass is claimed.
