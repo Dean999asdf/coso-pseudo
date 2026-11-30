@@ -49,13 +49,13 @@ struct HostArrivalStats {
     }
     void print() const {
         std::cout << "Host pair-arrival intervals (steady_clock): ";
-        if (!has_previous) { std::cout << "no arrivals\\n"; return; }
+        if (!has_previous) { std::cout << "no arrivals\n"; return; }
         const double span_ms = std::chrono::duration<double, std::milli>(last - first).count();
         std::cout << "span=" << span_ms << " ms";
         if (samples) std::cout << ", min/mean/max gap=" << min_gap_ms << " / "
             << gap_sum_ms / static_cast<double>(samples) << " / " << max_gap_ms
             << " ms; samples=" << samples;
-        std::cout << '\\n';
+        std::cout << '\n';
     }
 };
 
@@ -194,7 +194,10 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        // Record host delivery immediately after the paired listener wait.\n        host_arrivals.observe(std::chrono::steady_clock::now());\n\n        const auto depth_it = frames.find(libfreenect2::Frame::Depth);
+        // Record host delivery immediately after the paired listener wait.
+        host_arrivals.observe(std::chrono::steady_clock::now());
+
+        const auto depth_it = frames.find(libfreenect2::Frame::Depth);
         const auto color_it = frames.find(libfreenect2::Frame::Color);
         const libfreenect2::Frame* depth =
             depth_it == frames.end() ? nullptr : depth_it->second;
