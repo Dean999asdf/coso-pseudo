@@ -1,0 +1,44 @@
+# Session handoff — FaceShift Kinect v2 (2026-11-29)
+
+Copy the section **Context to paste into a new chat** below if the current ChatGPT session closes.
+
+## Context to paste into a new chat
+
+We are continuing an existing engineering project in the GitHub repository https://github.com/Dean999asdf/coso-pseudo. Work on branch `work/2026-11-29-remap-sync`. Do not restart the project or repeat completed tests. Work in Spanish. The goal is a native FaceShift sensor plugin for Kinect v2 using libfreenect2 0.2.0, preserving FaceShift's downstream RGB-D processing where compatible. OpenNI2 and Unity are explicitly out of scope.
+
+Preserve the original `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, original binaries, and Release V1.0. Never overwrite those artifacts. Do not claim a FaceShift-loadable plugin exists: the adapter and diagnostic probes are partially implemented, but the Qt plugin ABI bridge, FaceShift enumeration, live frame delivery into FaceShift, and sustained tracking are not verified.
+
+### Existing work and verified evidence
+- Adapter code already exists for frame-pair synchronization, timestamp unwrapping, libfreenect2 capture/frame ownership, FaceShift plane conversion, and paired RGB-D conversion.
+- Four CMake/CTest unit-test targets previously passed (4/4).
+- MSVC compile-only probe against libfreenect2 v0.2.0 headers passed.
+- Physical Kinect v2 capture probe: 600 complete Color+Depth pairs, status 0, no incomplete maps/timeouts. Device serial recorded in prior session: `007406443747`.
+- Raw depth is 512x424 Float millimetres; raw color is 1920x1080 BGRX/RGBX.
+- Physical libfreenect2 Registration probe: 120/120 pairs processed with factory IR/depth and color camera parameters; undistorted depth and registered color outputs are 512x424.
+- The capture and Registration probes do not establish FaceShift geometry equivalence or plugin integration.
+- Adapter conversion currently mirrors each plane horizontally, converts depth to float mm and color to RGB24, and preserves the two planes' independent dimensions. Do not add another mirror without proof.
+- The original MSKinectSensorPlugin is a Kinect v1 implementation. `FUN_18050fb20` maps depth pixel coordinates to color pixel coordinates through a device/interface virtual call at byte offset +0x60. Its exact target/prototype is still unresolved. The observed depth*8 argument is consistent with reconstructing packed Kinect v1 NUI depth, but that is an interpretation, not a Kinect v2 conversion rule.
+- Original `FUN_180510d40` builds `fs::RGBDFrame` and calls generic FaceShift processing. `FUN_18051a3a0` requires a valid depth pointer when depth processing is enabled.
+- `BilinearMapEntry` is an 8-byte layout model (source x/y plus four weights), not a complete projection algorithm.
+
+### Immediate next task
+Resume at geometry validation, not from scratch:
+1. Recover the exact target address, vtable slot, calling convention, and full argument contract for the original +0x60 call in `FUN_18050fb20`.
+2. Recover original mapping output dimensions and coordinate conventions (pixel centers, mirroring/rotation, clipping, invalid-depth handling).
+3. Create a repeatable checkerboard or planar-target capture set at a measured distance and several image positions. Save raw color/depth, Registration output, camera parameters, timestamps and measured target corners.
+4. Compare the original depth-to-color mapping direction with libfreenect2 Registration's color-on-depth-grid output using reprojection measurements. Do not assume they are interchangeable.
+5. Do not resize planes arbitrarily to force 512x424, 1920x1080 or 640x480 to match.
+6. After geometry is validated, continue the Qt 4.8.6 x64/MSVC FaceShift plugin ABI (factory exports, SensorPlugin / SensorPluginInterface methods and vtables), then device enumeration, stream delivery and tracking tests.
+
+### Recordkeeping and progress
+Always update `TECHNICAL_LOG.md` with evidence, confidence, unresolved questions and the next falsification test. Keep `NEXT_STEPS.md` as the authoritative task list and update `PROGRESS.md` only for real milestone changes. Commit each substantial checkpoint to this branch. Current rough engineering estimate is ~62%, provisional; do not present it as a measured metric. The plugin ABI/load/integration/tracking milestones remain unverified.
+
+### Current documentation checkpoint
+- `TECHNICAL_LOG.md`: latest geometry/source audit appended.
+- `NEXT_STEPS.md`: reconciled ordered task list; older contradictory immediate tasks removed from the active list.
+- `PROGRESS.md`: corrected to reflect existing adapter implementation and hardware probes.
+- `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: detailed geometry checkpoint.
+- Latest documentation commits: TECHNICAL_LOG `f096d0cb71ed6d03c149a58bad64cb3b2699ee0b`; NEXT_STEPS `c054e72bcabc9f1776663374f985d1c838fd0026`; PROGRESS `aaf251e9b639118000decb058cddb998cecb6ab7`.
+- This documentation batch did not modify adapter source, compile code, or run hardware tests.
+
+At the beginning of the new session, inspect the current branch and read `SESSION_HANDOFF_2026-11-29.md`, `NEXT_STEPS.md`, `PROGRESS.md`, and `TECHNICAL_LOG.md`. Continue from the immediate next task above. Do not ask the user to repeat known project context.
