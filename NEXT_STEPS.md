@@ -754,3 +754,9 @@ No additional Ghidra export is currently requested. Investigate a specific binar
 
 - Completed: SDK-independent CMake/CTest suite passed on Windows and Ubuntu in GitHub Actions run `46328729785`.
 - Next: compile the optional capture probe against the actual installed libfreenect2 v0.2.0 headers, then perform a real Kinect acquisition test. No new Ghidra output is requested.
+
+
+### Reverse-engineering closure note — 2026-11-29
+
+- Resolved by dataflow: `FUN_18050f2e0` is the color callback and `FUN_18050f3e0` is the depth callback. Do not request another Ghidra export just to answer this.
+- The remaining unknowns are now implementation-validation issues: original timestamp threshold conversion, calibration/registration behavior, and FaceShift ABI. Continue from the adapter code and tests rather than generating more numbered exporters.
