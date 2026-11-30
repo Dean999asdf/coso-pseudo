@@ -1718,3 +1718,10 @@ On successful HRESULT:
 
 ### Status
 Method identity, vtable offset, register arguments, stack arguments, output pointer destinations, selector roles and visible horizontal X convention are now recovered from actual Listing. Remaining geometry work: identify runtime-selected resolutions, finish tracing the post-call transform/output consumer and validate libfreenect2 geometry with measured targets. No adapter code or runtime behavior changed.
+
+
+## 2026-11-29 — V19 evidence snapshot and V20 transform exporter
+
+- Copied the exact `analysis/v19.txt` Listing snapshot from `main` into this work branch so the ABI evidence is available without merging the heavily diverged branches. Snapshot content SHA: `77aafe61ab0eb180c8c05454632c804a2786aec0`.
+- Added `analysis/ExportKinectMapperTransformV20.java`. It is a focused Ghidra exporter for the mapper success path, matrix/vector transform helpers, downstream output functions, generic RGB-D consumer, the three camera-remap builder chain, xrefs, and raw bytes for the unresolved global constants.
+- V20 has been committed but has **not** been run in Ghidra. Its output is expected at `analysis/v20.txt` after the user runs it and saves the script output. No compilation, CTest, hardware test or adapter behavior change was performed in this batch.
