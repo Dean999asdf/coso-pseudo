@@ -645,3 +645,19 @@ Se localizó la primera clase concreta de accessor relevante: fs::RAMAccessor<Im
 
 ### Próximo objetivo V41
 Exportar explícitamente FUN_1805243d0; volcar memoria alrededor de 0x1805cf1a8 (vtable RAMAccessor IR) y sus slots, incluyendo referencias a funciones; inspeccionar implementaciones de +0x08, +0x10 y +0x20. Localizar vtables equivalentes para RAMAccessor<Image<unsigned_char,3>> y RAMAccessor<Image<float,1>>, y comprobar si los tres getters devuelven descriptor con layout común. Rastrear todos los callsites de FUN_18052a9c0 para separar accessor construido localmente de accessor que llega desde FrameCombiner.
+
+
+## V41 — IR accessor vtable dump attempt (2026-11-30)
+
+- Output: `analysis/v41` (Ghidra export; 340,593 characters).
+- V41 reconfirmed the concrete IR storage wrapper path:
+  - `FUN_180528230` allocates a shared control block whose managed object begins at `+0x10`, then calls `FUN_1805286d0`.
+  - `FUN_1805286d0` writes `fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>::vftable` at `0x1805cf1a8`, and retains shared ownership of the underlying image.
+  - Important distinction: `0x1805cf228` is the shared-control-block vtable, not the RAMAccessor object's vtable.
+  - `FUN_18052a9c0` remains the IR wrapper's shared-accessor create/update path; `FUN_180529030` still dispatches descriptor retrieval through virtual slot `+0x08`.
+- `IRGBDFrame` vtable at `0x1805cb3b0` is abstract: destructor thunk followed by `_purecall` entries. `RGBDFrame` concrete vtable at `0x1805ce728` has distinct methods for Depth/RGB/IR wrappers. This confirms the frame interface is not the IR source accessor.
+- `FUN_180524440` constructs concrete `RGBDFrame`, installs vtable `0x1805ce728`, initializes base fields, allocates a 0x248-byte state block and calls `FUN_1805243d0`. V41 did not include the body of `FUN_1805243d0` in its final output, so its state initialization remains unresolved.
+- **V41 limitation:** the output contains only the first three memory dumps (`0x1805cb3b0`, `0x1805ce728`, `0x1805ce700`). The later requested dumps around `0x1805cf1a8` / `0x1805cf020` are absent, so V41 did not actually enumerate the RAMAccessor vtable entries. The direct vtable address is established by constructor code, but virtual slot `+0x08` implementation remains unverified.
+- The IR remapper `FUN_1805271d0` continues to read two separate groups of uint16 samples, apply separate bilinear weight groups, sum and shift right 7 into byte output. Source descriptor semantics and physical plane identity remain unknown.
+- No claim of FaceShift host loading, live frame delivery, or tracking is supported by this static analysis.
+- Next: V42 will make memory/reference dumping exception-safe, dump the exact RAMAccessor vtable and surrounding candidate vtables, trace xrefs to `0x1805cf1a8`, and explicitly export `FUN_1805243d0` plus the concrete accessor constructor/virtual methods if discoverable.
