@@ -276,3 +276,32 @@ This is a stronger structural model, but the concrete implementation of the virt
 V29 should inspect only the remaining descriptor/object chain: `FUN_180525180` (caller/factory path), `FUN_180528bf0` (empty/reset path), `FUN_180527eb0` (accessor conversion), `FUN_180524bf0` (shared ownership construction), and `FUN_1805286d0` (RAMAccessor construction). If those do not expose the source virtual implementation, follow the concrete object's vtable from its allocation site rather than exporting more unrelated functions.
 
 No physical stream identity, sample units, FaceShift ABI/load/enumeration, frame delivery, or end-to-end tracking milestone is established by V28.
+
+
+
+## 13. V29 follow-up: shared middle-path object lifecycle (2026-11-30)
+
+Source: `analysis/29.txt`, exported with all six requested functions and final `V29 COMPLETE`.
+
+### Confirmed by V29
+
+- `FUN_180529030` locks the middle wrapper's mutex at `+0x80`, reads its shared object pointer at `+0x70`, and calls that object's virtual method at vtable byte offset `+0x08` to fill a two-word output descriptor. If the object pointer is null, both descriptor words are cleared. The concrete vtable implementation is still not identified.
+- `FUN_180528bf0` is the synchronized reset/destruction path for the same shared-object fields: under mutex `+0x80`, it clears `+0x78` and `+0x70`, then releases the previous shared object through its reference-count control block.
+- `FUN_180527eb0` allocates a shared control block whose managed object type is explicitly `fs::two_d::Image<unsigned_char,1>`, initializes that image through `FUN_1805285f0`, and installs the pointer/control-block pair into a two-word shared owner via `FUN_180524bf0`.
+- `FUN_1805286d0` constructs `fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>` and retains the shared owner. This confirms the installed destination accessor type is a one-channel unsigned 8-bit RAM image.
+- `FUN_180524bf0` is generic two-word shared ownership assignment with reference-count release of the prior owner; it does not interpret image pixels or the descriptor.
+- `FUN_180525180` copies the containing state, including separate subobjects at offsets `+0x60`, `+0xe8`, and `+0x170`, using distinct copy helpers. It is a state-copy routine, not the missing source descriptor implementation.
+
+### Updated middle-path lifecycle model
+
+`middle wrapper (+0x170)` → mutex-protected shared accessor/object (`+0x70`, mutex `+0x80`) → virtual descriptor getter (`vtable + 0x08`) → descriptor-driven two-uint16 sampling and bilinear remap → one-channel uint8 image → RAMAccessor/shared-owner installation.
+
+The lifecycle/reset and output-accessor type are now clearer. The missing link is still the **concrete source accessor class** behind the virtual getter. The V29 `FUN_1805286d0` RAMAccessor vtable is the destination accessor template and must not be misidentified as the source object's vtable.
+
+### Stream identity remains unresolved
+
+The input samples are still not semantically identified. The middle resampler's two uint16 reads per mapped location and the descriptor's offset/stride fields remain unexplained. IR/intensity is still a hypothesis only. No physical stream identity, sample units/range, FaceShift ABI/load/enumeration, frame delivery, or tracking milestone is established by V29.
+
+### Focused next step
+
+V30 should follow the generic accessor factories and constructors referenced by V29 (`FUN_180528020`, `FUN_180528190`, `FUN_1805280c0`, `FUN_180527f50`, `FUN_180528310`, `FUN_1805283f0`, `FUN_180528760`, `FUN_1805287f0`) and the middle wrapper's install/update helpers (`FUN_18052a9c0`, `FUN_180525010`). The goal is to find the concrete source class/vtable or determine that the source object is created outside this wrapper. Keep this extraction narrow; do not export unrelated functions.
