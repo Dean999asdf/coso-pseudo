@@ -37,7 +37,8 @@ Always update `TECHNICAL_LOG.md` with evidence, confidence, unresolved questions
 - `PROGRESS.md`: updated with the V19 ABI and startup-calibration milestone; ~62% remains a provisional planning estimate, not a measured metric.
 - `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: geometry and calibration distinction documented.
 - `analysis/v19.txt`: exact V19 x64 Listing snapshot copied from main into this work branch.
-- `analysis/ExportKinectMapperTransformV20.java`: expanded Ghidra exporter; committed but not yet run.
+- `analysis/ExportKinectMapperTransformV20.java` and `analysis/v20.txt`: V20 exporter executed and normal RGB-D plane construction recovered.
+- `analysis/ExportFaceShiftFrameConsumerV21.java`: focused decompiler/xref exporter; committed, awaiting execution.
 - This work batch changed documentation and added analysis evidence/scripts only. No adapter behavior changed; no build, CTest, Ghidra execution or hardware test was run.
 
 At the beginning of the next session, inspect branch `work/2026-11-29-remap-sync`, read `NEXT_STEPS.md`, `PROGRESS.md`, `TECHNICAL_LOG.md`, the geometry bridge, `analysis/v19.txt` and the current V20 exporter. Continue by running V20; do not ask the user to repeat known context.
@@ -95,3 +96,8 @@ V20 exporter scope now also includes `FUN_18050f000`, `SensorCalibration` setup/
 ### V20 result — normal RGB-D plane construction
 
 V20 has been run and `analysis/v20.txt` is committed. The Listing for `FUN_180510d40` shows the normal path converts Kinect v1 packed uint16 depth via `>>3` to float, converts four-byte color to RGB24 by reversing B/R channel order and dropping byte 3, mirrors both planes horizontally, preserves their separate stream dimensions, installs them, and calls `FUN_18051a3a0`. Do not port the legacy depth shift to Kinect v2 Float-mm data. The generic consumer/lens-remap use remains unresolved; V20's saved output is incomplete for the large consumer bodies, so next create a narrow V21 export for consumer functions and xrefs to calibration/remap storage.
+
+
+### V21 follow-up prepared
+
+New script: `analysis/ExportFaceShiftFrameConsumerV21.java` (commit `d29886e478c5916057905474c9ca571d74719638`). Run it in Ghidra against `fs-1_MSKinectSensorPlugin.dll`, save the full output as `analysis/v21.txt`, and push it to the work branch. It decompiles `FUN_18051a3a0`, calibration parameter helpers and the lens-remap builder/projection functions, exports xrefs and dumps a focused Listing for the frame consumer. Goal: prove whether calibration/lens-remap state is used downstream of the independent raw-plane conversion.
