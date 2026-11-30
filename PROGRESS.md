@@ -611,3 +611,12 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - Cross-checked the adapter's API calls against upstream libfreenect2 v0.2.0 source commit `83f88b4`: the listener/device methods and frame fields used by the adapter exist in that release. The v0.2.0 header describes timestamp ticks as roughly or exactly 0.1 ms.
 - This is source-level API verification, not proof that the user's installed SDK headers compile. The PowerShell probe is the next actual compile gate.
 - No hardware, registration, FaceShift ABI, or plugin-load milestone is claimed. `main` and Release V1.0 remain untouched.
+
+## 2026-11-29 — User Windows SDK compile and unit-test validation
+
+- User successfully ran `adapter/validate-libfreenect2.ps1` from the cloned work branch against `C:\KinectDev\libfreenect2`.
+- The probe detected public headers at `include` and generated config headers under the SDK `build` root, then compiled `Libfreenect2Capture.hpp` with Visual Studio 18 / MSVC 19.51.
+- User built all four adapter test executables and CTest reported **4/4 passed**: frame-pair synchronizer, timestamp unwrapper, FaceShift plane converter, and paired RGB-D planes.
+- User inventory confirms `freenect2.lib` at `build\lib\Release`, and runtime DLLs including `freenect2.dll`, `libusb-1.0.dll`, and `turbojpeg.dll` at `build\bin\Release`.
+- Added an optional linked hardware probe target and source. It uses libfreenect2's direct Color+Depth listener rather than the experimental synchronizer, so it can measure raw pair timestamp deltas without guessing the FaceShift threshold.
+- **Not yet verified:** linked executable build, Kinect enumeration/open, live frames, registration, or FaceShift plugin loading. The four passing tests and SDK header compile are not hardware validation.
