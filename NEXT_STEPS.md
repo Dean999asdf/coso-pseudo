@@ -736,3 +736,15 @@ New evidence from `coso.pseudo.part-047`:
 - The constructor alone does not reveal where `FUN_180506250` is registered or invoked. `FUN_1804fee90` is a shared-object construction helper; its own presence is not proof of scheduler registration. Textual xref scans across parts 045–052 still show no external callsite for `FUN_180506250` or `FUN_180506be0`.
 
 Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initialization/destruction path to find where the driver shared pointer is stored and how its callbacks are connected. Preserve the raw function names and offsets until the vtable contents/call targets are recovered. Project estimate remains **~55%**; no native backend or ABI bridge has been implemented.
+## 2026-11-29 — Current implementation tasks (supersedes the older Ghidra-first task lists below)
+
+1. Configure and run the new pure C++ tests from `adapter/` with CMake/CTest. Fix compile/test failures before adding more code.
+2. Compile the optional capture-header probe against the user's installed libfreenect2 v0.2.0 headers. This is compile validation only; no Kinect is required for that step.
+3. On the existing working Kinect setup, run the capture session and record the actual Color/Depth formats, dimensions, status, timestamp deltas, and frame rate. Choose the strict pairing threshold only after measuring/confirming the original threshold and timestamp units.
+4. Implement calibrated depth/color registration/remapping as a separate stage. Do not resize 512x424 depth or 1920x1080 color with an arbitrary nearest-neighbor resize; libfreenect2 v0.2.0 exposes factory camera parameters and a Registration API, but compatibility with FaceShift's internal calibration contract must be validated.
+5. Only after acquisition and geometry are validated, resume the FaceShift plugin ABI work (Qt 4.8.6 loader, SensorPlugin/SensorPluginInterface vtables, sensor enumeration and lifecycle). The acquisition header is not itself a loadable FaceShift plugin.
+
+No additional Ghidra export is currently requested. Investigate a specific binary detail only if one of the implementation tests or runtime observations blocks the next step.
+
+---
+
