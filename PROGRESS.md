@@ -620,3 +620,15 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - User inventory confirms `freenect2.lib` at `build\lib\Release`, and runtime DLLs including `freenect2.dll`, `libusb-1.0.dll`, and `turbojpeg.dll` at `build\bin\Release`.
 - Added an optional linked hardware probe target and source. It uses libfreenect2's direct Color+Depth listener rather than the experimental synchronizer, so it can measure raw pair timestamp deltas without guessing the FaceShift threshold.
 - **Not yet verified:** linked executable build, Kinect enumeration/open, live frames, registration, or FaceShift plugin loading. The four passing tests and SDK header compile are not hardware validation.
+
+
+## 2026-11-29 — Sustained Kinect v2 capture verified
+
+- User ran the linked `libfreenect2_device_probe` against physical Kinect v2 serial `007406443747` for 600 paired maps.
+- Device open/start/stop/close succeeded. All 600 maps contained Color+Depth; both statuses were 0; 0 incomplete maps; 0 listener timeouts.
+- Runtime formats: Depth 512x424 Float (4 Bpp); Color 1920x1080 BGRX (4 Bpp).
+- Elapsed 40.616 s; probe-consumed rate 14.77 pairs/s. Color-vs-depth timestamp delta min/mean/max 179/179.67/180 ticks (~17.9–18.0 ms).
+- Startup log contained an RGB packet-size/sequence warning and two depth packet-loss notices; no later parser warnings were shown. Do not claim lossless transport.
+- Cadence caveat: displayed per-pair timestamps advance about 533–534 ticks (~53 ms), which does not match the wall-clock consumed rate. Probe telemetry needs consecutive-frame timestamp-gap statistics before inferring sensor cadence or skipped frames.
+- New report: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
+- Milestone is sustained live acquisition only. Registration, FaceShift calibration compatibility, plugin ABI/load, and tracking remain unverified.
