@@ -90,3 +90,8 @@ Input point floats are rounded sign-aware: third float→depth X, second→depth
 
 
 V20 exporter scope now also includes `FUN_18050f000`, `SensorCalibration` setup/solver helpers, depth/color `Image<T,C>` construction and plane installation, and `FrameCombiner` queue functions. Run the updated script version from the work branch, not an older local copy.
+
+
+### V20 result — normal RGB-D plane construction
+
+V20 has been run and `analysis/v20.txt` is committed. The Listing for `FUN_180510d40` shows the normal path converts Kinect v1 packed uint16 depth via `>>3` to float, converts four-byte color to RGB24 by reversing B/R channel order and dropping byte 3, mirrors both planes horizontally, preserves their separate stream dimensions, installs them, and calls `FUN_18051a3a0`. Do not port the legacy depth shift to Kinect v2 Float-mm data. The generic consumer/lens-remap use remains unresolved; V20's saved output is incomplete for the large consumer bodies, so next create a narrow V21 export for consumer functions and xrefs to calibration/remap storage.
