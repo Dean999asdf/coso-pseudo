@@ -28,10 +28,9 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 3. Use V20 to trace the full success-path transform/output consumer. Confirm pixel-center convention, later clipping, invalid-depth behavior and final coordinate dimensions. The visible stage mirrors depth X and returned color X with width-1-X, while Y is not inverted at that immediate stage.
 4. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
 5. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
-3. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
-4. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
-5. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
-6. Keep Registration optional/separate until validated. Preserve the existing raw acquisition path.
+6. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
+7. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
+8. Keep Registration optional/separate until validated. Preserve the existing raw acquisition path.
 
 ## Active priority B — strengthen capture telemetry
 
