@@ -338,3 +338,28 @@ The middle source object behind `+0x70) still has no concrete class/vtable ident
 V31 should inspect the immediate caller/factory functions exposed by V30 xrefs: `FUN_1805295d0`, `FUN_1805299a0`, `FUN_1805296e0`, `FUN_180529a20`, `FUN_180528c90`, `FUN_180528d90`, `FUN_18052ab60`, and `FUN_18052ad00`. The goal is to determine which wrapper states create the RGB/depth accessors and whether the middle source object is initialized in a neighboring constructor or arrives from an external sensor interface. Keep this focused; no broad export.
 
 No physical stream identity, sample units/range, ABI/load/enumeration/frame-delivery, or end-to-end tracking milestone is established by V30.
+
+
+## 14. V30 — accessor factories and wrapper construction (2026-11-30)
+
+Source: `analysis/v30` (blob `149b2f49f08d63f1a26368f6a8ff32845974bb89`).
+
+- `FUN_180528020` allocates a shared-owned `fs::two_d::Image<unsigned_char,3>`; `FUN_180527f50` allocates the same 3-channel byte image with explicit dimensions and pooled storage.
+- `FUN_180528190` and `FUN_1805280c0` allocate `fs::two_d::Image<float,1>`; the latter initializes width/height storage through `FUN_18050f910`.
+- `FUN_180528310` / `FUN_180528760` create/copy the RGB `RAMAccessor<Image<unsigned_char,3>>`; `FUN_1805283f0` / `FUN_1805287f0` do the same for `RAMAccessor<Image<float,1>>`.
+- `FUN_18052a9c0` is the update/install path for the middle wrapper's `+0x70` shared accessor, but V30 did not identify the concrete input accessor class or virtual descriptor getter.
+- V30 therefore identifies image/accessor template families and confirms RGB/depth-style destination types; it does not identify the physical source behind the middle path.
+
+## 15. V31 — RGB/depth producers and middle path remain distinct (2026-11-30)
+
+Source: `analysis/v31` (blob `8422e2b1ee2e5bd1cb5272aa01074feed3c2530c`).
+
+- `FUN_1805295d0` and `FUN_1805299a0` populate a 3-channel unsigned-byte image from an input pointer. With `param_5 == 3`, the path copies contiguous RGB-sized rows; otherwise it steps source elements by `param_5` and writes 3 bytes per output pixel. It then updates the RGB wrapper through `FUN_18052ab60`.
+- `FUN_1805296e0` and `FUN_180529a20` populate a single-channel float image, either contiguous float data or strided float samples, and update the float/depth wrapper through `FUN_18052ad00`.
+- `FUN_180528c90` and `FUN_180528d90` rebuild/copy the middle and RGB wrapper accessors from their current shared objects. The middle rebuild uses `FUN_180529030` → `FUN_180527eb0` → `FUN_18052a9c0`; RGB uses `FUN_1805290c0` → `FUN_180528020` → `FUN_18052ab60`.
+- `FUN_18052ab60` installs a `RAMAccessor<Image<unsigned_char,3>>`; `FUN_18052ad00` installs a `RAMAccessor<Image<float,1>>`. These are independent typed paths.
+- This strengthens RGB and float-depth path identification and confirms they have explicit producers. It does not prove that the middle 2xuint16 descriptor is IR, nor identify its concrete accessor class/vtable implementation. The middle input still appears to enter through a distinct shared-object interface.
+
+## 16. Current boundary after V31
+
+The reverse-engineered frame conversion/accessor model is substantially clearer, but no V30/V31 evidence establishes FaceShift plugin ABI compatibility, host loading/enumeration, frame delivery into FaceShift, or end-to-end tracking. Do not count these reverse-engineering findings as runtime integration tests. Preserve the provisional IR/intensity label for the middle path.
