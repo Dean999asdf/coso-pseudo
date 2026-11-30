@@ -34,10 +34,9 @@ public class ExportFaceShiftIRProducerV39 extends GhidraScript {
                 catch (Exception ex) { line.append("?? "); }
             }
             p(line.toString());
-            ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesFrom(at);
-            int n = 0;
-            while (refs.hasNext() && n++ < 8) {
-                Reference r = refs.next();
+            Reference[] refs = currentProgram.getReferenceManager().getReferencesFrom(at);
+            for (int n = 0; n < refs.length && n < 8; n++) {
+                Reference r = refs[n];
                 Function target = currentProgram.getFunctionManager().getFunctionContaining(r.getToAddress());
                 p("  REF " + r.getReferenceType() + " -> " + r.getToAddress()
                     + (target == null ? "" : " (" + target.getName() + ")"));
