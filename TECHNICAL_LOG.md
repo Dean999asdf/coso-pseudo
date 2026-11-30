@@ -1523,3 +1523,14 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - Do not adjust synchronization thresholds or claim sensor frame loss from these statistics alone.
 
 Detailed human-readable report: reports/2026-11-29-kinect-v2-timestamp-gaps.md.
+
+
+## 2026-11-29 — Host-arrival timing instrumentation
+
+**Source:** `adapter/tests/Libfreenect2DeviceProbe.cpp`, `HostArrivalStats` and the successful `SyncMultiFrameListener::waitForNewFrame` path.
+
+- Added a `steady_clock` timestamp immediately after each successful paired listener wait. This is deliberately captured before frame lookup, validation, printing, or `listener.release`, so it approximates the time at which the paired map becomes available to this consumer.
+- Added host arrival span and min/mean/max pair inter-arrival reporting. Existing Color and Depth device timestamp histograms and within-pair delta remain independent and unchanged.
+- **Confidence:** source-level instrumentation is present. **Not yet confirmed:** Windows compilation, runtime values, and whether the prior 8.7-second difference is due to listener delivery, processing, or timestamp semantics.
+- **Measurement boundary:** host arrival is not USB packet arrival or sensor exposure time. It also cannot by itself reveal how many frames were queued or dropped internally.
+- **Next falsification step:** compile the target and run 600 pairs. Compare host arrival span/rate with the device timestamp span and the prior 40.706-second wall-clock duration. Preserve parser warnings; do not infer exact frame loss from the current telemetry.
