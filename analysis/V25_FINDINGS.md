@@ -451,3 +451,43 @@ V33 initial Ghidra API load failure and correction are documented in section 21.
 - V34 focuses on the actual plugin vtable storage near `0x1805c9b70` and `0x1805c9bd0`, plus IR setting/registration functions (`FUN_1805137e0`, `FUN_180513920`, `FUN_180516ee0`), middle consumer/dispatcher (`FUN_180515030`, `FUN_18051a3a0`, `FUN_180522f80`), and relevant stream construction/registration helpers.
 - It also revisits relevant metadata/data regions and writes directly to a user-selected output file.
 - Script is committed but not yet executed. Expected output path: `analysis/v34`.
+
+
+## 24. V34 — identificación directa de la ruta IR y correspondencia de ajustes (2026-11-30)
+
+Resultado analizado desde `analysis/v34` (blob SHA `0f4441ee116867d132a9272efe6d7c3ee0f34c37`; export V34 START/COMPLETE, 100 funciones volcadas).
+
+### Hallazgo principal: middle path = IR
+
+V34 permite cerrar la identificación que V26–V33 habían dejado provisional:
+
+- `FUN_180516ee0` registra explícitamente cuatro streams: `Stream frames`, `Stream RGB`, `Stream Depth` y `Stream IR`.
+- En el mismo constructor, `IR scale` se crea con callback `FUN_180515b30` y selector/índice `4`; `Undistort IR` se crea con callback `FUN_180515bc0` y selector/índice `4` (a través de `FUN_180514780`). Los ajustes RGB y Depth usan índices `1` y `2`, respectivamente.
+- `FUN_18051a3a0` despacha la ruta RGB cuando el gate virtual `+0x48` está activo y llama `FUN_180514de0`, usando CameraParameters en `+0x90` y flag en `+0x150`.
+- El mismo dispatcher despacha la ruta intermedia cuando el gate virtual `+0xf0` está activo; llama `FUN_180515030`, pasando CameraParameters desde `+0x110` y flag desde `+0x190` (expresado en el decompilado como `param_1 + 400`).
+- La ruta Depth se despacha por gate `+0x08` hacia `FUN_180515280`, con CameraParameters en `+0xd0` y flag en `+0x170`.
+- La asociación de `+0xf0` / `+0x110` / `+0x190` con la tercera familia de parámetros coincide con el tercer ajuste `Undistort IR` (índice 4) y con el tercer ajuste de escala `IR scale` (índice 4). En conjunto, esto vincula directamente la ruta `FUN_180515030` con IR; deja de ser solo una inferencia por formato de píxel.
+
+### Qué significa para el pipeline IR
+
+La cadena IR confirmada queda así:
+
+1. El plugin original expone IR como stream propio.
+2. El dispatcher reconoce disponibilidad mediante el gate virtual `+0xf0`.
+3. Obtiene el subobjeto de imagen asociado mediante `FUN_180524120`.
+4. `FUN_180515030` solicita el descriptor de fuente con `FUN_180529030` y ejecuta `FUN_1805271d0` para remapear la fuente a una imagen destino `fs::two_d::Image<unsigned_char,1>`.
+5. El remapeo lee dos muestras uint16 por posición, aplica dos grupos independientes de pesos bilineales (normalización 128) y produce un byte de salida. El layout exacto del descriptor y el significado físico de sus dos muestras todavía requieren confirmación; no simplificarlo a un único plano uint16.
+6. El resultado se instala mediante `FUN_180525a60` en el accessor de imagen monocanal.
+
+### Estado de certeza actualizado
+
+- RGB/color: confirmado por constructor, gate `+0x48`, parámetros `+0x90` y consumer `FUN_180514de0`.
+- Depth: confirmado por constructor, gate `+0x08`, parámetros `+0xd0` y consumer `FUN_180515280`.
+- IR: confirmado por constructor y asociación coherente del gate `+0xf0`, parámetros `+0x110`, flag `+0x190`, ajuste `IR scale` e `Undistort IR` con índice 4, y consumer `FUN_180515030`.
+- Sigue sin resolverse: clase concreta del accessor fuente IR, implementación de su vtable getter `+0x08`, semántica completa del descriptor de dos palabras, origen/offset de sus dos muestras uint16 y equivalencia de la calibración con Kinect v2.
+
+### Nota sobre el alcance de V34
+
+Las regiones propuestas como posibles vtables cerca de `0x180661480` y direcciones relacionadas son entradas `_IMAGE_RUNTIME_FUNCTION_ENTRY` de la tabla de funciones PE, no vtables C++ útiles. No deben reutilizarse como evidencia de identidad de accessor. El resto del dump aporta constructores de settings, wrappers de interfaz y funciones de sincronización, pero no resuelve por sí solo el descriptor fuente IR.
+
+**Próxima investigación recomendada:** rastrear el productor concreto que instala el shared accessor fuente de IR y la implementación de su virtual `+0x08`; seguir los xrefs del gate `+0xf0` y del subobjeto `+0x170`, evitando volver a exportar los consumers ya entendidos.
