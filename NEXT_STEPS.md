@@ -838,3 +838,24 @@ cmake --build .\adapter\build-libfreenect2-sdk --config Release --target libfree
 Send the complete output. Compare Color and Depth gap histograms separately with the 600-pair run's wall-clock rate (14.77 pairs/s) and the earlier sampled ~533–534 tick timestamp advances. Do not infer exact sensor cadence or packet loss from a single gap value; look for stable modes/multiples and retain the parser warnings in the record.
 
 After this hardware check, the main engineering task remains calibration/coordinate comparison between the original FaceShift geometry path (FUN_18050fb20) and libfreenect2 factory registration. No further numbered Ghidra export is currently needed.
+
+
+## 2026-11-29 — Timestamp-gap test passed; next isolate host delivery timing
+
+The user successfully compiled and ran the updated device probe for 600 pairs. Results are recorded in PROGRESS.md, TECHNICAL_LOG.md, and reports/2026-11-29-kinect-v2-timestamp-gaps.md.
+
+### Immediate engineering task
+1. Extend the probe to record steady-clock host arrival time immediately after each successful waitForNewFrame, separately from device timestamps.
+2. Report host inter-arrival min/mean/max and total host span for the same 600 pairs. Compare with device timestamp span (~32.0 s) and wall-clock capture duration (40.706 s).
+3. Preserve the independent Color/Depth device timestamp-gap histograms and within-pair skew.
+4. If useful, perform a controlled consumer-speed test later; do not add arbitrary sleeps to the primary measurement until a baseline host-arrival measurement is captured.
+5. Do not infer native Kinect sensor cadence, exact dropped-frame count, or queue latency from the current data alone. One 1067-tick interval is roughly double the common 533/534-tick interval; location/cause unknown.
+6. After timing behavior is better characterized, resume the FaceShift geometry/calibration comparison (especially FUN_18050fb20 vs libfreenect2 factory registration). No additional numbered Ghidra dump is currently requested.
+
+### Current verified milestones
+- SDK-independent tests: 4/4 passed.
+- libfreenect2 SDK compile/link and physical Kinect open/start/stop/close: passed.
+- 600-pair capture: 600 valid, zero bad-status, incomplete maps, or listener timeouts; parser RGB mismatch warning at startup.
+- 120-pair factory Registration run: 120 processed, zero listener timeouts, populated 512x424 registered output; calibration compatibility remains unproven.
+- Updated 600-pair timing probe: exact per-stream gap histograms recorded; host-arrival telemetry is the next instrumentation task.
+- No FaceShift-loadable plugin, plugin ABI bridge, in-FaceShift device enumeration, or facial tracking is verified.
