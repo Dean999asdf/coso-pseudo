@@ -138,7 +138,11 @@ public class ExportFaceShiftIRProducerV44 extends GhidraScript {
                 0x180522d40L, 0x18052cf90L, 0x18050be20L,
                 0x18052a7a0L, 0x180525bc0L, 0x18052a850L, 0x18052a9b0L,
                 0x18051dab0L, 0x18051c840L, 0x1805248e0L, 0x1805249e0L, 0x1805243d0L, 0x1805285f0L,
-                0x1805247e0L, 0x1805246e0L,\n                0x180528f90L, 0x180528b40L, 0x180528ba0L, 0x18052aea0L, 0x18052a9b0L,\n                0x180528880L, 0x180528b70L, 0x180528ab0L, 0x180528bd0L,\n                0x18052c840L, 0x18052c8a0L, 0x18052c900L, 0x18052c960L,\n                0x18052d040L, 0x18052d140L, 0x18052d1c0L, 0x18052d240L
+                0x1805247e0L, 0x1805246e0L,
+                0x180528f90L, 0x180528b40L, 0x180528ba0L, 0x18052aea0L, 0x18052a9b0L,
+                0x180528880L, 0x180528b70L, 0x180528ab0L, 0x180528bd0L,
+                0x18052c840L, 0x18052c8a0L, 0x18052c900L, 0x18052c960L,
+                0x18052d040L, 0x18052d140L, 0x18052d1c0L, 0x18052d240L
             };
 
             dumpMemory(0x1805cb3b0L, 0x100); // IRGBDFrame vtable
