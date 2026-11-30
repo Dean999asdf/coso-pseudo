@@ -101,3 +101,14 @@ V20 has been run and `analysis/v20.txt` is committed. The Listing for `FUN_18051
 ### V21 follow-up prepared
 
 New script: `analysis/ExportFaceShiftFrameConsumerV21.java` (commit `d29886e478c5916057905474c9ca571d74719638`). Run it in Ghidra against `fs-1_MSKinectSensorPlugin.dll`, save the full output as `analysis/v21.txt`, and push it to the work branch. It decompiles `FUN_18051a3a0`, calibration parameter helpers and the lens-remap builder/projection functions, exports xrefs and dumps a focused Listing for the frame consumer. Goal: prove whether calibration/lens-remap state is used downstream of the independent raw-plane conversion.
+
+
+### V21 result — three lens-remap maps are active in the normal frame path
+
+The user ran and pushed V21 as `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a952d118ddd3eefd2b`). The export shows:
+- `FUN_18051b5b0` builds three per-frame-slot lens-remap maps at offsets `+0x1a0`, `+0x1c0`, `+0x1e0` (slot stride `0x210`), using separate CameraParameters rooted at `+0x90`, `+0xd0`, `+0x110`.
+- Generation path: `FUN_180526a80` → `FUN_180526df0` → `FUN_180526b40`; source coordinates are generated through normalization, distortion and reprojection. The 8-byte bilinear entry stores int16 x/y plus four weights balanced to 128.
+- `FUN_18051a3a0` consumes the maps in three distinct branches: `+0x1a0` → `FUN_180514de0`, `+0x1e0` → `FUN_180515030`, `+0x1c0` → `FUN_180515280`. This confirms remapping is part of normal frame processing.
+- Exact RGB/depth/IR identity, each consumer's pixel operation, and whether startup SensorCalibration modifies these CameraParameters remain unresolved. Do not infer these mappings from the offsets alone.
+
+Next exporter should target the three consumer functions, `FUN_180524f90`, complete `FUN_18051a3a0` decompilation and calibration state accessors. Save as `analysis/V22.txt`. V21 was analysis-only: no adapter edits, compilation, tests or Kinect capture occurred.
