@@ -757,3 +757,7 @@ Output: `analysis/v46` (SHA `c551f4702d09e2c7f2de5ef71f718bdc8fa10334`), complet
 - Corrects V47's literal backslash-n formatting in memory/xref section headers. Static sanity checks on V48: class/file name aligned, V48 markers present, no V47 markers, balanced braces, and the lineage pass is wired into `run()`. This is a source-level check only; V48 has not been compiled or executed in Ghidra.
 - Expected output filename: `analysis/v48`. At the next PC session, run only V48 and save the complete output there; V47 need not be run separately.
 
+
+### V48 static refinement
+- Refinement after reviewing the first consolidated draft: the bounded caller-lineage pass now retains discovered upstream caller functions and merges them into the decompilation queue (after the direct root callers). This makes the three-level lineage useful not only as a name/reference map but also as candidate pseudocode for the sensor-to-frame producer path.
+- The cap remains 180 lineage nodes and 140 decompiled caller functions overall; duplicate functions are suppressed by the existing entry-point set. Static checks after this refinement: class/file name aligned, no stale V47 markers, balanced braces, lineage capture and merge present. No Ghidra execution/compilation claimed.
