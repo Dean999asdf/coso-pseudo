@@ -1623,3 +1623,26 @@ Sources inspected: `coso.pseudo.part-048`, `FUN_18051b5b0` (`0x18051b5b0`), `FUN
 
 ### Next test
 Trace consumers of the three per-slot map buffers and the `FUN_18051a3a0` image-processing path to prove which stream uses each map. Then locate the global constant data and record exact weight scaling/rounding. Keep all three maps distinct from the v1 depth-to-color mapping and from v2 Registration.
+
+
+## 2026-11-29 — Corrected bilinear-weight normalization
+
+Source re-inspected: `coso.pseudo.part-048`, complete pseudocode for `FUN_180526b40` at `0x180526b40`.
+
+### Directly observed behavior
+- Each destination map pixel stores a clamped source top-left coordinate `(x0,y0)` as two signed 16-bit values, followed by four unsigned 8-bit bilinear coefficients.
+- The four coefficients are calculated in this order:
+  - `+4`: `(1-fy) * (1-fx)` (top-left)
+  - `+5`: `(1-fy) * fx` (top-right)
+  - `+6`: `fy * (1-fx)` (bottom-left)
+  - `+7`: `fy * fx` (bottom-right)
+- After initial quantization, the code computes `(wTL - 0x80) + wTR + wBL + wBR`. It increments or decrements non-saturated coefficients until that residual reaches zero. Therefore the intended post-correction invariant is **sum(weights) = 0x80 = 128**, not 255.
+- The earlier 255 statement in this log and geometry notes was incorrect and is superseded by this direct arithmetic evidence.
+
+### Constants and limits
+- The source uses `DAT_1805ce9c0` as the weight scale, `DAT_1805cbb40` as the fractional clamp (also used in camera math), and `DAT_1805cbb30` as the initial quantization offset.
+- Their exact bit patterns/float values are not established by the currently inspected pseudocode. Do not label them 128.0 / 1.0 / 0.5 until the Ghidra data listing confirms those values.
+- The correction loop establishes a target sum of 128 independently of the unresolved scale and offset constants. Saturation edge cases should be tested against the original binary before writing a clone.
+
+### Work performed
+Reverse-engineering and documentation correction only. No adapter behavior changed, no build/test run, and no FaceShift integration claim.
