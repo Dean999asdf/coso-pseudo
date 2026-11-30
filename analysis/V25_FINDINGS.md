@@ -1,0 +1,102 @@
+# V25 findings — FaceShift frame consumers and calibration
+
+Date: 2026-11-29
+Repository branch: `work/2026-11-29-remap-sync`
+Source export: `analysis/v25`
+Source blob SHA: `dfb75fd8370d98b294e8b42f6856a03d48542541`
+Export integrity: verified `V25 START`, all 10 requested function BEGIN/END pairs, and `V25 COMPLETE`. 6,188 lines / 209,193 characters. This is the first complete retained export of this target set; earlier V22–V24 exports were truncated or incomplete.
+
+## 1. Dispatcher now confirms the three map-to-consumer paths
+
+`FUN_18051a3a0` is the dispatcher that selects and invokes the three consumers. It retrieves three distinct stream-like objects and their corresponding CameraParameters/flags:
+
+| Consumer | Stream accessor | CameraParameters scale state | synchronized enable/flag |
+|---|---|---|---|
+| `FUN_180514de0` | `FUN_180524ea0(*param_2)` | `param_1 + 0x90` | `param_1 + 0x150` |
+| `FUN_180515030` | `FUN_180524120(*param_2)` | `param_1 + 0x110` | `param_1 + 0x190` (400 decimal) |
+| `FUN_180515280` | `FUN_180524130(*param_2)` | `param_1 + 0xd0` | `param_1 + 0x170` |
+
+Each path is guarded by a distinct virtual availability check on the input object: vtable byte offsets `+0x48`, `+0xf0`, and `+0x08`, respectively. The dispatcher then obtains the associated stream object, copies it through `FUN_18050b000`, reads the synchronized scale and enable values, and invokes its matching consumer.
+
+This closes the prior gap about whether the three maps/consumers are distinct runtime paths. It does **not** yet justify assigning those paths to RGB, depth, or IR by name. The vtable slots and helper accessors still need semantic identification.
+
+## 2. What the three consumers do
+
+All three consumers share the same broad control flow, with type-specific helpers:
+
+- Check that the relevant stream/helper is available.
+- Apply a scale/resolution adjustment to its CameraParameters using `FUN_1805266c0`.
+- Detect dimension changes or a forced rebuild.
+- Handle a crop/ROI condition through `FUN_180525c60`.
+- Create/update the target image or plane wrapper.
+- Rebuild output storage when dimensions change; otherwise update existing storage.
+- Call a distinct stream-specific processing routine and install/update the result.
+
+Distinct helper families are visible:
+
+- `180514de0`: `FUN_180515650`, `FUN_180527470`, `FUN_1805149f0`, `FUN_180525a80`.
+- `180515030`: `FUN_180515560`, `FUN_1805271d0`, `FUN_180514800`, `FUN_180525a60`.
+- `180515280`: `FUN_180515740`, `FUN_180527650`, `FUN_180514bf0`, `FUN_180524190`.
+
+The consumers are not themselves the lens-map generator: they consume stream data through their own helper pipelines. Exact pixel math and stream identities remain unresolved pending semantic analysis of the helper families.
+
+## 3. Dispatcher frame lifecycle
+
+The dispatcher also:
+- Samples source and host timing through virtual methods and feeds `fs::GlobalClockSynchronizer::add_time_sample`.
+- Reads synchronized boolean states for the three stream paths.
+- Maintains per-frame-slot state using a `0x210` stride.
+- Copies three `fs::CameraParameters<float>` structures from the active frame slot and scales them with the three synchronized scalar states at `+0xd0`, `+0x90`, and `+0x110`.
+- Calls the three consumers conditionally.
+- Runs additional per-frame processing, records state/flags, and advances the slot counter; when it reaches its configured boundary it calls `FUN_18051b190`.
+
+This supports the existing conclusion that the lens-remap maps are part of normal frame processing, not dead calibration metadata. The exact relationship between each consumer and the previously observed map offsets (+0x1a0/+0x1c0/+0x1e0) should still be kept tied to the existing slot analysis, not guessed from function ordering alone.
+
+## 4. Startup calibration path: stronger evidence, but do not overstate it
+
+`FUN_18050fb20` is a substantial calibration/setup routine. The export confirms:
+
+- It is guarded by two state bytes at offsets `+0x6c` and `+0x6d` in the associated state object.
+- It selects image dimensions from two independent resolution selectors. Supported selector values map to 80x60, 320x240, 640x480, and 1280x960.
+- It initializes a `fs::CameraParameters`-like structure, including dimensions, scale terms, focal-length-like values and principal-point-like values.
+- It constructs a set of 2D correspondence samples in a loop and passes the resulting data to `FUN_18050f1f0`.
+- At the end it clears a state byte at offset `+100` in the associated sensor/state object.
+
+`FUN_18050f1f0` wraps the calibration operation: it initializes a calibration object with `FUN_18050b9a0`, supplies the camera-parameter destination through `FUN_180510a60`, configures it through `FUN_180510820`, calls `FUN_180507fd0` with a fixed iteration/parameter set, then calls `FUN_180509910` to transfer/update the result and cleans up.
+
+`FUN_180507fd0` is a substantial numerical optimization routine. It allocates multiple working arrays, repeatedly evaluates a residual/error function through a virtual interface, computes finite-difference-like derivatives, and updates candidate values. It is not merely copying calibration metadata.
+
+Important limitation: this export does not yet prove that the resulting calibration output is copied into all three dispatcher CameraParameters states at `+0x90`, `+0xd0`, and `+0x110`. The dispatcher consumes three independently synchronized parameter states, while the startup routine visibly prepares and passes a particular camera-parameter object into the calibration wrapper. The exact propagation chain remains to be traced.
+
+## 5. Structure-copy and masked parameter update
+
+- `FUN_18050b0a0` constructs/copies a complete `fs::CameraParameters<double>` object: vtable plus fields from offsets +0x08 through +0xb0. This is a fieldwise copy, not a calibration computation.
+- `FUN_180509b40` updates selected CameraParameters fields based on a bitmask. It writes groups of scalar values, 2x2/4-value groups, a 3x3 matrix assembled via `FUN_180530860`/`FUN_1805375e0`/`FUN_18050c590`, and a final three-value group. It is a selective parameter-transfer/update helper; the meaning of every mask bit and source array layout still needs a caller-level mapping.
+- `FUN_1805071b0` constructs a helper from `param_1 + 0x68`, obtains an object via `FUN_1805070a0`, and passes it with another object to `FUN_180523b90`. Its role is ancillary in this export; do not label it as the calibration result path without further xrefs.
+
+## 6. Implications for the Kinect v2 adapter
+
+Confirmed reusable concepts:
+- Keep three logically distinct image/stream processing paths rather than assuming one universal remap.
+- Keep each stream's dimensions and CameraParameters independent.
+- Treat scale/resolution changes as a reason to rebuild output storage and mapping state.
+- Keep frame synchronization and camera-parameter synchronization separate.
+- Do not port Kinect v1 packed-depth bit shifts or Kinect v1 depth-to-color mapping into the Kinect v2 path.
+
+Not yet justified:
+- Assigning the three consumers to RGB/depth/IR by name.
+- Treating FaceShift's three lens maps as a depth-to-color registration map.
+- Assuming libfreenect2 Registration output is a drop-in replacement for any one of these three streams.
+- Claiming the startup calibration result is already wired into all three CameraParameters states.
+- Claiming FaceShift load/enumeration, ABI compatibility, frame delivery, or tracking end-to-end.
+
+## 7. Next work — minimize further Ghidra exports
+
+Do not generate another broad export. Use the V25 source already in GitHub to inspect only the helper functions needed to settle semantic mapping:
+
+1. Compare `FUN_180524ea0`, `FUN_180524120`, `FUN_180524130` and their xrefs to identify the three stream types.
+2. Inspect `FUN_180527470`, `FUN_1805271d0`, `FUN_180527650` and the paired `FUN_1805149f0`, `FUN_180514800`, `FUN_180514bf0` to establish pixel operations and input/output formats.
+3. Trace callers and destinations of `FUN_180509910` plus the state-object layout to determine where startup calibration results propagate.
+4. Only after those mappings, decide which libfreenect2 buffers/Registration outputs feed each FaceShift path.
+
+No additional user upload is required for the analysis already completed. Future extraction should be limited to these unresolved helpers and preferably appended to one consolidated record.
