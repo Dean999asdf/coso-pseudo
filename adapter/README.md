@@ -137,3 +137,23 @@ understood. Treat this probe as a registration execution/baseline test, not
 proof that the result matches FaceShift's camera calibration, coordinate
 system, mirroring, or expected image mode. The original raw planes remain the
 reference inputs; do not replace them with resized images.
+
+
+### Consecutive-frame timestamp telemetry
+
+The live device probe also reports separate consecutive received-frame timestamp
+statistics for Color and Depth: minimum/mean/maximum gap and the 12 most common
+exact gap values. This is distinct from the Color-vs-Depth delta within each
+pair and from the wall-clock pair rate. The counters use unsigned 32-bit
+subtraction so ordinary timestamp wraparound is handled. Gaps are measured
+between consecutive valid frames received by this listener; if the listener
+misses sensor frames, a reported gap can span more than one sensor period.
+
+After pulling a revision that includes this telemetry, rebuild and run (600
+pairs is useful for comparing with the previous sustained-capture test):
+
+```powershell
+cmake --build .\\adapter\\build-libfreenect2-sdk --config Release --target libfreenect2_device_probe
+
+& ".\\adapter\\build-libfreenect2-sdk\\Release\\libfreenect2_device_probe.exe" "007406443747" 600
+```
