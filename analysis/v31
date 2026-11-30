@@ -1,0 +1,1268 @@
+===== V31 START program=fs-1_MSKinectSensorPlugin.dll =====
+OUTPUT_FILE=C:\Users\Daniel xd\Downloads\v31
+NOTE=Immediate accessor factory callers from V30; no broad export.
+
+===== V31 FUNCTION 1805295d0 BEGIN =====
+REQUESTED_ENTRY=1805295d0
+NAME=FUN_1805295d0 ENTRY=1805295d0 BODY=[[1805295d0, 1805296d2]] SIGNATURE=undefined FUN_1805295d0(void)
+--- DECOMPILED C ---
+
+void FUN_1805295d0(longlong param_1,undefined2 *param_2,uint param_3,int param_4,int param_5)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  undefined2 *puVar3;
+  ulonglong uVar4;
+  int iVar5;
+  uint local_res18 [2];
+  int local_res20 [2];
+  int *local_30;
+  longlong *local_28;
+  
+  *(uint *)(param_1 + 8) = param_3;
+  *(int *)(param_1 + 0xc) = param_4;
+  local_res18[0] = param_3;
+  local_res20[0] = param_4;
+  FUN_180527f50(&local_30,local_res18,local_res20,param_4,0xfffffffffffffffe);
+  if (param_5 == 3) {
+    memcpy(*(void **)(local_30 + 2),param_2,(longlong)(local_30[1] * *local_30) * 3);
+  }
+  else {
+    iVar5 = 0;
+    if (0 < param_4) {
+      do {
+        puVar3 = (undefined2 *)((longlong)(*local_30 * iVar5) * 3 + *(longlong *)(local_30 + 2));
+        if (0 < (int)param_3) {
+          uVar4 = (ulonglong)param_3;
+          do {
+            *puVar3 = *param_2;
+            *(undefined1 *)(puVar3 + 1) = *(undefined1 *)(param_2 + 1);
+            param_2 = (undefined2 *)((longlong)param_2 + (longlong)param_5);
+            puVar3 = (undefined2 *)((longlong)puVar3 + 3);
+            uVar4 = uVar4 - 1;
+          } while (uVar4 != 0);
+        }
+        iVar5 = iVar5 + 1;
+      } while (iVar5 < param_4);
+    }
+  }
+  FUN_18052ab60(param_1,&local_30);
+  if (local_28 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_28 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_28)(local_28);
+      LOCK();
+      piVar2 = (int *)((longlong)local_28 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_28 + 8))(local_28);
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+1805295d0  MOV RAX,RSP
+1805295d3  MOV dword ptr [RAX + 0x20],R9D
+1805295d7  MOV dword ptr [RAX + 0x18],R8D
+1805295db  PUSH RBP
+1805295dc  PUSH RSI
+1805295dd  PUSH RDI
+1805295de  SUB RSP,0x40
+1805295e2  MOV qword ptr [RAX + -0x38],-0x2
+1805295ea  MOV qword ptr [RAX + 0x8],RBX
+1805295ee  MOV ESI,R9D
+1805295f1  MOV EDI,R8D
+1805295f4  MOV RBX,RDX
+1805295f7  MOV RBP,RCX
+1805295fa  MOV dword ptr [RCX + 0x8],EDI
+1805295fd  MOV dword ptr [RCX + 0xc],R9D
+180529601  LEA R8,[RAX + 0x20]
+180529605  LEA RDX,[RAX + 0x18]
+180529609  LEA RCX,[RAX + -0x30]
+18052960d  CALL 0x180527f50
+    CALL -> FUN_180527f50 @ 180527f50
+180529612  NOP
+180529613  MOV R10,qword ptr [RSP + 0x28]
+180529618  MOVSXD R11,dword ptr [RSP + 0x80]
+180529620  CMP R11D,0x3
+180529624  JNZ 0x180529642
+180529626  MOV EAX,dword ptr [R10 + 0x4]
+18052962a  IMUL EAX,dword ptr [R10]
+18052962e  CDQE
+180529630  LEA R8,[RAX + RAX*0x2]
+180529634  MOV RDX,RBX
+180529637  MOV RCX,qword ptr [R10 + 0x8]
+18052963b  CALL 0x1805bccf0
+    CALL -> memcpy @ 1805bccf0
+180529640  JMP 0x180529691
+180529642  XOR R8D,R8D
+180529645  TEST ESI,ESI
+180529647  JLE 0x180529691
+180529649  NOP dword ptr [RAX]
+180529650  MOV EAX,dword ptr [R10]
+180529653  IMUL EAX,R8D
+180529657  CDQE
+180529659  LEA RAX,[RAX + RAX*0x2]
+18052965d  ADD RAX,qword ptr [R10 + 0x8]
+180529661  TEST EDI,EDI
+180529663  JLE 0x180529689
+180529665  MOV RDX,RDI
+180529668  NOP dword ptr [RAX + RAX*0x1]
+180529670  MOVZX ECX,word ptr [RBX]
+180529673  MOV word ptr [RAX],CX
+180529676  MOVZX ECX,byte ptr [RBX + 0x2]
+18052967a  MOV byte ptr [RAX + 0x2],CL
+18052967d  ADD RBX,R11
+180529680  LEA RAX,[RAX + 0x3]
+180529684  DEC RDX
+180529687  JNZ 0x180529670
+180529689  INC R8D
+18052968c  CMP R8D,ESI
+18052968f  JL 0x180529650
+180529691  LEA RDX,[RSP + 0x28]
+180529696  MOV RCX,RBP
+180529699  CALL 0x18052ab60
+    CALL -> FUN_18052ab60 @ 18052ab60
+18052969e  NOP
+18052969f  MOV RBX,qword ptr [RSP + 0x30]
+1805296a4  TEST RBX,RBX
+1805296a7  JZ 0x1805296c6
+1805296a9  DEC.LOCK dword ptr [RBX + 0x8]
+1805296ad  JNZ 0x1805296c6
+1805296af  MOV RAX,qword ptr [RBX]
+1805296b2  MOV RCX,RBX
+1805296b5  CALL qword ptr [RAX]
+1805296b7  DEC.LOCK dword ptr [RBX + 0xc]
+1805296bb  JNZ 0x1805296c6
+1805296bd  MOV RAX,qword ptr [RBX]
+1805296c0  MOV RCX,RBX
+1805296c3  CALL qword ptr [RAX + 0x8]
+1805296c6  MOV RBX,qword ptr [RSP + 0x60]
+1805296cb  ADD RSP,0x40
+1805296cf  POP RDI
+1805296d0  POP RSI
+1805296d1  POP RBP
+1805296d2  RET
+LISTING_COUNT=79 COMPLETE
+--- XREFS TO ENTRY ---
+180661810 DATA caller=<none>
+1806171f0 DATA caller=<none>
+1805256ab UNCONDITIONAL_CALL caller=FUN_180525690 @ 180525690
+XREF_COUNT=3
+===== V31 FUNCTION 1805295d0 END =====
+
+===== V31 FUNCTION 1805299a0 BEGIN =====
+REQUESTED_ENTRY=1805299a0
+NAME=FUN_1805299a0 ENTRY=1805299a0 BODY=[[1805299a0, 180529a14]] SIGNATURE=undefined FUN_1805299a0(void)
+--- DECOMPILED C ---
+
+void FUN_1805299a0(longlong param_1,undefined4 param_2,undefined4 param_3,undefined8 param_4)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  undefined8 uVar3;
+  undefined4 local_res10 [2];
+  undefined4 local_res18 [4];
+  undefined1 local_20 [8];
+  longlong *local_18;
+  
+  *(undefined4 *)(param_1 + 8) = param_2;
+  *(undefined4 *)(param_1 + 0xc) = param_3;
+  local_res10[0] = param_2;
+  local_res18[0] = param_3;
+  uVar3 = FUN_180527f50(local_20,local_res10,local_res18,param_4,0xfffffffffffffffe);
+  FUN_18052ab60(param_1,uVar3);
+  if (local_18 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_18 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_18)(local_18);
+      LOCK();
+      piVar2 = (int *)((longlong)local_18 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_18 + 8))(local_18);
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+1805299a0  MOV RAX,RSP
+1805299a3  MOV dword ptr [RAX + 0x18],R8D
+1805299a7  MOV dword ptr [RAX + 0x10],EDX
+1805299aa  PUSH RDI
+1805299ab  SUB RSP,0x40
+1805299af  MOV qword ptr [RAX + -0x28],-0x2
+1805299b7  MOV qword ptr [RAX + 0x8],RBX
+1805299bb  MOV RBX,RCX
+1805299be  MOV dword ptr [RCX + 0x8],EDX
+1805299c1  MOV dword ptr [RCX + 0xc],R8D
+1805299c5  LEA R8,[RAX + 0x18]
+1805299c9  LEA RDX,[RAX + 0x10]
+1805299cd  LEA RCX,[RAX + -0x20]
+1805299d1  CALL 0x180527f50
+    CALL -> FUN_180527f50 @ 180527f50
+1805299d6  NOP
+1805299d7  MOV RDX,RAX
+1805299da  MOV RCX,RBX
+1805299dd  CALL 0x18052ab60
+    CALL -> FUN_18052ab60 @ 18052ab60
+1805299e2  NOP
+1805299e3  MOV RBX,qword ptr [RSP + 0x30]
+1805299e8  TEST RBX,RBX
+1805299eb  JZ 0x180529a0a
+1805299ed  DEC.LOCK dword ptr [RBX + 0x8]
+1805299f1  JNZ 0x180529a0a
+1805299f3  MOV RAX,qword ptr [RBX]
+1805299f6  MOV RCX,RBX
+1805299f9  CALL qword ptr [RAX]
+1805299fb  DEC.LOCK dword ptr [RBX + 0xc]
+1805299ff  JNZ 0x180529a0a
+180529a01  MOV RAX,qword ptr [RBX]
+180529a04  MOV RCX,RBX
+180529a07  CALL qword ptr [RAX + 0x8]
+180529a0a  MOV RBX,qword ptr [RSP + 0x50]
+180529a0f  ADD RSP,0x40
+180529a13  POP RDI
+180529a14  RET
+LISTING_COUNT=36 COMPLETE
+--- XREFS TO ENTRY ---
+1806618b8 DATA caller=<none>
+1806171c0 DATA caller=<none>
+1805257cb UNCONDITIONAL_CALL caller=FUN_1805257c0 @ 1805257c0
+XREF_COUNT=3
+===== V31 FUNCTION 1805299a0 END =====
+
+===== V31 FUNCTION 1805296e0 BEGIN =====
+REQUESTED_ENTRY=1805296e0
+NAME=FUN_1805296e0 ENTRY=1805296e0 BODY=[[1805296e0, 1805297d9]] SIGNATURE=undefined FUN_1805296e0(void)
+--- DECOMPILED C ---
+
+void FUN_1805296e0(longlong param_1,undefined4 *param_2,uint param_3,undefined8 param_4,int param_5)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  undefined4 *puVar3;
+  ulonglong uVar4;
+  int iVar5;
+  int iVar6;
+  uint local_res18 [2];
+  int local_res20 [2];
+  int *local_30;
+  longlong *local_28;
+  
+  iVar5 = (int)param_4;
+  *(uint *)(param_1 + 8) = param_3;
+  *(int *)(param_1 + 0xc) = iVar5;
+  local_res18[0] = param_3;
+  local_res20[0] = iVar5;
+  FUN_1805280c0(&local_30,local_res18,local_res20,param_4,0xfffffffffffffffe);
+  if (param_5 == 1) {
+    memcpy(*(void **)(local_30 + 2),param_2,(longlong)(local_30[1] * *local_30) << 2);
+  }
+  else {
+    iVar6 = 0;
+    if (0 < iVar5) {
+      do {
+        puVar3 = (undefined4 *)(*(longlong *)(local_30 + 2) + (longlong)(*local_30 * iVar6) * 4);
+        if (0 < (int)param_3) {
+          uVar4 = (ulonglong)param_3;
+          do {
+            *puVar3 = *param_2;
+            param_2 = param_2 + param_5;
+            puVar3 = puVar3 + 1;
+            uVar4 = uVar4 - 1;
+          } while (uVar4 != 0);
+        }
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < iVar5);
+    }
+  }
+  FUN_18052ad00(param_1,&local_30);
+  if (local_28 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_28 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_28)(local_28);
+      LOCK();
+      piVar2 = (int *)((longlong)local_28 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_28 + 8))(local_28);
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+1805296e0  MOV RAX,RSP
+1805296e3  MOV dword ptr [RAX + 0x20],R9D
+1805296e7  MOV dword ptr [RAX + 0x18],R8D
+1805296eb  PUSH RBP
+1805296ec  PUSH RSI
+1805296ed  PUSH RDI
+1805296ee  SUB RSP,0x40
+1805296f2  MOV qword ptr [RAX + -0x38],-0x2
+1805296fa  MOV qword ptr [RAX + 0x8],RBX
+1805296fe  MOV ESI,R9D
+180529701  MOV EDI,R8D
+180529704  MOV RBX,RDX
+180529707  MOV RBP,RCX
+18052970a  MOV dword ptr [RCX + 0x8],EDI
+18052970d  MOV dword ptr [RCX + 0xc],R9D
+180529711  LEA R8,[RAX + 0x20]
+180529715  LEA RDX,[RAX + 0x18]
+180529719  LEA RCX,[RAX + -0x30]
+18052971d  CALL 0x1805280c0
+    CALL -> FUN_1805280c0 @ 1805280c0
+180529722  NOP
+180529723  MOV R10,qword ptr [RSP + 0x28]
+180529728  MOVSXD R11,dword ptr [RSP + 0x80]
+180529730  CMP R11D,0x1
+180529734  JNZ 0x180529753
+180529736  MOV EAX,dword ptr [R10 + 0x4]
+18052973a  IMUL EAX,dword ptr [R10]
+18052973e  MOVSXD R8,EAX
+180529741  SHL R8,0x2
+180529745  MOV RDX,RBX
+180529748  MOV RCX,qword ptr [R10 + 0x8]
+18052974c  CALL 0x1805bccf0
+    CALL -> memcpy @ 1805bccf0
+180529751  JMP 0x180529798
+180529753  XOR R9D,R9D
+180529756  TEST ESI,ESI
+180529758  JLE 0x180529798
+18052975a  NOP word ptr [RAX + RAX*0x1]
+180529760  MOV EAX,dword ptr [R10]
+180529763  IMUL EAX,R9D
+180529767  MOVSXD RCX,EAX
+18052976a  MOV RAX,qword ptr [R10 + 0x8]
+18052976e  LEA RAX,[RAX + RCX*0x4]
+180529772  TEST EDI,EDI
+180529774  JLE 0x180529790
+180529776  MOV R8,R11
+180529779  SHL R8,0x2
+18052977d  MOV RDX,RDI
+180529780  MOV ECX,dword ptr [RBX]
+180529782  MOV dword ptr [RAX],ECX
+180529784  ADD RBX,R8
+180529787  LEA RAX,[RAX + 0x4]
+18052978b  DEC RDX
+18052978e  JNZ 0x180529780
+180529790  INC R9D
+180529793  CMP R9D,ESI
+180529796  JL 0x180529760
+180529798  LEA RDX,[RSP + 0x28]
+18052979d  MOV RCX,RBP
+1805297a0  CALL 0x18052ad00
+    CALL -> FUN_18052ad00 @ 18052ad00
+1805297a5  NOP
+1805297a6  MOV RBX,qword ptr [RSP + 0x30]
+1805297ab  TEST RBX,RBX
+1805297ae  JZ 0x1805297cd
+1805297b0  DEC.LOCK dword ptr [RBX + 0x8]
+1805297b4  JNZ 0x1805297cd
+1805297b6  MOV RAX,qword ptr [RBX]
+1805297b9  MOV RCX,RBX
+1805297bc  CALL qword ptr [RAX]
+1805297be  DEC.LOCK dword ptr [RBX + 0xc]
+1805297c2  JNZ 0x1805297cd
+1805297c4  MOV RAX,qword ptr [RBX]
+1805297c7  MOV RCX,RBX
+1805297ca  CALL qword ptr [RAX + 0x8]
+1805297cd  MOV RBX,qword ptr [RSP + 0x60]
+1805297d2  ADD RSP,0x40
+1805297d6  POP RDI
+1805297d7  POP RSI
+1805297d8  POP RBP
+1805297d9  RET
+LISTING_COUNT=78 COMPLETE
+--- XREFS TO ENTRY ---
+18066181c DATA caller=<none>
+180616f00 DATA caller=<none>
+180525679 UNCONDITIONAL_CALL caller=FUN_180525660 @ 180525660
+XREF_COUNT=3
+===== V31 FUNCTION 1805296e0 END =====
+
+===== V31 FUNCTION 180529a20 BEGIN =====
+REQUESTED_ENTRY=180529a20
+NAME=FUN_180529a20 ENTRY=180529a20 BODY=[[180529a20, 180529a94]] SIGNATURE=undefined FUN_180529a20(void)
+--- DECOMPILED C ---
+
+void FUN_180529a20(longlong param_1,undefined4 param_2,undefined4 param_3,undefined8 param_4)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  undefined8 uVar3;
+  undefined4 local_res10 [2];
+  undefined4 local_res18 [4];
+  undefined1 local_20 [8];
+  longlong *local_18;
+  
+  *(undefined4 *)(param_1 + 8) = param_2;
+  *(undefined4 *)(param_1 + 0xc) = param_3;
+  local_res10[0] = param_2;
+  local_res18[0] = param_3;
+  uVar3 = FUN_1805280c0(local_20,local_res10,local_res18,param_4,0xfffffffffffffffe);
+  FUN_18052ad00(param_1,uVar3);
+  if (local_18 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_18 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_18)(local_18);
+      LOCK();
+      piVar2 = (int *)((longlong)local_18 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_18 + 8))(local_18);
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180529a20  MOV RAX,RSP
+180529a23  MOV dword ptr [RAX + 0x18],R8D
+180529a27  MOV dword ptr [RAX + 0x10],EDX
+180529a2a  PUSH RDI
+180529a2b  SUB RSP,0x40
+180529a2f  MOV qword ptr [RAX + -0x28],-0x2
+180529a37  MOV qword ptr [RAX + 0x8],RBX
+180529a3b  MOV RBX,RCX
+180529a3e  MOV dword ptr [RCX + 0x8],EDX
+180529a41  MOV dword ptr [RCX + 0xc],R8D
+180529a45  LEA R8,[RAX + 0x18]
+180529a49  LEA RDX,[RAX + 0x10]
+180529a4d  LEA RCX,[RAX + -0x20]
+180529a51  CALL 0x1805280c0
+    CALL -> FUN_1805280c0 @ 1805280c0
+180529a56  NOP
+180529a57  MOV RDX,RAX
+180529a5a  MOV RCX,RBX
+180529a5d  CALL 0x18052ad00
+    CALL -> FUN_18052ad00 @ 18052ad00
+180529a62  NOP
+180529a63  MOV RBX,qword ptr [RSP + 0x30]
+180529a68  TEST RBX,RBX
+180529a6b  JZ 0x180529a8a
+180529a6d  DEC.LOCK dword ptr [RBX + 0x8]
+180529a71  JNZ 0x180529a8a
+180529a73  MOV RAX,qword ptr [RBX]
+180529a76  MOV RCX,RBX
+180529a79  CALL qword ptr [RAX]
+180529a7b  DEC.LOCK dword ptr [RBX + 0xc]
+180529a7f  JNZ 0x180529a8a
+180529a81  MOV RAX,qword ptr [RBX]
+180529a84  MOV RCX,RBX
+180529a87  CALL qword ptr [RAX + 0x8]
+180529a8a  MOV RBX,qword ptr [RSP + 0x50]
+180529a8f  ADD RSP,0x40
+180529a93  POP RDI
+180529a94  RET
+LISTING_COUNT=36 COMPLETE
+--- XREFS TO ENTRY ---
+1806618c4 DATA caller=<none>
+180616ed0 DATA caller=<none>
+1805257a1 UNCONDITIONAL_CALL caller=FUN_180525790 @ 180525790
+XREF_COUNT=3
+===== V31 FUNCTION 180529a20 END =====
+
+===== V31 FUNCTION 180528c90 BEGIN =====
+REQUESTED_ENTRY=180528c90
+NAME=FUN_180528c90 ENTRY=180528c90 BODY=[[180528c90, 180528d8e]] SIGNATURE=undefined FUN_180528c90(void)
+--- DECOMPILED C ---
+
+void FUN_180528c90(undefined8 param_1,longlong param_2)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  longlong lVar3;
+  int iVar4;
+  undefined8 *puVar5;
+  undefined8 uVar6;
+  undefined1 local_30 [8];
+  longlong *local_28;
+  undefined1 local_20 [8];
+  longlong *local_18;
+  
+  FUN_180524ae0();
+  iVar4 = _Mtx_lock(param_2 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  lVar3 = *(longlong *)(param_2 + 0x70);
+  iVar4 = _Mtx_unlock(param_2 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  if (lVar3 == 0) {
+    FUN_180528bf0(param_1);
+  }
+  else {
+    puVar5 = (undefined8 *)FUN_180529030(param_2,local_20);
+    uVar6 = FUN_180527eb0(local_30,*puVar5);
+    FUN_18052a9c0(param_1,uVar6);
+    if (local_28 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_28 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_28)(local_28);
+        LOCK();
+        piVar2 = (int *)((longlong)local_28 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_28 + 8))(local_28);
+        }
+      }
+    }
+    if (local_18 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_18 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_18)(local_18);
+        LOCK();
+        piVar2 = (int *)((longlong)local_18 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_18 + 8))(local_18);
+        }
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180528c90  PUSH RDI
+180528c92  SUB RSP,0x50
+180528c96  MOV qword ptr [RSP + 0x20],-0x2
+180528c9f  MOV qword ptr [RSP + 0x60],RBX
+180528ca4  MOV qword ptr [RSP + 0x68],RBP
+180528ca9  MOV qword ptr [RSP + 0x70],RSI
+180528cae  MOV RDI,RDX
+180528cb1  MOV RSI,RCX
+180528cb4  CALL 0x180524ae0
+    CALL -> FUN_180524ae0 @ 180524ae0
+180528cb9  LEA RCX,[RDI + 0x80]
+180528cc0  CALL qword ptr [0x1805c9268]
+    CALL -> _Mtx_lock @ EXTERNAL:00000052
+180528cc6  TEST EAX,EAX
+180528cc8  JZ 0x180528cd2
+180528cca  MOV ECX,EAX
+180528ccc  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+180528cd2  CMP qword ptr [RDI + 0x70],0x0
+180528cd7  SETNZ BPL
+180528cdb  LEA RCX,[RDI + 0x80]
+180528ce2  CALL qword ptr [0x1805c9270]
+    CALL -> _Mtx_unlock @ EXTERNAL:00000053
+180528ce8  TEST EAX,EAX
+180528cea  JZ 0x180528cf4
+180528cec  MOV ECX,EAX
+180528cee  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+180528cf4  TEST BPL,BPL
+180528cf7  JZ 0x180528d72
+180528cf9  LEA RDX,[RSP + 0x38]
+180528cfe  MOV RCX,RDI
+180528d01  CALL 0x180529030
+    CALL -> FUN_180529030 @ 180529030
+180528d06  NOP
+180528d07  MOV RDX,qword ptr [RAX]
+180528d0a  LEA RCX,[RSP + 0x28]
+180528d0f  CALL 0x180527eb0
+    CALL -> FUN_180527eb0 @ 180527eb0
+180528d14  NOP
+180528d15  MOV RDX,RAX
+180528d18  MOV RCX,RSI
+180528d1b  CALL 0x18052a9c0
+    CALL -> FUN_18052a9c0 @ 18052a9c0
+180528d20  NOP
+180528d21  MOV RBX,qword ptr [RSP + 0x30]
+180528d26  TEST RBX,RBX
+180528d29  JZ 0x180528d49
+180528d2b  DEC.LOCK dword ptr [RBX + 0x8]
+180528d2f  JNZ 0x180528d49
+180528d31  MOV RAX,qword ptr [RBX]
+180528d34  MOV RCX,RBX
+180528d37  CALL qword ptr [RAX]
+180528d39  DEC.LOCK dword ptr [RBX + 0xc]
+180528d3d  JNZ 0x180528d49
+180528d3f  MOV RAX,qword ptr [RBX]
+180528d42  MOV RCX,RBX
+180528d45  CALL qword ptr [RAX + 0x8]
+180528d48  NOP
+180528d49  MOV RBX,qword ptr [RSP + 0x40]
+180528d4e  TEST RBX,RBX
+180528d51  JZ 0x180528d7a
+180528d53  DEC.LOCK dword ptr [RBX + 0x8]
+180528d57  JNZ 0x180528d7a
+180528d59  MOV RAX,qword ptr [RBX]
+180528d5c  MOV RCX,RBX
+180528d5f  CALL qword ptr [RAX]
+180528d61  DEC.LOCK dword ptr [RBX + 0xc]
+180528d65  JNZ 0x180528d7a
+180528d67  MOV RAX,qword ptr [RBX]
+180528d6a  MOV RCX,RBX
+180528d6d  CALL qword ptr [RAX + 0x8]
+180528d70  JMP 0x180528d7a
+180528d72  MOV RCX,RSI
+180528d75  CALL 0x180528bf0
+    CALL -> FUN_180528bf0 @ 180528bf0
+180528d7a  MOV RBX,qword ptr [RSP + 0x60]
+180528d7f  MOV RBP,qword ptr [RSP + 0x68]
+180528d84  MOV RSI,qword ptr [RSP + 0x70]
+180528d89  ADD RSP,0x50
+180528d8d  POP RDI
+180528d8e  RET
+LISTING_COUNT=73 COMPLETE
+--- XREFS TO ENTRY ---
+18066178c DATA caller=<none>
+180617270 DATA caller=<none>
+180525223 UNCONDITIONAL_CALL caller=FUN_180525180 @ 180525180
+XREF_COUNT=3
+===== V31 FUNCTION 180528c90 END =====
+
+===== V31 FUNCTION 180528d90 BEGIN =====
+REQUESTED_ENTRY=180528d90
+NAME=FUN_180528d90 ENTRY=180528d90 BODY=[[180528d90, 180528e8e]] SIGNATURE=undefined FUN_180528d90(void)
+--- DECOMPILED C ---
+
+void FUN_180528d90(undefined8 param_1,longlong param_2)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  longlong lVar3;
+  int iVar4;
+  undefined8 *puVar5;
+  undefined8 uVar6;
+  undefined1 local_30 [8];
+  longlong *local_28;
+  undefined1 local_20 [8];
+  longlong *local_18;
+  
+  FUN_180524ae0();
+  iVar4 = _Mtx_lock(param_2 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  lVar3 = *(longlong *)(param_2 + 0x70);
+  iVar4 = _Mtx_unlock(param_2 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  if (lVar3 == 0) {
+    FUN_180528bf0(param_1);
+  }
+  else {
+    puVar5 = (undefined8 *)FUN_1805290c0(param_2,local_20);
+    uVar6 = FUN_180528020(local_30,*puVar5);
+    FUN_18052ab60(param_1,uVar6);
+    if (local_28 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_28 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_28)(local_28);
+        LOCK();
+        piVar2 = (int *)((longlong)local_28 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_28 + 8))(local_28);
+        }
+      }
+    }
+    if (local_18 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_18 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_18)(local_18);
+        LOCK();
+        piVar2 = (int *)((longlong)local_18 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_18 + 8))(local_18);
+        }
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180528d90  PUSH RDI
+180528d92  SUB RSP,0x50
+180528d96  MOV qword ptr [RSP + 0x20],-0x2
+180528d9f  MOV qword ptr [RSP + 0x60],RBX
+180528da4  MOV qword ptr [RSP + 0x68],RBP
+180528da9  MOV qword ptr [RSP + 0x70],RSI
+180528dae  MOV RDI,RDX
+180528db1  MOV RSI,RCX
+180528db4  CALL 0x180524ae0
+    CALL -> FUN_180524ae0 @ 180524ae0
+180528db9  LEA RCX,[RDI + 0x80]
+180528dc0  CALL qword ptr [0x1805c9268]
+    CALL -> _Mtx_lock @ EXTERNAL:00000052
+180528dc6  TEST EAX,EAX
+180528dc8  JZ 0x180528dd2
+180528dca  MOV ECX,EAX
+180528dcc  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+180528dd2  CMP qword ptr [RDI + 0x70],0x0
+180528dd7  SETNZ BPL
+180528ddb  LEA RCX,[RDI + 0x80]
+180528de2  CALL qword ptr [0x1805c9270]
+    CALL -> _Mtx_unlock @ EXTERNAL:00000053
+180528de8  TEST EAX,EAX
+180528dea  JZ 0x180528df4
+180528dec  MOV ECX,EAX
+180528dee  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+180528df4  TEST BPL,BPL
+180528df7  JZ 0x180528e72
+180528df9  LEA RDX,[RSP + 0x38]
+180528dfe  MOV RCX,RDI
+180528e01  CALL 0x1805290c0
+    CALL -> FUN_1805290c0 @ 1805290c0
+180528e06  NOP
+180528e07  MOV RDX,qword ptr [RAX]
+180528e0a  LEA RCX,[RSP + 0x28]
+180528e0f  CALL 0x180528020
+    CALL -> FUN_180528020 @ 180528020
+180528e14  NOP
+180528e15  MOV RDX,RAX
+180528e18  MOV RCX,RSI
+180528e1b  CALL 0x18052ab60
+    CALL -> FUN_18052ab60 @ 18052ab60
+180528e20  NOP
+180528e21  MOV RBX,qword ptr [RSP + 0x30]
+180528e26  TEST RBX,RBX
+180528e29  JZ 0x180528e49
+180528e2b  DEC.LOCK dword ptr [RBX + 0x8]
+180528e2f  JNZ 0x180528e49
+180528e31  MOV RAX,qword ptr [RBX]
+180528e34  MOV RCX,RBX
+180528e37  CALL qword ptr [RAX]
+180528e39  DEC.LOCK dword ptr [RBX + 0xc]
+180528e3d  JNZ 0x180528e49
+180528e3f  MOV RAX,qword ptr [RBX]
+180528e42  MOV RCX,RBX
+180528e45  CALL qword ptr [RAX + 0x8]
+180528e48  NOP
+180528e49  MOV RBX,qword ptr [RSP + 0x40]
+180528e4e  TEST RBX,RBX
+180528e51  JZ 0x180528e7a
+180528e53  DEC.LOCK dword ptr [RBX + 0x8]
+180528e57  JNZ 0x180528e7a
+180528e59  MOV RAX,qword ptr [RBX]
+180528e5c  MOV RCX,RBX
+180528e5f  CALL qword ptr [RAX]
+180528e61  DEC.LOCK dword ptr [RBX + 0xc]
+180528e65  JNZ 0x180528e7a
+180528e67  MOV RAX,qword ptr [RBX]
+180528e6a  MOV RCX,RBX
+180528e6d  CALL qword ptr [RAX + 0x8]
+180528e70  JMP 0x180528e7a
+180528e72  MOV RCX,RSI
+180528e75  CALL 0x180528bf0
+    CALL -> FUN_180528bf0 @ 180528bf0
+180528e7a  MOV RBX,qword ptr [RSP + 0x60]
+180528e7f  MOV RBP,qword ptr [RSP + 0x68]
+180528e84  MOV RSI,qword ptr [RSP + 0x70]
+180528e89  ADD RSP,0x50
+180528e8d  POP RDI
+180528e8e  RET
+LISTING_COUNT=73 COMPLETE
+--- XREFS TO ENTRY ---
+180661798 DATA caller=<none>
+180616fa0 DATA caller=<none>
+180525208 UNCONDITIONAL_CALL caller=FUN_180525180 @ 180525180
+XREF_COUNT=3
+===== V31 FUNCTION 180528d90 END =====
+
+===== V31 FUNCTION 18052ab60 BEGIN =====
+REQUESTED_ENTRY=18052ab60
+NAME=FUN_18052ab60 ENTRY=18052ab60 BODY=[[18052ab60, 18052acf8]] SIGNATURE=undefined FUN_18052ab60(void)
+--- DECOMPILED C ---
+
+void FUN_18052ab60(longlong param_1,longlong *param_2)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  char cVar3;
+  int iVar4;
+  undefined8 uVar5;
+  shared_ptr<fs::Log> *psVar6;
+  longlong *local_140;
+  undefined1 local_130 [8];
+  longlong *local_128;
+  undefined1 local_120 [8];
+  longlong *local_118;
+  FormattedLogMsg local_110 [264];
+  
+  if (*param_2 == 0) {
+    FUN_180528bf0();
+    return;
+  }
+  iVar4 = _Mtx_lock();
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  if (*(longlong **)(param_1 + 0x70) == (longlong *)0x0) {
+    uVar5 = FUN_180528310(local_120,param_2);
+    FUN_180527e30(param_1 + 0x70,uVar5);
+    local_128 = local_118;
+  }
+  else {
+    cVar3 = (**(code **)(**(longlong **)(param_1 + 0x70) + 0x10))();
+    if (cVar3 != '\0') {
+      (**(code **)(**(longlong **)(param_1 + 0x70) + 0x20))(*(longlong **)(param_1 + 0x70),param_2);
+      goto LAB_18052acc6;
+    }
+    psVar6 = (shared_ptr<fs::Log> *)fs::Log::get_std_log();
+    fs::FormattedLogMsg::FormattedLogMsg
+              (local_110,psVar6,true,true,"[RELEASE ERROR  ]",
+               "..\\..\\..\\..\\faceshift\\libs\\alg\\geometry\\src\\scanning\\CameraData.cpp",0x9a,
+               "assert 0 failed. setting data only works with accessors that support modification");
+    fs::FormattedLogMsg::~FormattedLogMsg(local_110);
+    if (local_140 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_140 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_140)(local_140);
+        LOCK();
+        piVar2 = (int *)((longlong)local_140 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_140 + 8))(local_140);
+        }
+      }
+    }
+    fs::DumpHandler::write_dump();
+    uVar5 = FUN_180528310(local_130,param_2);
+    FUN_180527e30(param_1 + 0x70,uVar5);
+  }
+  if (local_128 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_128 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_128)(local_128);
+      LOCK();
+      piVar2 = (int *)((longlong)local_128 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_128 + 8))(local_128);
+      }
+    }
+  }
+LAB_18052acc6:
+  iVar4 = _Mtx_unlock(param_1 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+18052ab60  MOV RAX,RSP
+18052ab63  PUSH RDI
+18052ab64  SUB RSP,0x180
+18052ab6b  MOV qword ptr [RSP + 0x50],-0x2
+18052ab74  MOV qword ptr [RAX + 0x8],RBX
+18052ab78  MOV qword ptr [RAX + 0x18],RBP
+18052ab7c  MOV qword ptr [RAX + 0x20],RSI
+18052ab80  MOV RBP,RDX
+18052ab83  MOV RBX,RCX
+18052ab86  CMP qword ptr [RDX],0x0
+18052ab8a  JNZ 0x18052ab96
+18052ab8c  CALL 0x180528bf0
+    CALL -> FUN_180528bf0 @ 180528bf0
+18052ab91  JMP 0x18052ace0
+18052ab96  SUB RCX,-0x80
+18052ab9a  MOV qword ptr [RSP + 0x198],RCX
+18052aba2  CALL qword ptr [0x1805c9268]
+    CALL -> _Mtx_lock @ EXTERNAL:00000052
+18052aba8  TEST EAX,EAX
+18052abaa  JZ 0x18052abb5
+18052abac  MOV ECX,EAX
+18052abae  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+18052abb4  NOP
+18052abb5  MOV RCX,qword ptr [RBX + 0x70]
+18052abb9  TEST RCX,RCX
+18052abbc  JNZ 0x18052abe1
+18052abbe  MOV RDX,RBP
+18052abc1  LEA RCX,[RSP + 0x68]
+18052abc6  CALL 0x180528310
+    CALL -> FUN_180528310 @ 180528310
+18052abcb  MOV RDX,RAX
+18052abce  LEA RCX,[RBX + 0x70]
+18052abd2  CALL 0x180527e30
+    CALL -> FUN_180527e30 @ 180527e30
+18052abd7  MOV RDI,qword ptr [RSP + 0x70]
+18052abdc  JMP 0x18052aca3
+18052abe1  MOV RAX,qword ptr [RCX]
+18052abe4  CALL qword ptr [RAX + 0x10]
+18052abe7  TEST AL,AL
+18052abe9  JZ 0x18052abfd
+18052abeb  MOV RCX,qword ptr [RBX + 0x70]
+18052abef  MOV RAX,qword ptr [RCX]
+18052abf2  MOV RDX,RBP
+18052abf5  CALL qword ptr [RAX + 0x20]
+18052abf8  JMP 0x18052acc6
+18052abfd  LEA RCX,[RSP + 0x40]
+18052ac02  CALL qword ptr [0x1805c95e0]
+    CALL -> get_std_log @ EXTERNAL:00000009
+18052ac08  NOP
+18052ac09  LEA RCX,[0x1805cf030]
+18052ac10  MOV qword ptr [RSP + 0x38],RCX
+18052ac15  MOV dword ptr [RSP + 0x30],0x9a
+18052ac1d  LEA RCX,[0x1805cf090]
+18052ac24  MOV qword ptr [RSP + 0x28],RCX
+18052ac29  LEA RCX,[0x1805cbab0]
+18052ac30  MOV qword ptr [RSP + 0x20],RCX
+18052ac35  MOV R9D,0x1
+18052ac3b  MOV R8D,R9D
+18052ac3e  MOV RDX,RAX
+18052ac41  LEA RCX,[RSP + 0x78]
+18052ac46  CALL qword ptr [0x1805c95a0]
+    CALL -> FormattedLogMsg @ EXTERNAL:00000001
+18052ac4c  LEA RCX,[RSP + 0x78]
+18052ac51  CALL qword ptr [0x1805c95a8]
+    CALL -> ~FormattedLogMsg @ EXTERNAL:00000002
+18052ac57  NOP
+18052ac58  MOV RDI,qword ptr [RSP + 0x48]
+18052ac5d  TEST RDI,RDI
+18052ac60  JZ 0x18052ac7f
+18052ac62  DEC.LOCK dword ptr [RDI + 0x8]
+18052ac66  JNZ 0x18052ac7f
+18052ac68  MOV RAX,qword ptr [RDI]
+18052ac6b  MOV RCX,RDI
+18052ac6e  CALL qword ptr [RAX]
+18052ac70  DEC.LOCK dword ptr [RDI + 0xc]
+18052ac74  JNZ 0x18052ac7f
+18052ac76  MOV RAX,qword ptr [RDI]
+18052ac79  MOV RCX,RDI
+18052ac7c  CALL qword ptr [RAX + 0x8]
+18052ac7f  CALL qword ptr [0x1805c95b0]
+    CALL -> write_dump @ EXTERNAL:00000003
+18052ac85  MOV RDX,RBP
+18052ac88  LEA RCX,[RSP + 0x58]
+18052ac8d  CALL 0x180528310
+    CALL -> FUN_180528310 @ 180528310
+18052ac92  MOV RDX,RAX
+18052ac95  LEA RCX,[RBX + 0x70]
+18052ac99  CALL 0x180527e30
+    CALL -> FUN_180527e30 @ 180527e30
+18052ac9e  MOV RDI,qword ptr [RSP + 0x60]
+18052aca3  TEST RDI,RDI
+18052aca6  JZ 0x18052acc6
+18052aca8  DEC.LOCK dword ptr [RDI + 0x8]
+18052acac  JNZ 0x18052acc6
+18052acae  MOV RAX,qword ptr [RDI]
+18052acb1  MOV RCX,RDI
+18052acb4  CALL qword ptr [RAX]
+18052acb6  DEC.LOCK dword ptr [RDI + 0xc]
+18052acba  JNZ 0x18052acc6
+18052acbc  MOV RAX,qword ptr [RDI]
+18052acbf  MOV RCX,RDI
+18052acc2  CALL qword ptr [RAX + 0x8]
+18052acc5  NOP
+18052acc6  MOV RCX,qword ptr [RSP + 0x198]
+18052acce  CALL qword ptr [0x1805c9270]
+    CALL -> _Mtx_unlock @ EXTERNAL:00000053
+18052acd4  TEST EAX,EAX
+18052acd6  JZ 0x18052ace0
+18052acd8  MOV ECX,EAX
+18052acda  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+18052ace0  LEA R11,[RSP + 0x180]
+18052ace8  MOV RBX,qword ptr [R11 + 0x10]
+18052acec  MOV RBP,qword ptr [R11 + 0x20]
+18052acf0  MOV RSI,qword ptr [R11 + 0x28]
+18052acf4  MOV RSP,R11
+18052acf7  POP RDI
+18052acf8  RET
+LISTING_COUNT=106 COMPLETE
+--- XREFS TO ENTRY ---
+1806619b4 DATA caller=<none>
+180617020 DATA caller=<none>
+180528e1b UNCONDITIONAL_CALL caller=FUN_180528d90 @ 180528d90
+180529699 UNCONDITIONAL_CALL caller=FUN_1805295d0 @ 1805295d0
+1805299dd UNCONDITIONAL_CALL caller=FUN_1805299a0 @ 1805299a0
+180525a8b UNCONDITIONAL_CALL caller=FUN_180525a80 @ 180525a80
+XREF_COUNT=6
+===== V31 FUNCTION 18052ab60 END =====
+
+===== V31 FUNCTION 18052ad00 BEGIN =====
+REQUESTED_ENTRY=18052ad00
+NAME=FUN_18052ad00 ENTRY=18052ad00 BODY=[[18052ad00, 18052ae98]] SIGNATURE=undefined FUN_18052ad00(void)
+--- DECOMPILED C ---
+
+void FUN_18052ad00(longlong param_1,longlong *param_2)
+
+{
+  longlong *plVar1;
+  int *piVar2;
+  char cVar3;
+  int iVar4;
+  undefined8 uVar5;
+  shared_ptr<fs::Log> *psVar6;
+  longlong *local_140;
+  undefined1 local_130 [8];
+  longlong *local_128;
+  undefined1 local_120 [8];
+  longlong *local_118;
+  FormattedLogMsg local_110 [264];
+  
+  if (*param_2 == 0) {
+    FUN_180528bf0();
+    return;
+  }
+  iVar4 = _Mtx_lock();
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  if (*(longlong **)(param_1 + 0x70) == (longlong *)0x0) {
+    uVar5 = FUN_1805283f0(local_120,param_2);
+    FUN_180527e30(param_1 + 0x70,uVar5);
+    local_128 = local_118;
+  }
+  else {
+    cVar3 = (**(code **)(**(longlong **)(param_1 + 0x70) + 0x10))();
+    if (cVar3 != '\0') {
+      (**(code **)(**(longlong **)(param_1 + 0x70) + 0x20))(*(longlong **)(param_1 + 0x70),param_2);
+      goto LAB_18052ae66;
+    }
+    psVar6 = (shared_ptr<fs::Log> *)fs::Log::get_std_log();
+    fs::FormattedLogMsg::FormattedLogMsg
+              (local_110,psVar6,true,true,"[RELEASE ERROR  ]",
+               "..\\..\\..\\..\\faceshift\\libs\\alg\\geometry\\src\\scanning\\CameraData.cpp",0x9a,
+               "assert 0 failed. setting data only works with accessors that support modification");
+    fs::FormattedLogMsg::~FormattedLogMsg(local_110);
+    if (local_140 != (longlong *)0x0) {
+      LOCK();
+      plVar1 = local_140 + 1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
+      UNLOCK();
+      if ((int)*plVar1 == 0) {
+        (**(code **)*local_140)(local_140);
+        LOCK();
+        piVar2 = (int *)((longlong)local_140 + 0xc);
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (*piVar2 == 0) {
+          (**(code **)(*local_140 + 8))(local_140);
+        }
+      }
+    }
+    fs::DumpHandler::write_dump();
+    uVar5 = FUN_1805283f0(local_130,param_2);
+    FUN_180527e30(param_1 + 0x70,uVar5);
+  }
+  if (local_128 != (longlong *)0x0) {
+    LOCK();
+    plVar1 = local_128 + 1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
+    UNLOCK();
+    if ((int)*plVar1 == 0) {
+      (**(code **)*local_128)(local_128);
+      LOCK();
+      piVar2 = (int *)((longlong)local_128 + 0xc);
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (*piVar2 == 0) {
+        (**(code **)(*local_128 + 8))(local_128);
+      }
+    }
+  }
+LAB_18052ae66:
+  iVar4 = _Mtx_unlock(param_1 + 0x80);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+18052ad00  MOV RAX,RSP
+18052ad03  PUSH RDI
+18052ad04  SUB RSP,0x180
+18052ad0b  MOV qword ptr [RSP + 0x50],-0x2
+18052ad14  MOV qword ptr [RAX + 0x8],RBX
+18052ad18  MOV qword ptr [RAX + 0x18],RBP
+18052ad1c  MOV qword ptr [RAX + 0x20],RSI
+18052ad20  MOV RBP,RDX
+18052ad23  MOV RBX,RCX
+18052ad26  CMP qword ptr [RDX],0x0
+18052ad2a  JNZ 0x18052ad36
+18052ad2c  CALL 0x180528bf0
+    CALL -> FUN_180528bf0 @ 180528bf0
+18052ad31  JMP 0x18052ae80
+18052ad36  SUB RCX,-0x80
+18052ad3a  MOV qword ptr [RSP + 0x198],RCX
+18052ad42  CALL qword ptr [0x1805c9268]
+    CALL -> _Mtx_lock @ EXTERNAL:00000052
+18052ad48  TEST EAX,EAX
+18052ad4a  JZ 0x18052ad55
+18052ad4c  MOV ECX,EAX
+18052ad4e  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+18052ad54  NOP
+18052ad55  MOV RCX,qword ptr [RBX + 0x70]
+18052ad59  TEST RCX,RCX
+18052ad5c  JNZ 0x18052ad81
+18052ad5e  MOV RDX,RBP
+18052ad61  LEA RCX,[RSP + 0x68]
+18052ad66  CALL 0x1805283f0
+    CALL -> FUN_1805283f0 @ 1805283f0
+18052ad6b  MOV RDX,RAX
+18052ad6e  LEA RCX,[RBX + 0x70]
+18052ad72  CALL 0x180527e30
+    CALL -> FUN_180527e30 @ 180527e30
+18052ad77  MOV RDI,qword ptr [RSP + 0x70]
+18052ad7c  JMP 0x18052ae43
+18052ad81  MOV RAX,qword ptr [RCX]
+18052ad84  CALL qword ptr [RAX + 0x10]
+18052ad87  TEST AL,AL
+18052ad89  JZ 0x18052ad9d
+18052ad8b  MOV RCX,qword ptr [RBX + 0x70]
+18052ad8f  MOV RAX,qword ptr [RCX]
+18052ad92  MOV RDX,RBP
+18052ad95  CALL qword ptr [RAX + 0x20]
+18052ad98  JMP 0x18052ae66
+18052ad9d  LEA RCX,[RSP + 0x40]
+18052ada2  CALL qword ptr [0x1805c95e0]
+    CALL -> get_std_log @ EXTERNAL:00000009
+18052ada8  NOP
+18052ada9  LEA RCX,[0x1805cf030]
+18052adb0  MOV qword ptr [RSP + 0x38],RCX
+18052adb5  MOV dword ptr [RSP + 0x30],0x9a
+18052adbd  LEA RCX,[0x1805cf090]
+18052adc4  MOV qword ptr [RSP + 0x28],RCX
+18052adc9  LEA RCX,[0x1805cbab0]
+18052add0  MOV qword ptr [RSP + 0x20],RCX
+18052add5  MOV R9D,0x1
+18052addb  MOV R8D,R9D
+18052adde  MOV RDX,RAX
+18052ade1  LEA RCX,[RSP + 0x78]
+18052ade6  CALL qword ptr [0x1805c95a0]
+    CALL -> FormattedLogMsg @ EXTERNAL:00000001
+18052adec  LEA RCX,[RSP + 0x78]
+18052adf1  CALL qword ptr [0x1805c95a8]
+    CALL -> ~FormattedLogMsg @ EXTERNAL:00000002
+18052adf7  NOP
+18052adf8  MOV RDI,qword ptr [RSP + 0x48]
+18052adfd  TEST RDI,RDI
+18052ae00  JZ 0x18052ae1f
+18052ae02  DEC.LOCK dword ptr [RDI + 0x8]
+18052ae06  JNZ 0x18052ae1f
+18052ae08  MOV RAX,qword ptr [RDI]
+18052ae0b  MOV RCX,RDI
+18052ae0e  CALL qword ptr [RAX]
+18052ae10  DEC.LOCK dword ptr [RDI + 0xc]
+18052ae14  JNZ 0x18052ae1f
+18052ae16  MOV RAX,qword ptr [RDI]
+18052ae19  MOV RCX,RDI
+18052ae1c  CALL qword ptr [RAX + 0x8]
+18052ae1f  CALL qword ptr [0x1805c95b0]
+    CALL -> write_dump @ EXTERNAL:00000003
+18052ae25  MOV RDX,RBP
+18052ae28  LEA RCX,[RSP + 0x58]
+18052ae2d  CALL 0x1805283f0
+    CALL -> FUN_1805283f0 @ 1805283f0
+18052ae32  MOV RDX,RAX
+18052ae35  LEA RCX,[RBX + 0x70]
+18052ae39  CALL 0x180527e30
+    CALL -> FUN_180527e30 @ 180527e30
+18052ae3e  MOV RDI,qword ptr [RSP + 0x60]
+18052ae43  TEST RDI,RDI
+18052ae46  JZ 0x18052ae66
+18052ae48  DEC.LOCK dword ptr [RDI + 0x8]
+18052ae4c  JNZ 0x18052ae66
+18052ae4e  MOV RAX,qword ptr [RDI]
+18052ae51  MOV RCX,RDI
+18052ae54  CALL qword ptr [RAX]
+18052ae56  DEC.LOCK dword ptr [RDI + 0xc]
+18052ae5a  JNZ 0x18052ae66
+18052ae5c  MOV RAX,qword ptr [RDI]
+18052ae5f  MOV RCX,RDI
+18052ae62  CALL qword ptr [RAX + 0x8]
+18052ae65  NOP
+18052ae66  MOV RCX,qword ptr [RSP + 0x198]
+18052ae6e  CALL qword ptr [0x1805c9270]
+    CALL -> _Mtx_unlock @ EXTERNAL:00000053
+18052ae74  TEST EAX,EAX
+18052ae76  JZ 0x18052ae80
+18052ae78  MOV ECX,EAX
+18052ae7a  CALL qword ptr [0x1805c9278]
+    CALL -> _Throw_C_error @ EXTERNAL:00000054
+18052ae80  LEA R11,[RSP + 0x180]
+18052ae88  MOV RBX,qword ptr [R11 + 0x10]
+18052ae8c  MOV RBP,qword ptr [R11 + 0x20]
+18052ae90  MOV RSI,qword ptr [R11 + 0x28]
+18052ae94  MOV RSP,R11
+18052ae97  POP RDI
+18052ae98  RET
+LISTING_COUNT=106 COMPLETE
+--- XREFS TO ENTRY ---
+1806619c0 DATA caller=<none>
+180616cf8 DATA caller=<none>
+1805241a1 UNCONDITIONAL_CALL caller=FUN_180524190 @ 180524190
+180528f1b UNCONDITIONAL_CALL caller=FUN_180528e90 @ 180528e90
+1805297a0 UNCONDITIONAL_CALL caller=FUN_1805296e0 @ 1805296e0
+180529a5d UNCONDITIONAL_CALL caller=FUN_180529a20 @ 180529a20
+XREF_COUNT=6
+===== V31 FUNCTION 18052ad00 END =====
+===== V31 COMPLETE =====
