@@ -34,7 +34,7 @@ Always update `TECHNICAL_LOG.md` with evidence, confidence, unresolved questions
 ### Current documentation checkpoint
 - `TECHNICAL_LOG.md`: includes V19 call ABI, corrected bilinear normalization (128), and one-shot startup calibration interpretation.
 - `NEXT_STEPS.md`: authoritative ordered plan; current next action is run V20.
-- `PROGRESS.md`: unchanged; ~62% remains a provisional planning estimate, not a measured metric.
+- `PROGRESS.md`: updated with the V19 ABI and startup-calibration milestone; ~62% remains a provisional planning estimate, not a measured metric.
 - `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: geometry and calibration distinction documented.
 - `analysis/v19.txt`: exact V19 x64 Listing snapshot copied from main into this work branch.
 - `analysis/ExportKinectMapperTransformV20.java`: expanded Ghidra exporter; committed but not yet run.
