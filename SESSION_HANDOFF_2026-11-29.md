@@ -59,6 +59,15 @@ Resume by auditing the Windows x64 callsite stack/registers and successful-resul
 ### 2026-11-29 corrections and additional reverse-engineering evidence
 
 - Correction: `FUN_180526b40` balances its four quantized bilinear weights to **128** (`0x80`), not 255. Its residual is `wTL - 0x80 + wTR + wBL + wBR`. Exact scale and initial rounding constants remain unresolved.
-- `FUN_18050fb20` maps color and depth selectors independently: selector 0=80x60, 1=320x240, 2=640x480, 3=1280x960. Helper +0x28 is color resolution; +0x2c is depth resolution.
+- `FUN_18050fb20` maps color and depth selectors independently: selector 0=80x60, 1=320x240, 2=640x480, 3=1280x960. Helper +0x28 is depth resolution; +0x2c is color resolution.
 - Before the mapper call, `local_238` points to `local_228` and `local_240` points to `local_200`. The SDK signature makes color X then color Y the likely output order, but Ghidra Listing must confirm the actual Windows x64 stack argument order.
 - New commits for this correction batch: `e38b9ac` (technical log), `6d954b6` (next steps), `8d5eb55` (geometry bridge), `58475a1` (bilinear entry comment). Resolution-table documentation is committed in this same documentation batch.
+
+
+### V19 Listing — call ABI fully recovered
+
+Source: `analysis/v19.txt` on `main`, blob SHA `77aafe61ab0eb180c8c05454632c804a2786aec0`, instructions at `0x180510470–0x180510509`.
+
+At `CALL qword ptr [RAX+0x60]`: RCX=this; RDX=color selector from helper +0x2c; R8D=depth selector from +0x28; R9D=null view-area. Stack +0x20=depth X, +0x28=depth Y, +0x30=packed depth (rounded sample <<3), +0x38=pColorX pointing to `[RSP+0x78]`, +0x40=pColorY pointing to `[RSP+0x50]`. Negative HRESULT skips success processing.
+
+Input point floats are rounded sign-aware: third float→depth X, second→depth Y, first→packed depth. On success, depth X and returned color X are mirrored with width-1-X; Y is not inverted in that immediate step. An inverse 3x3 camera transform and further vector transforms follow. Final output clipping and the full post-call coordinate transform remain open.
