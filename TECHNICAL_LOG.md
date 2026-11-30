@@ -1795,3 +1795,6 @@ Source: `analysis/v20.txt`, especially the complete Listing range for `FUN_18051
 The current adapter's Float-mm depth handling and RGB24 conversion are directionally compatible with the observed output *types*, but exact source units, pixel mirroring and camera processing must be checked at the FaceShift consumer boundary. Do not apply the legacy `>>3` operation to libfreenect2 Float depth. Ensure each plane is mirrored exactly once, and preserve independent source dimensions until downstream requirements are proven.
 
 Work performed: V20 Listing inspection and documentation only. No adapter code, build, tests or physical-device capture changed.
+
+
+V21 follow-up prepared: `analysis/ExportFaceShiftFrameConsumerV21.java`. Unlike the broad V20 listing exporter, it requests decompilation for `FUN_18051a3a0`, startup calibration/parameter helpers, the three-map builder and projection/remap functions; it also exports xrefs and a focused Listing for the frame consumer. V21 has been committed but not run. Its purpose is to resolve whether calibration state and per-camera lens-remap maps affect normal frames after `FUN_180510d40` installs the independent RGB/depth planes.
