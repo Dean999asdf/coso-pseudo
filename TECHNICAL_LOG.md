@@ -1332,3 +1332,39 @@ New evidence from `coso.pseudo.part-047`:
 - The constructor alone does not reveal where `FUN_180506250` is registered or invoked. `FUN_1804fee90` is a shared-object construction helper; its own presence is not proof of scheduler registration. Textual xref scans across parts 045–052 still show no external callsite for `FUN_180506250` or `FUN_180506be0`.
 
 Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initialization/destruction path to find where the driver shared pointer is stored and how its callbacks are connected. Preserve the raw function names and offsets until the vtable contents/call targets are recovered. Project estimate remains **~55%**; no native backend or ABI bridge has been implemented.
+
+
+## 2026-11-29 — V17–V19 evidence consolidation and first acquisition implementation
+
+### Reverse-engineering evidence carried forward
+
+Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repository `main`.
+
+- `FUN_180510990` coordinates the two event-backed acquisition callbacks. The recovered coordinator checks both stream-ready flags at helper offsets `+0x40` and `+0x41`, compares timestamp/counter fields at `+0x50` and `+0x58`, and accepts only a strict delta below its threshold. Exact units and the numeric threshold are not yet established.
+- `FUN_180510d40` consumes the two helper buffers, builds an `fs::RGBDFrame`, converts the 16-bit depth source by shifting right three bits into float output, converts four-byte color input into three-byte output, mirrors both rows horizontally, clears the ready flags, and calls `FUN_18051a3a0`. The shift is confirmed as an operation, not as a physical-unit or invalid-pixel interpretation.
+- `FUN_18050f2e0` and `FUN_18050f3e0` wait on separate event handles, retrieve frame/accessor data through a device virtual call, copy into separate helper buffers, set separate ready flags, record metadata/timestamp fields, and release temporary frame/accessor ownership. The buffer-to-stream identity is not yet proven from the evidence recorded here.
+- `FUN_18050fb20` configures camera/image geometry using mode fields at helper `+0x28` and `+0x2c`; supported branches include multiple output dimensions. Do not replace this geometry stage with an uncalibrated resize.
+
+### Source implementation added on branch `work/2026-11-29-remap-sync`
+
+- `adapter/Libfreenect2Capture.hpp`: RAII wrapper around libfreenect2 v0.2.0 `Freenect2`, `Freenect2Device`, and `SyncMultiFrameListener`. It enumerates/opens a device, registers Color and Depth listeners, starts/stops/closes the device, validates incoming frame status/layout, copies frame bytes before releasing the frame map, unwraps the shared 32-bit timestamp timeline, and returns a synchronized owned `FramePair`.
+- `adapter/FaceShiftPlaneConverter.hpp`: converts float depth and BGRX/RGBX color into FaceShift-compatible single-channel float and three-channel byte planes, applying the observed horizontal mirror. Invalid/non-positive float depth values are normalized to zero as an adapter policy; this policy still needs runtime compatibility validation.
+- `adapter/FaceShiftRgbdPlanes.hpp`: transactionally converts a pair without resizing/registering the different source resolutions.
+- `adapter/CMakeLists.txt` and tests: pure tests for pairing, timestamp unwrapping, pixel conversion and paired-plane conversion; optional compile-only probe for libfreenect2 headers.
+
+### API facts checked against upstream libfreenect2 v0.2.0 headers
+
+- `Frame::Depth` is 512x424 float depth in millimeters; non-positive, NaN and infinity are documented as invalid/missing.
+- `Frame::Color` is 1920x1080 BGRX or RGBX.
+- Frame timestamps are uint32 values documented as approximately/exactly 0.1 ms ticks; the wrapper keeps the threshold explicit in those ticks rather than inventing a tolerance.
+- `SyncMultiFrameListener` collects the requested frame types and caller must release the returned `FrameMap`; the wrapper uses a scope guard to do so.
+- `Frame` has no row-stride field in this API; the wrapper derives tightly packed row bytes from width and bytes-per-pixel for the documented decoded formats.
+
+### Verification and limits
+
+- GitHub source commits were created on `work/2026-11-29-remap-sync`; no new Ghidra output is required from the user.
+- No C++ build has been executed in this environment. The CMake tests and optional SDK compile probe are committed but remain unrun.
+- No Kinect runtime test, FaceShift load test, native Qt plugin, ABI-compatible sensor implementation, or end-to-end tracking test exists yet.
+- No claim is made that the experimental float-depth conversion is numerically identical to the original Kinect SDK `uint16 >> 3` representation. Validate values/units against real frames and the original consumer before integration.
+- Original binary, source evidence, and Release V1.0 remain untouched.
+
