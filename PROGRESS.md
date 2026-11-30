@@ -652,3 +652,17 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - Startup/parser warnings remain: one RGB packet-size/sequence mismatch and depth packet-loss notices (1 and 3 packets in the shown log). They did not stop the run, but packet-perfect transport is not established.
 - **Scope limit:** this validates execution and nonempty output from libfreenect2 Registration with factory camera parameters only. It does not prove geometric/calibration compatibility with FaceShift, exact pixel alignment, original depth scaling equivalence, or plugin integration. No plugin ABI/load or facial tracking test has occurred.
 - Detailed output supplied in the project conversation on 2026-11-29; next engineering step is to compare the registration coordinate/calibration contract with the original FaceShift Kinect geometry path before integrating it.
+
+
+## 2026-11-29 — 600-pair timestamp-gap telemetry completed on physical Kinect v2
+
+- User rebuilt the updated adapter/tests/Libfreenect2DeviceProbe.cpp successfully and ran 600 paired frames against Kinect v2 serial 007406443747.
+- **600 valid pairs; 0 nonzero-status pairs; 0 incomplete frame maps; 0 wait timeouts.** Wall-clock elapsed: 40.706 s; observed listener pair rate: 14.74 pairs/s.
+- Within-pair Color-vs-Depth timestamp delta: min/mean/max = 179 / 179.67 / 180 ticks.
+- Color consecutive received-frame gaps: min/mean/max = 533 / 534.22 / 1067 ticks; 599 samples. Histogram: 533 ticks = 399, 534 ticks = 199, 1067 ticks = 1.
+- Depth consecutive received-frame gaps: identical values and histogram.
+- libfreenect2 v0.2.0 timestamp unit is documented approximately 0.1 ms/tick. Thus the common 533/534 gaps are about 53.3–53.4 ms; the single 1067 gap is about 106.7 ms.
+- Timestamp range from first to last sampled pair: depth 1,389,508 to 1,709,508 = 320,000 ticks (~32.0 s); wall-clock capture took 40.706 s. This ~8.7 s difference is a meaningful observation, but not yet a proven queue-latency measurement because timestamps and wall clock are not tied to a shared clock origin and listener buffering behavior has not been characterized.
+- Log showed one RGB packet-size/sequence mismatch at startup. No depth packet-loss warnings appeared in this run. Parser silence is not proof of lossless USB transport.
+- **Interpretation:** both streams' listener-delivered timestamp gaps are extremely consistent around 53.3 ms, with one roughly doubled gap. The listener delivered 600 pairs at only 14.74 pairs/s wall-clock. This establishes the cadence of the pairs observed by this probe, not the Kinect's native sensor cadence or an exact frame-drop count. The identical Color/Depth gap distributions and stable within-pair delta are useful evidence of synchronized paired delivery.
+- Detailed report: reports/2026-11-29-kinect-v2-timestamp-gaps.md.
