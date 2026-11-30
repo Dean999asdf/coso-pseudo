@@ -20,7 +20,9 @@ OpenNI2 and Unity are excluded. Original binaries, `coso.pseudo`, `fs-1_MSKinect
 - Raw Kinect v2 planes: depth 512x424 Float millimetres; color 1920x1080 BGRX/RGBX.
 - Physical libfreenect2 Registration probe: 120/120 pairs processed with factory camera parameters; output undistorted depth and registered color both 512x424.
 - Adapter conversion stage currently mirrors rows horizontally, converts depth to float millimetres and color to RGB24, and deliberately preserves independent input dimensions.
-- Original FaceShift mapping path is Kinect v1 depth-pixel → color-pixel. Its virtual target at interface offset +0x60 and exact geometry contract remain unresolved.
+- Original FaceShift +0x60 virtual call is identified as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`; V19 Listing resolves its Windows x64 register/stack ABI, selector roles and output pointers.
+- Cross-function analysis shows this mapper is part of a one-shot startup `fs::SensorCalibration` path, not proven normal per-frame registration. The flag is set by `FUN_18050f000`, checked by `FUN_180510d40` and cleared by `FUN_18050fb20`.
+- Bilinear camera lens-remap weights in `FUN_180526b40` are corrected to sum to 128 (`0x80`), not 255. Three per-slot camera remap maps remain to be traced to their consumers.
 
 These results validate adapter components and hardware probes only. **They do not validate a FaceShift-loadable plugin.**
 
@@ -30,10 +32,10 @@ These results validate adapter components and hardware probes only. **They do no
 
 | Area | Status |
 |---|---:|
-| Original FaceShift architecture / RGB-D consumer reverse engineering | ~85% |
+| Original FaceShift architecture / RGB-D consumer reverse engineering | ~85%; +0x60 mapper ABI resolved, startup calibration identified |
 | Capture, synchronization and pixel-plane adapter components | ~80% |
 | Kinect v2 physical acquisition and Registration probes | Passed at probe level |
-| Geometry equivalence / calibrated mapping | In progress; not validated |
+| Geometry equivalence / calibrated mapping | In progress; startup calibration outputs and lens-remap consumers still to trace; not validated |
 | FaceShift Qt 4.8.6 plugin ABI bridge | Not yet confirmed complete |
 | FaceShift-loadable build and sensor enumeration | Not verified |
 | FaceShift RGB/depth delivery and sustained tracking | Not verified |
@@ -42,12 +44,13 @@ Do not describe the plugin as built, loaded, integrated, or tracking. No product
 
 ## Next milestone
 
-Resolve the geometry contract before connecting registration output to FaceShift:
-1. Identify the exact original virtual +0x60 mapper target/prototype.
-2. Recover original coordinate conventions and output dimensions.
-3. Capture a checkerboard/planar calibration dataset with known distance and image positions.
-4. Compare depth-to-color mapping against libfreenect2 Registration using measured reprojection error.
-5. Only then choose registered depth-grid color or another explicitly calibrated output contract.
+Resolve startup calibration and geometry before connecting registration output to FaceShift:
+1. Run `analysis/ExportKinectMapperTransformV20.java`; trace where the startup `fs::SensorCalibration` result is stored and consumed.
+2. Identify the consumers and exact roles of the three per-slot camera lens-remap maps.
+3. Confirm active runtime dimensions and final coordinate conventions after all transforms.
+4. Capture a checkerboard/planar calibration dataset with known distance and image positions.
+5. Compare libfreenect2 Registration against measured reprojection error; do not assume equivalence with the Kinect v1 startup calibration path.
+6. Only then choose registered depth-grid color or another explicitly calibrated output contract.
 
 After geometry: implement and validate the Qt 4.8.6 plugin ABI, then test plugin load, enumeration, RGB, depth, paired frames and sustained tracking.
 
@@ -56,4 +59,6 @@ After geometry: implement and validate the Qt 4.8.6 plugin ABI, then test plugin
 - `TECHNICAL_LOG.md`: chronological evidence, tool/source, observation, confidence and falsification test.
 - `NEXT_STEPS.md`: authoritative ordered task list.
 - `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: detailed geometry checkpoint.
+- `analysis/v19.txt`: x64 Listing that resolves the legacy mapper call ABI.
+- `analysis/ExportKinectMapperTransformV20.java`: next Ghidra exporter; committed but not yet run.
 - Update progress only when a concrete milestone changes. Preserve all historical evidence and clearly mark hypotheses.
