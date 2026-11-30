@@ -1,0 +1,26 @@
+name: RGB-D adapter tests
+
+on:
+  push:
+    branches:
+      - "work/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  adapter-tests:
+    name: Adapter tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S adapter -B build -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
