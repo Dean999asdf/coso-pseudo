@@ -695,3 +695,20 @@ Exportar explícitamente FUN_1805243d0; volcar memoria alrededor de 0x1805cf1a8 
 - Xrefs a `0x1805cf1a8`: solo referencias de `FUN_1805286d0` y `FUN_180528880` (4 ubicaciones), coherente con construcción/copia de RAMAccessor. Xrefs a `0x1805cf020`: 0; esa dirección pertenece a texto/assert dentro del volcado de `0x1805cf000`, no es una vtable independiente. `0x1805cf228` sigue siendo el control block shared_ptr, no el accessor.
 - Conclusión: V43 resuelve el destino candidato del virtual getter `+0x08` para RAMAccessor, pero no aún la semántica del descriptor, su layout exacto, ni el tipo concreto del accessor que FrameCombiner transfiere al IR wrapper.
 - Siguiente análisis: exportar `FUN_180528f90`, `FUN_180528b40`, `FUN_180528ba0`, `FUN_18052aea0`, `FUN_18052a9b0`, además de `FUN_180528880` y xrefs/constructores asociados. Seguir también los destinos `FUN_18052c840/FUN_18052d140` por separado para descartar otras familias de accessor.
+
+
+## V44 — RAMAccessor virtual getter: shared ownership pair, not pixel descriptor (2026-11-30)
+
+Output: `analysis/v44` (SHA `ec8a5201b34c2eee4f58c2e1394a9d86ca9fb1b0`), complete: 44 caller functions dumped.
+
+- V43 had identified the vtable at `0x1805cf1a8` as `fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>`, with slot `+0x08 -> FUN_180528f90`. V44 exports that method's body.
+- `FUN_180528f90` zero-initializes a two-qword output at `param_2`, reads qwords from source object offsets `+0x08` and `+0x10`, increments the reference count at the control block's `+0x08`, then calls `FUN_180524bf0` to populate the output pair. This is shared-ownership copy/assignment behavior, not direct pixel-descriptor serialization.
+- `FUN_180528a30` independently confirms the two-qword pair semantics: reads source pair `param_2[0..1]`, increments control-block refcount, assigns both qwords into destination, and releases the destination's prior control block. This is a shared-pointer-like pair (stored pointer + control block), not a width/stride pair by itself.
+- `FUN_180528880` is the RAMAccessor<Image<uint8_t,1>> destructor path: it releases the shared control block at object offset `+0x10`, then restores the base `fs::Accessor<Image<uint8_t,1>>` vtable. `FUN_180528b40` invokes it and conditionally deletes the object.
+- The alternate vtable family at `0x1805cf000` uses a different destructor/base vtable (`FUN_180528ba0` → `FUN_1805289a0`) but shares getter `FUN_180528f90`, mutable check `FUN_18052aea0`, and update entry `FUN_18052a9b0`. This suggests another specialization/layout shares the same shared-pair getter; its exact template type is not established here.
+- A distinct family at `0x1805cf400` uses a different set of functions (`FUN_18052c840`, `FUN_18052c8a0`, `FUN_18052c900`, `FUN_18052c960`), each copying nine 32-bit values to/from a parameter object. This is not the same two-qword shared-pointer getter and should not be conflated with the IR RAMAccessor.
+- Important limitation: V44 does **not** recover `FUN_180524bf0` itself, the concrete object/control-block types behind the pair, or the ultimate source data layout consumed downstream. The existing two-uint16 sampling behavior in `FUN_1805271d0` remains unresolved. Do not claim that V44 identifies the two sampled planes or descriptor field semantics.
+
+### Next investigation
+
+Export `FUN_180524bf0` and follow the actual object pointer copied out by `FUN_180528f90` into the producer path feeding the IR wrapper. Trace constructors/assignments of the source accessor object (including the alternate `0x1805cf000` family) and connect the resulting object to `FUN_1805271d0`'s two uint16 reads. Keep the scope narrow: one V45 script/output cycle.
