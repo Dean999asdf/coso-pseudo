@@ -144,7 +144,14 @@ public class ExportFaceShiftIRProducerV43 extends GhidraScript {
             dumpMemory(0x1805cb3b0L, 0x100); // IRGBDFrame vtable
             dumpMemory(0x1805ce728L, 0x180); // RGBDFrame vtable
             dumpMemory(0x1805ce700L, 0x40);  // nearby RTTI/vtable metadata
-            dumpMemory(0x1805cf000L, 0x240); // nearby wrapper/accessor RTTI and vtables candidates\n            dumpMemory(0x1805cf400L, 0x180); // nearby type metadata candidates\n            dumpMemory(0x1805cf1a8L, 0x100); // RAMAccessor<Image<unsigned_char,1>> object vtable\n            dumpMemory(0x1805cf020L, 0x240); // nearby polymorphic accessor vtable candidates\n            dumpMemory(0x1805cf228L, 0x80); // shared control-block vtable (not object vtable)\n            dumpXrefsToAddress(0x1805cf1a8L);\n            dumpXrefsToAddress(0x1805cf020L);\n            dumpXrefsToAddress(0x1805cf228L);
+            dumpMemory(0x1805cf000L, 0x240); // nearby wrapper/accessor RTTI and vtables candidates
+            dumpMemory(0x1805cf400L, 0x180); // nearby type metadata candidates
+            dumpMemory(0x1805cf1a8L, 0x100); // RAMAccessor<Image<unsigned_char,1>> object vtable
+            dumpMemory(0x1805cf020L, 0x240); // nearby polymorphic accessor vtable candidates
+            dumpMemory(0x1805cf228L, 0x80); // shared control-block vtable (not object vtable)
+            dumpXrefsToAddress(0x1805cf1a8L);
+            dumpXrefsToAddress(0x1805cf020L);
+            dumpXrefsToAddress(0x1805cf228L);
             LinkedHashSet<Function> callerSet = new LinkedHashSet<Function>();
             p("\n===== V43 ROOT XREF DISCOVERY BEGIN =====");
             for (long ea : roots) {
