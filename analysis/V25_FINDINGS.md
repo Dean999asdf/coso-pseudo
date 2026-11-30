@@ -593,3 +593,29 @@ Investigar el tipo `IRGBDFrame` y su relación con los objetos de stream/accesso
 
 ### Próximo objetivo V39
 Exportar las entradas de ambas vtables (`IRGBDFrame` y `RGBDFrame`), el destructor/operaciones virtuales de `RGBDFrame`, `FUN_1805243d0` y los constructores/rebuilders que inicializan los wrappers `+0x60/+0xe8/+0x170`. Rastrear las escrituras al shared object `+0x70` del wrapper IR y localizar el tipo concreto cuyo slot `+0x08` devuelve el descriptor. No etiquetar el accessor como `IRGBDFrame` sin una relación de tipos directa.
+
+
+## V39 — vtables reales y composición de RGBDFrame (2026-11-30)
+
+### Hallazgos confirmados
+- El dump de memoria en `0x1805cb3b0` muestra la vtable de `IRGBDFrame`: primer slot `0x18050c370` (destructor/deleting-destructor thunk) y slots siguientes `_purecall`. Esto confirma que `IRGBDFrame` es una interfaz abstracta; no es una clase concreta de accessor ni contiene un getter descriptor implementado.
+- La vtable de `RGBDFrame` empieza en `0x1805ce728` y sus slots apuntan a implementaciones concretas (p.ej. `FUN_180524b90`, `FUN_1805255e0`, `FUN_1805255c0`, `FUN_1805255b0`, `FUN_180525660`, `FUN_180525600`, `FUN_1805255f0`, `FUN_180525180`). No se debe confundir esta vtable de frame con la vtable del accessor alojado en cada wrapper.
+- `FUN_180524440` instancia `RGBDFrame`: llama al ctor abstracto base, instala vtable `RGBDFrame`, y crea estado interno de `0x248` bytes mediante `FUN_1805243d0`. El cuerpo de `FUN_1805243d0` no quedó exportado en V39 (aunque su llamada está confirmada), así que el detalle de inicialización interna sigue pendiente.
+- `FUN_180525180` copia el estado de frame: llama a helpers separados para wrappers Depth (`+0x60`), RGB (`+0xe8`) e IR (`+0x170`). Los tres helpers siguen el mismo patrón de sincronización/copia, pero invocan getters tipados diferentes.
+- IR `FUN_180528c90`: toma el shared object del wrapper (`+0x70`) bajo mutex `+0x80`; si existe llama `FUN_180529030` para obtener su descriptor, crea `fs::Image<unsigned_char,1>` vía `FUN_180527eb0` y lo instala en el wrapper destino mediante `FUN_18052a9c0`. Si no hay objeto, limpia/reset del destino.
+- RGB `FUN_180528d90` obtiene descriptor por `FUN_1805290c0`, crea `Image<unsigned_char,3>` y lo instala vía `FUN_18052ab60`.
+- Depth `FUN_180528e90` obtiene descriptor por `FUN_180529150`, crea `Image<float,1>` y lo instala vía `FUN_18052ad00`.
+- Por tanto, los tres subwrappers representan tipos de imagen destino distintos: IR = byte/1 canal; RGB = byte/3 canales; Depth = float/1 canal. El getter IR `FUN_180529030` sigue invocando el virtual `+0x08` sobre el objeto compartido fuente; V39 aún no identifica esa clase/vtable concreta.
+- `FUN_18052a7a0` (llamada por `FUN_180525a70`) copia un bloque de parámetros/metadata y asigna `ICameraParameters`; no instala el accessor IR. Es un setter de parámetros del wrapper.
+
+### Conclusión V39
+V39 confirma que `IRGBDFrame` es abstracta y que `RGBDFrame` es la clase concreta de frame que agrupa tres wrappers tipados. La copia de frame materializa el wrapper IR como imagen destino `Image<unsigned_char,1>`, pero su accessor fuente continúa siendo una abstracción polimórfica distinta. La ruta exacta del accessor queda acotada a las escrituras del shared object `+0x70` del wrapper IR y su clase de implementación.
+
+### Límites / no demostrado
+- No se exportó correctamente el cuerpo de `FUN_1805243d0` (inicializador del bloque de estado de `0x248` bytes).
+- La vtable concreta del objeto almacenado en wrapper IR `+0x70` no aparece identificada; `FUN_180529030` todavía hace llamada virtual a `+0x08` sin tipo concreto.
+- No se resolvió la semántica de las dos palabras del descriptor ni el formato/orden de las dos muestras `uint16` leídas por `FUN_1805271d0`.
+- Análisis estático solamente; no demuestra plugin cargable ni tracking.
+
+### Próximo objetivo V40
+Volcar `FUN_1805243d0` y los constructores/destructores del bloque de estado; ampliar el rastreo de escrituras a `wrapper IR +0x70` y de llamadas a `FUN_180529030`. Inspeccionar las vtables de los objetos `RAMAccessor` y de cualquier tipo que se pase a `FUN_18052a9c0`, separándolas de la vtable de `RGBDFrame`. Seguir también los constructores `FUN_180527eb0` y el tipo que implementa el descriptor virtual.
