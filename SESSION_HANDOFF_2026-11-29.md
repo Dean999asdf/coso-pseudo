@@ -49,3 +49,8 @@ At the beginning of the new session, inspect the current branch and read `SESSIO
 The legacy virtual call at `FUN_18050fb20` +0x60 has been identified with high confidence as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` from Kinect SDK 1.8. It maps a depth pixel and packed Kinect v1 depth value to color pixel coordinates. The call's first two arguments correspond to helper offsets +0x2c (color resolution) and +0x28 (depth resolution), followed by null view-area. The generated point X/Y and depth<<3 are prepared before the call. Exact trailing stack argument order and output pointer order still need Ghidra Listing confirmation.
 
 Resume by auditing the Windows x64 callsite stack/registers and successful-result coordinate post-processing. Do not port packed Kinect v1 depth to Kinect v2 and do not assume libfreenect2 Registration is geometrically equivalent.
+
+
+## 2026-11-29 — Bilinear map pipeline clarification
+
+`FUN_180526b40` is part of a separate camera lens-distortion remap pipeline: `FUN_18051b5b0` creates three per-slot maps using `FUN_180526a80` and `FUN_180526df0`; `FUN_180523c70` normalizes camera coordinates, applies radial/tangential distortion, then reprojects to pixels; `FUN_180526b40` creates the clamped 2x2 source neighborhood and four 8-bit weights summing to 255. Do not confuse this per-camera undistortion table with the Kinect v1 depth-to-color mapper at +0x60 or with libfreenect2 Registration. Exact RGB/depth/IR slot identities still need consumer tracing.
