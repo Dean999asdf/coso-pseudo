@@ -89,3 +89,6 @@ Input point floats are rounded sign-aware: third float→depth X, second→depth
 ### Startup calibration trigger resolved
 
 `FUN_18050f000` sets helper byte +0x64 to 1 after successful Kinect v1 initialization and stream opening. `FUN_180510d40` checks it and calls `FUN_18050fb20`; `FUN_18050fb20` clears it. Treat this as one-shot startup calibration per sensor initialization. Next, trace where `fs::SensorCalibration` output is stored and consumed by RGB-D frame processing.
+
+
+V20 exporter scope now also includes `FUN_18050f000`, `SensorCalibration` setup/solver helpers, depth/color `Image<T,C>` construction and plane installation, and `FrameCombiner` queue functions. Run the updated script version from the work branch, not an older local copy.
