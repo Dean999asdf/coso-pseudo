@@ -504,3 +504,15 @@ Preparado en la rama activa:
 - El script escribe directamente a un archivo seleccionado y exporta los roots más hasta 100 callers únicos; no depende de copiar una consola grande.
 
 V35 todavía no fue ejecutado. No hay nuevos resultados de runtime ni evidencia adicional sobre la clase concreta del accessor. Ejecutar y guardar el resultado como `analysis/v35`.
+
+
+## 26. V35 — IR source accessor: getter boundary confirmed, producer still unresolved
+
+- Export: `analysis/v35`; goal was to trace the IR middle-path accessor source and concrete implementation of virtual getter `+0x08`.
+- `FUN_180529030` locks wrapper mutex `+0x80`, reads shared object pointer `+0x70`, and when non-null calls that object's vtable entry `+0x08` with the output descriptor. When null, it clears both descriptor words. This confirms the descriptor is supplied by a polymorphic source accessor; it does not identify its concrete class.
+- `FUN_180528fd0` is the synchronized presence check for the same shared object. `FUN_180524120` returns the middle/IR wrapper at containing-object offset `+0x170`.
+- `FUN_180515030` uses the getter output in both full-remap and ROI-copy branches. Full remap calls `FUN_1805271d0` and installs the generated one-channel byte image via `FUN_180525a60`. The generated image type is not evidence for the source pixel format.
+- `FUN_18052a9c0` is confirmed as destination-side storage management: it creates or updates a `RAMAccessor<Image<unsigned_char,1>>`; its virtual `+0x10` mutability check and `+0x20` setter concern the stored destination accessor, not the unknown incoming producer.
+- New producer/queue lead: `FUN_180522f80` is called from the per-frame processing path and queries source frame virtual gates `+0x48` (RGB), `+0x08` (Depth), and `+0xf0` (IR). It maintains/uses queue-like structures and per-stream state. V35 did not yet prove which object is passed into the middle wrapper or resolve the source getter vtable.
+- V35 did not identify the concrete vtable implementation for `+0x08`, descriptor word semantics, or meaning of the two uint16 samples consumed by `FUN_1805271d0`. Do not claim those are a particular Kinect v2 plane or calibration format.
+- Next target V36: trace `FUN_180522f80` and helpers `FUN_180522e80`, `FUN_180522bd0`, `FUN_180522c20`, `FUN_180522840`, plus frame/interface virtual dispatch and assignments reaching the middle wrapper. Goal: identify the producer object and concrete accessor vtable, not merely the consumer.
