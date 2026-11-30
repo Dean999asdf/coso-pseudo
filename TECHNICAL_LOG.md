@@ -1390,3 +1390,21 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - `FUN_18050f2e0` copies its acquired frame payload into helper buffer `+0x38` and sets ready flag `+0x41`. `FUN_180510d40` consumes `+0x38` as four-byte-per-pixel color input and writes three-byte color output. Therefore `FUN_18050f2e0` is the **color callback** (high confidence).
 - `FUN_18050f3e0` copies into helper buffer `+0x30` and sets ready flag `+0x40`. `FUN_180510d40` consumes `+0x30` as 16-bit depth input and shifts each sample right by three before writing float output. Therefore `FUN_18050f3e0` is the **depth callback** (high confidence).
 - This resolves callback identity from producer-to-consumer dataflow. It does not independently prove the semantic meaning of the numeric stream arguments 4 and 1 passed during device stream setup; those API enum values remain separate.
+
+## 2026-11-29 — libfreenect2 v0.2.0 header API cross-check and Windows probe
+
+### Source evidence
+- Cross-checked against the upstream OpenKinect/libfreenect2 v0.2.0 source release commit `83f88b4`.
+- `include/libfreenect2/libfreenect2.hpp` declares the used device/context methods: `enumerateDevices`, `openDevice(serial)`, `openDefaultDevice`, `setColorFrameListener`, `setIrAndDepthFrameListener`, `start`, `stop`, and `close`.
+- `include/libfreenect2/frame_listener_impl.h` declares `FrameMap`, `SyncMultiFrameListener(unsigned int)`, `waitForNewFrame(FrameMap&, int)`, and `release(FrameMap&)`.
+- `include/libfreenect2/frame_listener.hpp` declares the frame fields consumed by the adapter: `width`, `height`, `bytes_per_pixel`, `data`, `timestamp`, `status`, and `format`; it also declares `Frame::Float`, `Frame::BGRX`, and `Frame::RGBX`. The v0.2.0 timestamp comment says roughly or exactly 0.1 millisecond per tick.
+- The release header identifies Depth as 512x424 float millimeters and Color as 1920x1080 BGRX or RGBX. Actual runtime values still need measurement on the user's installation/device.
+
+### Change made
+- Added `adapter/validate-libfreenect2.ps1`, which checks the include directory and invokes CMake to compile only `libfreenect2_capture_compile`.
+- Updated `adapter/README.md` with the Windows invocation and an explicit statement of what the probe does not validate.
+
+### Confidence and limits
+- Confidence: high that the adapter references methods and members present in the upstream v0.2.0 headers.
+- Not yet verified: compile against the user's installed header tree, link against the installed library, live Kinect frame delivery, measured timestamp deltas, registration, or FaceShift ABI/load.
+- No Python/PyGhidra or additional Ghidra dump is needed for this validation step.
