@@ -186,3 +186,27 @@ This is direct evidence that calibration output is selectively written into fiel
 5. No ABI/load/enumeration/frame-delivery/tracking milestone is established by this reverse-engineering export.
 
 No further broad Ghidra export is justified yet. The highest-value remaining uncertainty is the exact identity and numeric range of the middle 16-bit stream, followed by the caller-supplied depth threshold and the propagation of calibrated CameraParameters into dispatcher state.
+
+
+## 10. V26 caller-level clarification and V27 target (2026-11-30)
+
+A caller-level re-read of `FUN_180515030` in V25, combined with the V26 listing, narrows the middle path:
+
+- The dispatcher enters this path only when the input object's virtual method at vtable byte offset `+0xf0` returns true.
+- `FUN_180524120` returns the middle-path image subobject at `*(object + 0x20) + 0x170`.
+- `FUN_180515030` first calls `FUN_180528fd0` on that subobject as a readiness/validity gate. When dimensions or crop state require a rebuild, it obtains a source buffer through `FUN_180529030`, allocates a destination through `FUN_180515560`, invokes `FUN_1805271d0`, and installs the result through `FUN_180525a60`.
+- When only a crop/ROI update is needed, it uses `FUN_180514800` to copy row spans into the destination. The helper uses explicit source/destination strides and byte counts; it is not a geometric registration routine.
+- `FUN_1805271d0` reads 16-bit unsigned values and writes byte output using the 8-byte remap entries and a right shift by 7. Its pointer arithmetic includes an additional address offset equal to the first integer in its source descriptor. Until the descriptor layout and the source accessor are resolved, do not reduce this to a generic single-plane `uint16 -> uint8` conversion or infer that the stream is IR.
+
+### Focused next extraction
+
+Added `analysis/ExportFaceShiftMiddlePathV27.java` (commit `523c834c1c2c9535589a80360d2ce69a1571d6ca`). It targets only:
+
+- `FUN_180528fd0` — middle image readiness/validity gate;
+- `FUN_180529030` — source-buffer accessor;
+- `FUN_180515560` — destination allocation/layout;
+- `FUN_18052a9c0` — middle output installation;
+- `FUN_18051b2e0` — common image-buffer allocation/resize;
+- `FUN_180524ea0` and `FUN_180524130` — comparison accessors for the RGB and depth paths.
+
+This is intentionally a narrow export, not another broad decompilation pass. The next decision depends on the exact source descriptor and buffer layout; the semantic label (IR or another intensity/auxiliary image) remains provisional.
