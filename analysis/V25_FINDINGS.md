@@ -404,3 +404,11 @@ The reverse-engineered frame conversion/accessor model is substantially clearer,
 - V32 does not reveal the concrete source object's vtable implementation for the middle descriptor getter; source descriptor layout and stream identity remain unresolved. IR/intensity remains only a hypothesis.
 - V32 has not established the FaceShift plugin ABI, host loading, device enumeration, frame delivery, or end-to-end tracking. No change to the provisional overall completion estimate.
 - Next research batch should inspect Qt plugin metadata/entrypoints and the concrete vtable method at the source object's slot +0x08, including vtable data xrefs around `0x180661480`, `0x180661570`, `0x180661750`, and related RTTI/typeinfo. Keep this as one consolidated export.
+
+
+## 20. V33 consolidated follow-up prepared (2026-11-30; not yet executed)
+
+- Script: `analysis/ExportFaceShiftQtAndVtableV33.java`.
+- Commit: `f4dc2af81c81544c337537ced3c8343b33a94f30`.
+- One-pass targets: decompile Qt plugin entrypoints; inspect vtable/data regions and xrefs surfaced by V32; search defined strings/data for FaceShift, sensor, Kinect, plugin, IID/interface and modality clues; decompile recovered target/caller functions.
+- Output goes directly to a user-selected file. This script is committed but has not yet been executed; no V33 result is claimed.
