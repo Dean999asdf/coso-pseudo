@@ -859,3 +859,24 @@ The user successfully compiled and ran the updated device probe for 600 pairs. R
 - 120-pair factory Registration run: 120 processed, zero listener timeouts, populated 512x424 registered output; calibration compatibility remains unproven.
 - Updated 600-pair timing probe: exact per-stream gap histograms recorded; host-arrival telemetry is the next instrumentation task.
 - No FaceShift-loadable plugin, plugin ABI bridge, in-FaceShift device enumeration, or facial tracking is verified.
+
+
+## Immediate next step — host-arrival timing probe
+
+The capture probe now records host delivery timing using `std::chrono::steady_clock` immediately after a successful paired listener wait. This source update is **not yet compiled or runtime-tested on Windows**.
+
+Run from `C:\\KinectDev\\coso-pseudo`:
+
+~~~powershell
+cmake --build .\\adapter\\build-libfreenect2-sdk --config Release --target libfreenect2_device_probe
+
+& ".\\adapter\\build-libfreenect2-sdk\\Release\\libfreenect2_device_probe.exe" "007406443747" 600
+~~~
+
+If the build succeeds, capture the complete output. Compare:
+- host pair-arrival span and min/mean/max inter-arrival;
+- device Color and Depth timestamp gap distributions;
+- within-pair Color/Depth skew;
+- wall-clock elapsed time and observed pair rate.
+
+Do not infer USB arrival time, sensor exposure cadence, queue depth, or exact dropped-frame count from these measurements alone. After this measurement, resume geometry/calibration comparison of `FUN_18050fb20` against libfreenect2 factory registration. No additional numbered Ghidra dump is currently requested.
