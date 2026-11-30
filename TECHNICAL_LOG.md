@@ -1603,7 +1603,7 @@ Sources inspected: `coso.pseudo.part-048`, `FUN_18051b5b0` (`0x18051b5b0`), `FUN
 - `FUN_180525d90` normalizes pixel coordinates using focal lengths and principal-point offsets.
 - `FUN_180523ce0` applies a radial/tangential distortion model (the formula uses radial powers and cross-axis terms, consistent with radial coefficients plus tangential terms; coefficient labels/order still require the CameraParameters field definition).
 - `FUN_180525d50` projects the distorted normalized coordinate back into pixel coordinates using focal lengths and principal point.
-- `FUN_180526b40` clamps the source top-left integer coordinate to `[0,width-2]` and `[0,height-2]`, computes fractional offsets, generates four bilinear weights, and adjusts quantization so their integer sum is 255 (the correction loop operates on the rounded 8-bit weights).
+- `FUN_180526b40` clamps the source top-left integer coordinate to `[0,width-2]` and `[0,height-2]`, computes fractional offsets, generates four bilinear weights, and balances the rounded 8-bit coefficients to a total of 128 (`0x80`), as corrected in the 2026-11-29 normalization addendum below.
 - This is a camera-model lens-distortion/remap-table pipeline. It is **not** the Kinect v1 depth-pixel→color-pixel mapper identified at `FUN_18050fb20` +0x60. Keep these two geometries separate.
 
 ### Bilinear entry layout confirmed
@@ -1613,7 +1613,7 @@ Sources inspected: `coso.pseudo.part-048`, `FUN_18051b5b0` (`0x18051b5b0`), `FUN
 - `+5`: top-right weight
 - `+6`: bottom-left weight
 - `+7`: bottom-right weight
-- The formulas show weights are derived from the fractional source coordinate and a scale constant; their exact constant symbols are not yet resolved from the global data export. The balancing logic confirms a total of 255 after quantization.
+- The formulas show weights are derived from the fractional source coordinate and a scale constant; their exact constant symbols are not yet resolved from the global data export. The balancing logic confirms a total of 128 (`0x80`) after quantization; this corrects the earlier 255 wording.
 - This confirms the storage layout in `adapter/FaceShiftBilinearMapEntry.hpp`, while narrowing its semantic role to per-camera lens remapping/undistortion.
 
 ### Remaining uncertainty
