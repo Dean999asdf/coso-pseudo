@@ -778,3 +778,11 @@ This is a compile-only check and does not require the Kinect connected. If it fa
 3. Build a small capture diagnostic that opens the Kinect and reports actual color/depth formats, dimensions, status, timestamp-delta distribution, and frame rate. Run it only after link configuration is grounded in the actual build outputs.
 4. Keep the pairing threshold explicit until measurements and the original DLL threshold units are reconciled.
 5. Registration/remapping and FaceShift Qt 4.8.6 ABI remain later milestones; do not claim the adapter is a FaceShift-loadable plugin.
+
+## Immediate next step — linked Kinect device probe
+
+1. Pull the latest `work/2026-11-29-remap-sync` commit.
+2. Configure the optional `libfreenect2_device_probe` with the actual paths to `include`, generated `build` headers, `build\lib\Release\freenect2.lib`, and `build\bin\Release` DLLs; exact PowerShell commands are in `adapter/README.md`.
+3. Build only `libfreenect2_device_probe`, then run it with the Kinect connected. Save the complete output.
+4. Use the observed dimensions/formats/status/timestamp deltas and frame rate to determine whether live acquisition is healthy. Do not infer the original FaceShift threshold from the probe alone.
+5. Only after live capture works, investigate registration/calibration compatibility and then FaceShift Qt/plugin ABI. No plugin load is claimed yet.
