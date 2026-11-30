@@ -761,3 +761,18 @@ Output: `analysis/v46` (SHA `c551f4702d09e2c7f2de5ef71f718bdc8fa10334`), complet
 ### V48 static refinement
 - Refinement after reviewing the first consolidated draft: the bounded caller-lineage pass now retains discovered upstream caller functions and merges them into the decompilation queue (after the direct root callers). This makes the three-level lineage useful not only as a name/reference map but also as candidate pseudocode for the sensor-to-frame producer path.
 - The cap remains 180 lineage nodes and 140 decompiled caller functions overall; duplicate functions are suppressed by the existing entry-point set. Static checks after this refinement: class/file name aligned, no stale V47 markers, balanced braces, lineage capture and merge present. No Ghidra execution/compilation claimed.
+
+
+## V46 re-analysis — sensor per-frame constructor path (static review)
+
+A focused reread of the already committed `analysis/v46` pseudocode clarifies the sensor-side path and narrows what is still missing:
+
+- `FUN_180510d40` is a per-frame sensor update path. After checking sensor/stream state and optionally running the one-shot calibration path, it obtains global clock time and creates an `fs::RGBDFrame` through `FUN_180509550`. It writes frame metadata/timestamp through virtual calls and copies two frame-side metadata blocks via `FUN_1805193f0` → `FUN_180524140` and `FUN_1805198a0` → `FUN_1805259f0`.
+- In this same update, `FUN_180509460` constructs an `fs::two_d::Image<float,1>` for depth. The function reads uint16 values from the sensor depth buffer at `param_1+0x30`, shifts each right by 3, converts to float, and writes horizontally reversed rows before installing through `FUN_180524190`.
+- `FUN_180509370` constructs an `fs::two_d::Image<unsigned_char,3>` for RGB. The function copies the three color channels from the sensor buffer at `param_1+0x38` in BGR-to-RGB order, ignores the fourth byte, horizontally reverses each row, and installs through `FUN_180525a80`.
+- After those two image installations, the path clears two sensor-state bytes and invokes `FUN_18051a3a0` with argument `3`. This is a strong direct RGB+Depth frame-construction path, but the shown body does not construct or install the IR image. Do not infer that the IR producer is absent: the IR stream may be populated in a separate producer/dispatch path or through another callback.
+- `FUN_180509550` allocates a shared `fs::RGBDFrame` control block and calls `FUN_180524440` for the frame object. `FUN_180509370` and `FUN_180509460` allocate pooled image objects of the concrete RGB3 and float1 specializations respectively. Their only direct code xrefs shown in V46 are the corresponding calls from `FUN_180510d40`.
+- `FUN_18050f680` allocates a 0x2a8-byte sensor object using `FUN_18050b770`, wraps it as `fs::MSKinectSensor` using `FUN_180506d10`, then transfers shared ownership. The constructor body `FUN_18050b770` still needs V48 output for field layout and stream/callback initialization.
+- V48 was expanded to include `FUN_180510990`, `FUN_180519350`, `FUN_1805193f0`, `FUN_1805198a0`, `FUN_180519c60`, `FUN_180506d10`, image storage helpers `FUN_18050f760` / `FUN_18050f910`, and sensor lifecycle callers `FUN_18050636e`, `FUN_180506e50`, `FUN_1805111d0`. The caller-lineage seeds now include the per-frame updater and its metadata helpers.
+
+Interpretation boundary: these facts are from static pseudocode/listings in the existing V46 export, not a new Ghidra run. The sensor path strongly confirms Kinect v1 packed-depth and RGB conversion behavior; it does not establish that the IR source accessor uses either of these image types or that Kinect v2 should reproduce the v1 packed-depth conversion.
