@@ -786,3 +786,14 @@ This is a compile-only check and does not require the Kinect connected. If it fa
 3. Build only `libfreenect2_device_probe`, then run it with the Kinect connected. Save the complete output.
 4. Use the observed dimensions/formats/status/timestamp deltas and frame rate to determine whether live acquisition is healthy. Do not infer the original FaceShift threshold from the probe alone.
 5. Only after live capture works, investigate registration/calibration compatibility and then FaceShift Qt/plugin ABI. No plugin load is claimed yet.
+
+
+## 2026-11-29 — Sustained acquisition passed; next registration milestone
+
+- Physical Kinect v2 serial `007406443747` passed a 600-pair live test: 600 complete Color+Depth maps, status 0, no incomplete maps, no listener timeouts; 40.616 s total. Depth 512x424 Float; Color 1920x1080 BGRX. Color/depth timestamp delta stayed 179–180 ticks (~17.9–18.0 ms).
+- Startup still logged an RGB packet-size/sequence warning and two depth packet-loss notices. Do not claim packet-perfect transport.
+- Investigate cadence separately: sampled consecutive pair timestamps advance ~533–534 ticks (~53 ms), while wall-clock consumed rate is 14.77 pairs/s. Extend probe to report consecutive Color and Depth timestamp gaps and gap histograms, independently from within-pair delta and wall-clock rate.
+- Next implementation milestone: add a separate diagnostic using `libfreenect2::Registration` constructed from `device->getIrCameraParams()` and `device->getColorCameraParams()`; process the live RGB+Depth pair into 512x424 undistorted depth and registered color outputs. Keep raw frames intact and report output dimensions/formats/status.
+- Important limitation: libfreenect2 documents Registration as mapping color onto the depth-image grid using factory parameters and a reverse-engineered formula; its own documentation says the extrinsic parameters are not fully understood. This is a useful baseline diagnostic, not proof of FaceShift calibration compatibility.
+- Compare registration geometry against the recovered FaceShift camera transform/mode contract before using it in the plugin. Do not resize planes arbitrarily.
+- Detailed runtime record: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
