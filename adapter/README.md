@@ -157,3 +157,4 @@ cmake --build .\\adapter\\build-libfreenect2-sdk --config Release --target libfr
 
 & ".\\adapter\\build-libfreenect2-sdk\\Release\\libfreenect2_device_probe.exe" "007406443747" 600
 ```
+\n\n**Timestamp unit note:** the v0.2.0 header comment describes timestamps as roughly/exactly 0.1 ms, which is not precise enough for exact conversion. Current upstream libfreenect2 documentation specifies 0.125 ms/tick (typically ~533 ticks at 15 Hz); this scale is independently consistent with the user's measured host-arrival intervals. Keep all synchronization thresholds in raw timestamp ticks.\n
