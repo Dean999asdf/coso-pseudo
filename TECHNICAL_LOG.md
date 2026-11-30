@@ -1479,3 +1479,12 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 4. Keep registration as a separate optional stage until calibration compatibility is demonstrated. Do not silently replace raw planes or claim the plugin is ready.
 
 **Implementation status:** diagnostic source compiled and was runtime-tested successfully on the user's machine. No production FaceShift plugin, ABI bridge, FaceShift load, or facial tracking has been implemented/tested by this result.
+
+
+## 2026-11-29 — Capture probe extended with per-stream timestamp-gap telemetry (runtime pending)
+
+- Updated `adapter/tests/Libfreenect2DeviceProbe.cpp` to track consecutive valid Color timestamps and consecutive valid Depth timestamps independently.
+- For each stream, the probe now reports minimum/mean/maximum gap and the 12 most frequent exact gap values. These are separate from the within-pair Color-vs-Depth timestamp delta and wall-clock pair rate.
+- Gap subtraction is unsigned 32-bit arithmetic to handle ordinary timestamp wraparound. Statistics cover consecutive valid frames received by the listener; if frames are skipped upstream or between listener deliveries, a gap can span multiple sensor periods. The histogram is diagnostic evidence, not a direct hardware frame-loss counter.
+- Updated `adapter/README.md` with the telemetry definition and PowerShell rebuild/run command for a 600-pair repeat.
+- **Status:** source/documentation committed; this new version has not yet been compiled or run on the user's machine. The earlier 600-pair capture result remains valid for the old probe but did not include these gap distributions.
