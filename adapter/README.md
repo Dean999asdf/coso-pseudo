@@ -65,7 +65,7 @@ cmake --build build-sdk --config Release
 On Windows PowerShell, run the helper script (the path must be the directory that contains the `libfreenect2` subfolder):
 
 ```powershell
-.\adapter\validate-libfreenect2.ps1 -IncludeDir "C:\\libfreenect2\\include"
+.\adapter\validate-libfreenect2.ps1 -IncludeDir "C:\libfreenect2\include"
 ```
 
 The script configures CMake and compiles only the `libfreenect2_capture_compile` object target. It does not require a connected Kinect and does not link an executable. A real hardware test and linking the final application against libfreenect2 are still required.
