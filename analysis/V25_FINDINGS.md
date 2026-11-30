@@ -363,3 +363,20 @@ Source: `analysis/v31` (blob `8422e2b1ee2e5bd1cb5272aa01074feed3c2530c`).
 ## 16. Current boundary after V31
 
 The reverse-engineered frame conversion/accessor model is substantially clearer, but no V30/V31 evidence establishes FaceShift plugin ABI compatibility, host loading/enumeration, frame delivery into FaceShift, or end-to-end tracking. Do not count these reverse-engineering findings as runtime integration tests. Preserve the provisional IR/intensity label for the middle path.
+
+
+## 17. V32 unified discovery export prepared (2026-11-30; not yet executed)
+
+- Script: `analysis/ExportFaceShiftDiscoveryV32.java`
+- Script commit: `9cf4b66fd1336ca9c101a8ce6b67de0cd6020ac4`
+- Purpose: replace several narrow export cycles with one deduplicated discovery pass.
+- It inventories function names likely related to sensor/plugin lifecycle; reports xrefs to middle-path descriptor/accessor/conversion roots; dumps those roots and up to 80 unique direct caller functions.
+- Root set includes middle wrapper getter/descriptor path, middle remap converter, shared accessor installation, and selected RGB/accessor comparison functions.
+- Output is written directly to a user-selected file. The script has been committed but has **not** been run in Ghidra; no V32 findings or execution success are claimed yet.
+
+## 18. Working protocol from V32 onward
+
+- Maintain this findings file as the cumulative technical record after every analyzed export or verified test.
+- Clearly distinguish confirmed facts, provisional hypotheses, negative findings, and untested proposals.
+- Keep generated Ghidra scripts and their output files in the active work branch; prefer one consolidated export per meaningful research batch.
+- Do not increase the project completion estimate for reverse-engineering discoveries alone when plugin ABI, host loading, frame delivery, or end-to-end tracking remain unverified.
