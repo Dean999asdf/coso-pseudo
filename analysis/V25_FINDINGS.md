@@ -748,3 +748,12 @@ Output: `analysis/v46` (SHA `c551f4702d09e2c7f2de5ef71f718bdc8fa10334`), complet
 
 - Added `analysis/ExportFaceShiftIRSourceV47.java` to follow the newly exposed sensor-side path: `MSKinectSensorDriver` construction (`FUN_180503a10` / `FUN_1804fee90`), `MSKinectSensor` construction (`FUN_18050b770` / `FUN_18050f680`), stream/frame initialization, and callers of `RGBDFrame` / RGB image / float image constructors (`FUN_180509550`, `FUN_180509370`, `FUN_180509460`).
 - Retains the IR consumer and FrameCombiner roots for correlation, but adds xref discovery around these source-side roots. Also repairs escaped line breaks in the vtable/xref dump section so the subsequent dump statements are not swallowed by a 
+
+## V48 — consolidated sensor-to-IR export prepared (not yet executed)
+
+- Added `analysis/ExportFaceShiftIRSourceV48.java` as the single next Ghidra run. It consolidates the V47 sensor initialization, frame/image constructor, IR consumer, FrameCombiner, wrapper/accessor, and shared-ownership roots; V48 supersedes V47 for the next execution, so the user need not run both.
+- Adds a bounded three-level caller-lineage pass (up to 180 nodes; up to 160 incoming references per node) rooted at plugin construction, driver construction, sensor construction/initialization, stream registration, RGBDFrame/image constructors, FrameCombiner, and IR consumer/accessor functions. This is intended to bridge the gap between isolated constructors and the actual sensor-to-frame producer call path.
+- Retains direct xref/caller decompilation and function-name inventory. Duplicate root addresses are harmless because the function dump uses an entry-point de-duplication set.
+- Corrects V47's literal backslash-n formatting in memory/xref section headers. Static sanity checks on V48: class/file name aligned, V48 markers present, no V47 markers, balanced braces, and the lineage pass is wired into `run()`. This is a source-level check only; V48 has not been compiled or executed in Ghidra.
+- Expected output filename: `analysis/v48`. At the next PC session, run only V48 and save the complete output there; V47 need not be run separately.
+
