@@ -748,3 +748,9 @@ No additional Ghidra export is currently requested. Investigate a specific binar
 
 ---
 
+
+
+### Validation update — 2026-11-29
+
+- Completed: SDK-independent CMake/CTest suite passed on Windows and Ubuntu in GitHub Actions run `46328729785`.
+- Next: compile the optional capture probe against the actual installed libfreenect2 v0.2.0 headers, then perform a real Kinect acquisition test. No new Ghidra output is requested.
