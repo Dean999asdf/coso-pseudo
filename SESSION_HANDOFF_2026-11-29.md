@@ -42,3 +42,10 @@ Always update `TECHNICAL_LOG.md` with evidence, confidence, unresolved questions
 - This documentation batch did not modify adapter source, compile code, or run hardware tests.
 
 At the beginning of the new session, inspect the current branch and read `SESSION_HANDOFF_2026-11-29.md`, `NEXT_STEPS.md`, `PROGRESS.md`, and `TECHNICAL_LOG.md`. Continue from the immediate next task above. Do not ask the user to repeat known project context.
+
+
+## 2026-11-29 — New reverse-engineering result
+
+The legacy virtual call at `FUN_18050fb20` +0x60 has been identified with high confidence as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` from Kinect SDK 1.8. It maps a depth pixel and packed Kinect v1 depth value to color pixel coordinates. The call's first two arguments correspond to helper offsets +0x2c (color resolution) and +0x28 (depth resolution), followed by null view-area. The generated point X/Y and depth<<3 are prepared before the call. Exact trailing stack argument order and output pointer order still need Ghidra Listing confirmation.
+
+Resume by auditing the Windows x64 callsite stack/registers and successful-result coordinate post-processing. Do not port packed Kinect v1 depth to Kinect v2 and do not assume libfreenect2 Registration is geometrically equivalent.
