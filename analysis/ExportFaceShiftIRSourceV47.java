@@ -1,4 +1,4 @@
-// ExportFaceShiftIRProducerV47.java
+// ExportFaceShiftIRSourceV47.java
 // Focused follow-up to V46: trace sensor-side frame/image production into the IR path.
 // Run in Ghidra Script Manager with fs-1_MSKinectSensorPlugin.dll open.
 
