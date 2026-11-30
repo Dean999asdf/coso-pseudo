@@ -132,3 +132,6 @@ V21 is committed as `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a952d118ddd3
 6. Only after those answers, define the Kinect v2 remap/Registration equivalence test and update adapter behavior if justified.
 
 Do not change the adapter, progress estimate or test claims from this reverse-engineering result alone. No V21-driven build or runtime test was performed.
+
+
+V22 script is now committed at `analysis/ExportFaceShiftFrameConsumerV22.java` (commit `364541163322937625a1bac46b3a310fea4c6e90`). Run this script in Ghidra against `fs-1_MSKinectSensorPlugin.dll`, save its complete output as `analysis/V22.txt`, then commit and push that output. Do not run an older V21 copy.
