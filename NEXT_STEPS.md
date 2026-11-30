@@ -24,7 +24,7 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 ## Active priority A — settle geometry before integrating registration
 
 1. Recover the exact target address, vtable slot, calling convention and full argument contract for the original mapper call at interface byte offset +0x60 in `FUN_18050fb20`. Keep its Kinect v1 identity explicit.
-2. Export the original mapping path's output dimensions and coordinate conventions: pixel-center offsets, mirroring/rotation, clipping, invalid-depth behavior, and source/destination coordinate direction.
+2. Record all four selector modes observed in FUN_18050fb20: 0=80x60, 1=320x240, 2=640x480, 3=1280x960. Then recover the active runtime selection and output coordinate conventions: pixel-center offsets, mirroring/rotation, clipping, invalid-depth behavior, and source/destination direction.
 3. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 4. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
 5. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
@@ -101,3 +101,8 @@ Next: trace the three map consumers and prove RGB/depth/IR slot identity; resolv
 ## 2026-11-29 correction — bilinear coefficient sum
 
 The earlier note that `FUN_180526b40` balances four coefficients to 255 was incorrect. Re-reading the full function shows the residual is `(wTL - 0x80) + wTR + wBL + wBR`; the correction loop therefore targets a total of **128**. The scale and initial-rounding constants remain unresolved. This correction supersedes every 255 reference in earlier notes.
+
+
+## 2026-11-29 update — mapper resolution table
+
+`FUN_18050fb20` explicitly maps both resolution selectors to 80x60, 320x240, 640x480 or 1280x960. Helper offset `+0x28` is the color selector and `+0x2c` is the depth selector. The decompiler assigns `local_238 = local_228` and `local_240 = local_200` before the mapper call; based on the SDK signature, these likely receive color X and color Y respectively. The actual stack-slot order still requires Ghidra Listing confirmation.
