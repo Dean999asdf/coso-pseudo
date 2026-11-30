@@ -1535,3 +1535,29 @@ Detailed human-readable report: reports/2026-11-29-kinect-v2-timestamp-gaps.md.
 - **Measurement boundary:** host arrival is not USB packet arrival or sensor exposure time. It also cannot by itself reveal how many frames were queued or dropped internally.
 - **Next falsification step:** compile the target and run 600 pairs. Compare host arrival span/rate with the device timestamp span and the prior 40.706-second wall-clock duration. Preserve parser warnings; do not infer exact frame loss from the current telemetry.
 \n\n## 2026-11-29 — Timestamp scale correction from host-clock correlation\n\n**New user measurement:** 600 paired maps, 40.681 s total elapsed, 40,000.20 ms between first and last successful listener returns, host inter-arrival mean 66.78 ms (599 intervals), device timestamp gap mean 534.22 ticks for both Color and Depth. Pair skew remained 179–180 ticks.\n\nThe v0.2.0 `frame_listener.hpp` comment says `roughly or exactly 0.1 millisecond`, but it must not be treated as an exact scale. Current upstream libfreenect2 documentation specifies 0.125 ms/tick and typical increments of ~533 ticks at 15 Hz. This scale independently matches the user's data: 534.22 × 0.125 ms = 66.7775 ms; 320,000 ticks × 0.125 ms = 40,000 ms.\n\n**Correction to earlier analysis:** the previously reported ~8.7 s difference (320,000 ticks interpreted as 0.1 ms versus 40.7 s wall time) was caused by applying an imprecise header comment as an exact conversion. It is not evidence of listener queue latency. The measured host arrival cadence and device timestamp cadence agree at about 15 pairs/s. The one 1067-tick gap seen in the prior run is still an isolated gap in the frames received by the listener; this alone does not prove an exact sensor-frame drop count.\n\nKeep all synchronizer thresholds in raw ticks; do not hardcode a millisecond conversion into the adapter. For human-readable reports, use 0.125 ms/tick as the empirically corroborated scale and disclose that the installed v0.2.0 header comment is less precise.\n\n**Next engineering task:** resume reconstruction of `FUN_18050fb20` and compare its coordinate/calibration contract against libfreenect2 `Registration`. No further host-arrival probe is currently required.\n
+
+## 2026-11-29 — Geometry bridge checkpoint (repository/source audit)
+
+Branch: `work/2026-11-29-remap-sync`. Sources directly fetched from this branch: `adapter/FaceShiftPlaneConverter.hpp`, `adapter/FaceShiftRgbdPlanes.hpp`, `adapter/FaceShiftBilinearMapEntry.hpp`, `adapter/CMakeLists.txt`, `adapter/tests/FaceShiftPlaneConverterTests.cpp`, `adapter/tests/FaceShiftRgbdPlanesTests.cpp`, and `adapter/tests/Libfreenect2RegistrationProbe.cpp`.
+
+### Source facts
+- `FaceShiftPlaneConverter.hpp` converts Kinect v2 float depth (millimetres) into a tightly packed float plane and normalizes non-finite/non-positive values to 0. It reverses each row horizontally.
+- The same converter accepts BGRX32 or RGBX32, drops the fourth byte, emits RGB24, and reverses each row horizontally.
+- `FaceShiftRgbdPlanes.hpp` is deliberately format-only: it converts the paired planes transactionally and preserves their independent dimensions. It does not register, resize, or geometrically align them.
+- `BilinearMapEntry` models an 8-byte record: signed 16-bit source x/y followed by four 8-bit bilinear weights. Its comment correctly limits the claim to recovered storage layout; it does not implement camera projection or prove that all Kinect paths use the map.
+- CMake currently defines four host-side unit-test targets and optional SDK compile, device-capture, and registration probes. The registration probe uses libfreenect2 factory camera parameters and outputs undistorted depth plus color registered onto the 512x424 depth grid.
+- The converter tests verify row mirroring, channel order, stride handling, invalid depth normalization and transactional conversion. The pair tests explicitly verify that differing depth/color dimensions remain unchanged. These tests do not validate calibration or geometric correspondence.
+
+### Engineering interpretation / guardrails
+- Horizontal mirroring is encoded in both color and depth conversion based on the recovered legacy frame-builder behavior. Keep it isolated and covered by tests; do not add a second mirror in any future geometry stage.
+- Do not feed 1920x1080 raw color and 512x424 depth as if they were pixel-aligned. Do not resize either plane to 640x480 as a substitute for calibration.
+- libfreenect2 Registration has been run successfully on hardware (120/120 pairs in the recorded probe), but this proves API/runtime execution only, not equivalence to the original Kinect v1 depth-to-color mapping.
+- The original v1 mapping function's virtual call at interface offset +0x60 remains unresolved at the target/prototype level. The old function's depth*8 argument is a strong packed-NUI-depth interpretation, not a v2 conversion recipe.
+
+### Status
+- Repository source audit completed; no adapter source behavior changed in this checkpoint.
+- No build or runtime test was run during this documentation-only audit.
+- No FaceShift Qt plugin ABI/load, FaceShift enumeration, frame delivery, or tracking pass is confirmed.
+
+### Next falsifiable milestone
+Build a reproducible geometric-validation input set: capture synchronized raw color/depth and Registration outputs while a checkerboard or planar target is held at a measured distance and several image positions. Record camera parameters, timestamps, orientation, target corner coordinates, and expected reprojection error. Compare the native depth-to-color mapping direction against libfreenect2's color-on-depth-grid output before choosing the FaceShift frame dimensions or wiring registration into the adapter.
