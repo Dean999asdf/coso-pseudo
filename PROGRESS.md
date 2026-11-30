@@ -45,8 +45,8 @@ Do not describe the plugin as built, loaded, integrated, or tracking. No product
 ## Next milestone
 
 Resolve startup calibration and geometry before connecting registration output to FaceShift:
-1. Run `analysis/ExportKinectMapperTransformV20.java`; trace where the startup `fs::SensorCalibration` result is stored and consumed.
-2. Identify the consumers and exact roles of the three per-slot camera lens-remap maps.
+1. [V20 completed] Trace where the startup `fs::SensorCalibration` result is stored and consumed inside `FUN_18051a3a0` and downstream consumers.
+2. Identify consumers and exact roles of the three per-slot camera lens-remap maps using a focused V21 xref export.
 3. Confirm active runtime dimensions and final coordinate conventions after all transforms.
 4. Capture a checkerboard/planar calibration dataset with known distance and image positions.
 5. Compare libfreenect2 Registration against measured reprojection error; do not assume equivalence with the Kinect v1 startup calibration path.
@@ -60,5 +60,5 @@ After geometry: implement and validate the Qt 4.8.6 plugin ABI, then test plugin
 - `NEXT_STEPS.md`: authoritative ordered task list.
 - `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: detailed geometry checkpoint.
 - `analysis/v19.txt`: x64 Listing that resolves the legacy mapper call ABI.
-- `analysis/ExportKinectMapperTransformV20.java`: next Ghidra exporter; committed but not yet run.
+- `analysis/ExportKinectMapperTransformV20.java` and `analysis/v20.txt`: V20 exporter and its completed output; normal plane-conversion path recovered.
 - Update progress only when a concrete milestone changes. Preserve all historical evidence and clearly mark hypotheses.
