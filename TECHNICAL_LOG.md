@@ -1762,3 +1762,36 @@ This resolves the flag producer and strongly identifies the mapper/calibration p
 
 
 V20 exporter scope was expanded to include the startup flag producer (`FUN_18050f000`), `SensorCalibration` setup/solver helpers, depth/color `Image<T,C>` construction and plane installation (`FUN_180509460`, `FUN_180509370`, `FUN_180524190`, `FUN_180525a80`), camera-parameter extraction/copy helpers, and the `FrameCombiner` queue path (`FUN_180522f80`, `FUN_180522e80`). This is still an unexecuted exporter; no V20 output exists yet.
+
+
+## 2026-11-29 — V20 confirms the legacy RGB-D plane conversion in the normal frame path
+
+Source: `analysis/v20.txt`, especially the complete Listing range for `FUN_180510d40` (addresses `0x180510d40–0x1805111c6`). This is machine-code evidence, not a decompiler-only interpretation.
+
+### Normal frame path and ordering
+- `FUN_180510d40` checks the one-shot startup calibration flag at helper offset `+0x64`; if set, it calls `FUN_18050fb20`. It then calls `FUN_180510990` to obtain/pair the streams before constructing image planes.
+- Depth image construction uses `FUN_180509460`, then fills the FaceShift float plane and installs it with `FUN_180524190`.
+- Color image construction uses `FUN_180509370`, fills the FaceShift 3-channel plane and installs it with `FUN_180525a80`.
+- It then calls `FUN_18051a3a0` with mode/flags argument `3`. Thus the two image planes are handed to the generic FaceShift frame consumer after conversion.
+
+### Depth plane conversion (machine-code observations)
+- Source base is loaded from helper `+0x30`; row width/height are read from the depth stream descriptor at `+0x98` and `+0x9c`.
+- Each source sample is read as an unsigned 16-bit value, shifted right by 3 (`SHR AX,0x3`), converted to float, and stored in the destination float plane.
+- Destination horizontal index is computed as `width - 1 - x`; each row is therefore mirrored horizontally.
+- This matches the Kinect v1 packed NUI depth convention: low three player-index bits are discarded and the remaining depth quantity is preserved. It is not a Kinect v2 conversion rule; the existing libfreenect2 adapter receives Float depth in millimetres and must not shift it.
+
+### Color plane conversion (machine-code observations)
+- Source base is loaded from helper `+0x38`; color width/height are read from the color stream descriptor at `+0x10` and `+0x14`.
+- The loop reads four bytes per source pixel, writes source byte 2 to destination channel 0, byte 1 to channel 1, and byte 0 to channel 2. The fourth byte is ignored. This is a 4-channel BGRX/BGRA-like input to 3-channel RGB output conversion.
+- Destination horizontal index is `width - 1 - x`; color is also mirrored horizontally.
+- The depth and color dimensions are read independently from their respective stream descriptors. This function does not resize either plane to the other's dimensions and does not invoke the Kinect v1 depth-to-color mapper for each pixel.
+
+### Geometry implication and remaining uncertainty
+- The confirmed normal frame path performs independent per-plane conversion and horizontal mirroring before calling `FUN_18051a3a0`. The one-shot `FUN_18050fb20` calibration operation occurs earlier when the startup flag is set.
+- This does **not** yet prove that no calibration/lens correction is applied inside `FUN_18051a3a0` or a downstream consumer. Trace that consumer and the three lens-remap map consumers before deciding whether raw independently sized planes are the final runtime contract.
+- V20's exported `FUN_18051a3a0`/remap content is incomplete in the saved output (only selected large Listing bodies are visible despite the exporter reporting 34 unique functions). Use a narrower follow-up export rather than inferring absent behavior.
+
+### Porting consequence
+The current adapter's Float-mm depth handling and RGB24 conversion are directionally compatible with the observed output *types*, but exact source units, pixel mirroring and camera processing must be checked at the FaceShift consumer boundary. Do not apply the legacy `>>3` operation to libfreenect2 Float depth. Ensure each plane is mirrored exactly once, and preserve independent source dimensions until downstream requirements are proven.
+
+Work performed: V20 Listing inspection and documentation only. No adapter code, build, tests or physical-device capture changed.
