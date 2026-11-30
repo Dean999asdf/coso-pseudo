@@ -1,0 +1,1712 @@
+===== V26 START program=fs-1_MSKinectSensorPlugin.dll =====
+OUTPUT_FILE=C:\Users\Daniel xd\Downloads\v26
+NOTE=Written directly to disk; console output is intentionally minimal.
+
+===== V26 FUNCTION 180524120 BEGIN =====
+REQUESTED_ENTRY=180524120
+NAME=FUN_180524120 ENTRY=180524120 BODY=[[180524120, 18052412a]] SIGNATURE=undefined FUN_180524120(void)
+--- DECOMPILED C ---
+
+longlong FUN_180524120(longlong param_1)
+
+{
+  return *(longlong *)(param_1 + 0x20) + 0x170;
+}
+
+
+--- BOUNDED LISTING ---
+180524120  MOV RAX,qword ptr [RCX + 0x20]
+180524124  ADD RAX,0x170
+18052412a  RET
+LISTING_COUNT=3 COMPLETE
+--- XREFS TO ENTRY ---
+18051aad9 UNCONDITIONAL_CALL caller=FUN_18051a3a0 @ 18051a3a0
+180515068 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+180515139 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+1805151d0 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+18052358f UNCONDITIONAL_CALL caller=FUN_180522f80 @ 180522f80
+XREF_COUNT=5
+===== V26 FUNCTION 180524120 END =====
+
+===== V26 FUNCTION 1805271d0 BEGIN =====
+REQUESTED_ENTRY=1805271d0
+NAME=FUN_1805271d0 ENTRY=1805271d0 BODY=[[1805271d0, 18052746e]] SIGNATURE=undefined FUN_1805271d0(void)
+--- DECOMPILED C ---
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_1805271d0(ulonglong *param_1,longlong param_2,int *param_3,undefined1 (*param_4) [16])
+
+{
+  uint *puVar1;
+  undefined1 auVar2 [16];
+  short sVar3;
+  int iVar4;
+  longlong lVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
+  short *psVar8;
+  short *psVar9;
+  uint uVar10;
+  int iVar11;
+  undefined4 *puVar12;
+  undefined4 *puVar13;
+  longlong lVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  int iVar17;
+  ushort *puVar18;
+  ushort *puVar19;
+  undefined2 *puVar20;
+  ushort *puVar21;
+  uint uVar22;
+  ulonglong uVar23;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [16];
+  undefined1 auVar27 [16];
+  undefined8 local_38;
+  
+  auVar2 = *param_4;
+  local_38 = auVar2._0_8_;
+  uVar16 = auVar2._8_8_;
+  if ((auVar2._8_4_ < 1) || (auVar2._12_4_ < 1)) {
+    local_38 = 0;
+    uVar16 = *param_1;
+  }
+  iVar4 = *param_3;
+  lVar14 = (longlong)iVar4;
+  uVar22 = (uint)(uVar16 >> 0x20);
+  FUN_18051b2e0(param_2,uVar16 & 0xffffffff,uVar16 >> 0x20,0);
+  auVar7 = _DAT_1805cea70;
+  auVar6 = _DAT_1805ce9f0;
+  auVar2 = _DAT_1805ce9e0;
+  puVar13 = *(undefined4 **)(param_2 + 8);
+  lVar5 = *(longlong *)(param_3 + 2);
+  psVar9 = (short *)(param_1[1] +
+                    ((longlong)((int)*param_1 * local_38._4_4_) + (longlong)(int)local_38) * 8);
+  iVar11 = (int)*param_1 - (int)uVar16;
+  if (iVar11 == 0) {
+    uVar16 = (ulonglong)((int)uVar16 * uVar22);
+    uVar22 = 1;
+  }
+  uVar15 = (uint)uVar16;
+  uVar10 = uVar15 & 0x80000003;
+  if ((int)uVar10 < 0) {
+    uVar10 = (uVar10 - 1 | 0xfffffffc) + 1;
+  }
+  iVar17 = uVar15 - uVar10;
+  if (0 < (int)uVar22) {
+    uVar16 = (ulonglong)uVar22;
+    do {
+      if (0 < iVar17) {
+        uVar23 = (ulonglong)((iVar17 - 1U >> 2) + 1);
+        psVar8 = psVar9;
+        puVar12 = puVar13;
+        do {
+          auVar27._4_4_ = *(undefined4 *)(psVar8 + 6);
+          auVar27._0_4_ = *(undefined4 *)(psVar8 + 2);
+          auVar27._8_4_ = *(undefined4 *)(psVar8 + 10);
+          auVar27._12_4_ = *(undefined4 *)(psVar8 + 0xe);
+          auVar25 = pshufb(auVar27,auVar2);
+          auVar24 = pshufb(auVar27,auVar6);
+          puVar13 = puVar12 + 1;
+          puVar21 = (ushort *)((longlong)*psVar8 + psVar8[1] * iVar4 + lVar5);
+          psVar9 = psVar8 + 0x10;
+          puVar20 = (undefined2 *)((longlong)psVar8[4] + psVar8[5] * iVar4 + lVar5);
+          puVar19 = (ushort *)((longlong)psVar8[8] + psVar8[9] * iVar4 + lVar5);
+          puVar18 = (ushort *)((longlong)psVar8[0xc] + psVar8[0xd] * iVar4 + lVar5);
+          auVar26._2_2_ = 0;
+          auVar26._0_2_ = *(ushort *)(lVar14 + (longlong)puVar21);
+          auVar26._4_2_ = *(undefined2 *)(lVar14 + (longlong)puVar20);
+          auVar26._6_2_ = 0;
+          auVar26._8_8_ =
+               (ulonglong)*(ushort *)(lVar14 + (longlong)puVar19) |
+               (ulonglong)*(ushort *)(lVar14 + (longlong)puVar18) << 0x20;
+          auVar27 = pshufb(auVar26,auVar2);
+          auVar27 = pmaddwd(auVar27,auVar24);
+          auVar24._2_2_ = 0;
+          auVar24._0_2_ = *puVar21;
+          auVar24._4_2_ = *puVar20;
+          auVar24._6_2_ = 0;
+          auVar24._8_8_ = (ulonglong)*puVar19 | (ulonglong)*puVar18 << 0x20;
+          auVar24 = pshufb(auVar24,auVar2);
+          auVar24 = pmaddwd(auVar24,auVar25);
+          auVar25._0_4_ = (uint)(auVar27._0_4_ + auVar24._0_4_) >> 7;
+          auVar25._4_4_ = (uint)(auVar27._4_4_ + auVar24._4_4_) >> 7;
+          auVar25._8_4_ = (uint)(auVar27._8_4_ + auVar24._8_4_) >> 7;
+          auVar25._12_4_ = (uint)(auVar27._12_4_ + auVar24._12_4_) >> 7;
+          auVar24 = pshufb(auVar25,auVar7);
+          *puVar12 = auVar24._0_4_;
+          uVar23 = uVar23 - 1;
+          psVar8 = psVar9;
+          puVar12 = puVar13;
+        } while (uVar23 != 0);
+      }
+      if (iVar17 < (int)uVar15) {
+        uVar23 = (ulonglong)(uVar15 - iVar17);
+        puVar12 = puVar13;
+        do {
+          psVar8 = psVar9 + 1;
+          puVar1 = (uint *)(psVar9 + 2);
+          sVar3 = *psVar9;
+          puVar13 = (undefined4 *)((longlong)puVar12 + 1);
+          psVar9 = psVar9 + 4;
+          auVar27 = pshufb(ZEXT416(*puVar1),auVar2);
+          auVar24 = pshufb(ZEXT416(*puVar1),auVar6);
+          puVar18 = (ushort *)((longlong)sVar3 + *psVar8 * iVar4 + lVar5);
+          auVar25 = pshufb(ZEXT216(*(ushort *)(lVar14 + (longlong)puVar18)),auVar2);
+          auVar25 = pmaddwd(auVar25,auVar24);
+          auVar24 = pshufb(ZEXT216(*puVar18),auVar2);
+          auVar24 = pmaddwd(auVar24,auVar27);
+          *(char *)puVar12 = (char)((uint)(auVar25._0_4_ + auVar24._0_4_) >> 7);
+          uVar23 = uVar23 - 1;
+          puVar12 = puVar13;
+        } while (uVar23 != 0);
+      }
+      psVar9 = psVar9 + (longlong)iVar11 * 4;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+1805271d0  MOV qword ptr [RSP + 0x20],RBX
+1805271d5  PUSH RBP
+1805271d6  PUSH RSI
+1805271d7  PUSH RDI
+1805271d8  PUSH R12
+1805271da  PUSH R15
+1805271dc  SUB RSP,0x30
+1805271e0  MOVUPS XMM0,xmmword ptr [R9]
+1805271e4  MOV R15,R8
+1805271e7  MOV RBX,RDX
+1805271ea  MOV RDI,RCX
+1805271ed  MOVAPS xmmword ptr [RSP + 0x20],XMM0
+1805271f2  PSRLDQ XMM0,0x8
+1805271f7  MOVQ RSI,XMM0
+1805271fc  TEST ESI,ESI
+1805271fe  JLE 0x18052720b
+180527200  MOV RAX,RSI
+180527203  SHR RAX,0x20
+180527207  TEST EAX,EAX
+180527209  JG 0x18052722f
+18052720b  XOR EAX,EAX
+18052720d  MOV qword ptr [RSP + 0x20],RAX
+180527212  MOV EAX,dword ptr [RCX]
+180527214  MOV dword ptr [RSP + 0x28],EAX
+180527218  MOV EAX,dword ptr [RCX + 0x4]
+18052721b  MOV dword ptr [RSP + 0x2c],EAX
+18052721f  MOVAPS XMM0,xmmword ptr [RSP + 0x20]
+180527224  MOVDQA xmmword ptr [RSP + 0x20],XMM0
+18052722a  MOV RSI,qword ptr [RSP + 0x28]
+18052722f  MOVSXD RBP,dword ptr [R8]
+180527232  MOV R12,RSI
+180527235  XOR R9D,R9D
+180527238  SHR R12,0x20
+18052723c  MOV EDX,ESI
+18052723e  MOV RCX,RBX
+180527241  MOV R8D,R12D
+180527244  CALL 0x18051b2e0
+    CALL -> FUN_18051b2e0 @ 18051b2e0
+180527249  MOV EDX,dword ptr [RDI]
+18052724b  MOV RBX,qword ptr [RBX + 0x8]
+18052724f  MOV R15,qword ptr [R15 + 0x8]
+180527253  MOV EAX,EDX
+180527255  IMUL EAX,dword ptr [RSP + 0x24]
+18052725a  MOVSXD RCX,EAX
+18052725d  MOVSXD RAX,dword ptr [RSP + 0x20]
+180527262  ADD RCX,RAX
+180527265  MOV RAX,qword ptr [RDI + 0x8]
+180527269  LEA RAX,[RAX + RCX*0x8]
+18052726d  SUB EDX,ESI
+18052726f  JNZ 0x180527279
+180527271  IMUL ESI,R12D
+180527275  LEA R12D,[RDX + 0x1]
+180527279  MOVDQA XMM3,xmmword ptr [0x1805ce9e0]
+180527281  MOVDQA XMM4,xmmword ptr [0x1805ce9f0]
+180527289  MOVDQA XMM5,xmmword ptr [0x1805cea70]
+180527291  MOV ECX,ESI
+180527293  AND ECX,0x80000003
+180527299  JGE 0x1805272a2
+18052729b  DEC ECX
+18052729d  OR ECX,0xfffffffc
+1805272a0  INC ECX
+1805272a2  MOV EDI,ESI
+1805272a4  SUB EDI,ECX
+1805272a6  TEST R12D,R12D
+1805272a9  JLE 0x18052745e
+1805272af  MOV qword ptr [RSP + 0x68],R13
+1805272b4  MOVSXD R10,EDX
+1805272b7  MOV qword ptr [RSP + 0x70],R14
+1805272bc  SHL R10,0x3
+1805272c0  MOV R13D,R12D
+1805272c3  MOV qword ptr [RSP + 0x60],R10
+1805272c8  TEST EDI,EDI
+1805272ca  JLE 0x1805273d7
+1805272d0  LEA R12D,[RDI + -0x1]
+1805272d4  SHR R12D,0x2
+1805272d8  INC R12D
+1805272db  NOP dword ptr [RAX + RAX*0x1]
+1805272e0  MOVSX ECX,word ptr [RAX + 0x2]
+1805272e4  MOVSX R11,word ptr [RAX]
+1805272e8  MOVSX R10,word ptr [RAX + 0x8]
+1805272ed  MOVDQU XMM0,xmmword ptr [RAX + 0x10]
+1805272f2  MOVDQU XMM1,xmmword ptr [RAX]
+1805272f6  IMUL ECX,EBP
+1805272f9  MOVSX R9,word ptr [RAX + 0x10]
+1805272fe  MOVSX R8,word ptr [RAX + 0x18]
+180527303  MOVSXD RCX,ECX
+180527306  SHUFPS XMM1,XMM0,0xdd
+18052730a  MOVDQA XMM0,XMM1
+18052730e  PSHUFB XMM1,XMM3
+180527313  ADD RCX,R15
+180527316  PSHUFB XMM0,XMM4
+18052731b  ADD RBX,0x4
+18052731f  ADD R11,RCX
+180527322  MOVSX ECX,word ptr [RAX + 0xa]
+180527326  ADD RAX,0x20
+18052732a  IMUL ECX,EBP
+18052732d  MOVSXD RCX,ECX
+180527330  ADD RCX,R15
+180527333  ADD R10,RCX
+180527336  MOVSX ECX,word ptr [RAX + -0xe]
+18052733a  IMUL ECX,EBP
+18052733d  MOVSXD RCX,ECX
+180527340  ADD RCX,R15
+180527343  ADD R9,RCX
+180527346  MOVSX ECX,word ptr [RAX + -0x6]
+18052734a  IMUL ECX,EBP
+18052734d  MOVSXD RCX,ECX
+180527350  ADD RCX,R15
+180527353  ADD R8,RCX
+180527356  MOVZX ECX,word ptr [RBP + R11*0x1]
+18052735c  MOVD XMM2,ECX
+180527360  MOVZX ECX,word ptr [RBP + R10*0x1]
+180527366  PINSRW XMM2,ECX,0x2
+18052736b  MOVZX ECX,word ptr [RBP + R9*0x1]
+180527371  PINSRW XMM2,ECX,0x4
+180527376  MOVZX ECX,word ptr [RBP + R8*0x1]
+18052737c  PINSRW XMM2,ECX,0x6
+180527381  MOVZX ECX,word ptr [R11]
+180527385  PSHUFB XMM2,XMM3
+18052738a  PMADDWD XMM2,XMM0
+18052738e  MOVD XMM0,ECX
+180527392  MOVZX ECX,word ptr [R10]
+180527396  PINSRW XMM0,ECX,0x2
+18052739b  MOVZX ECX,word ptr [R9]
+18052739f  PINSRW XMM0,ECX,0x4
+1805273a4  MOVZX ECX,word ptr [R8]
+1805273a8  PINSRW XMM0,ECX,0x6
+1805273ad  PSHUFB XMM0,XMM3
+1805273b2  PMADDWD XMM0,XMM1
+1805273b6  PADDD XMM2,XMM0
+1805273ba  PSRLD XMM2,0x7
+1805273bf  PSHUFB XMM2,XMM5
+1805273c4  MOVD dword ptr [RBX + -0x4],XMM2
+1805273c9  DEC R12
+1805273cc  JNZ 0x1805272e0
+1805273d2  MOV R10,qword ptr [RSP + 0x60]
+1805273d7  CMP EDI,ESI
+1805273d9  JGE 0x180527448
+1805273db  MOV R9D,ESI
+1805273de  SUB R9D,EDI
+1805273e1  MOVSX ECX,word ptr [RAX + 0x2]
+1805273e5  MOVD XMM1,dword ptr [RAX + 0x4]
+1805273ea  MOVSX R8,word ptr [RAX]
+1805273ee  MOVDQA XMM0,XMM1
+1805273f2  INC RBX
+1805273f5  ADD RAX,0x8
+1805273f9  IMUL ECX,EBP
+1805273fc  MOVSXD RCX,ECX
+1805273ff  PSHUFB XMM1,XMM3
+180527404  PSHUFB XMM0,XMM4
+180527409  ADD RCX,R15
+18052740c  ADD R8,RCX
+18052740f  MOVZX ECX,word ptr [RBP + R8*0x1]
+180527415  MOVD XMM2,ECX
+180527419  MOVZX ECX,word ptr [R8]
+18052741d  PSHUFB XMM2,XMM3
+180527422  PMADDWD XMM2,XMM0
+180527426  MOVD XMM0,ECX
+18052742a  PSHUFB XMM0,XMM3
+18052742f  PMADDWD XMM0,XMM1
+180527433  PADDD XMM2,XMM0
+180527437  PSRLD XMM2,0x7
+18052743c  MOVD ECX,XMM2
+180527440  MOV byte ptr [RBX + -0x1],CL
+180527443  DEC R9
+180527446  JNZ 0x1805273e1
+180527448  ADD RAX,R10
+18052744b  DEC R13
+18052744e  JNZ 0x1805272c8
+180527454  MOV R14,qword ptr [RSP + 0x70]
+180527459  MOV R13,qword ptr [RSP + 0x68]
+18052745e  MOV RBX,qword ptr [RSP + 0x78]
+180527463  ADD RSP,0x30
+180527467  POP R15
+180527469  POP R12
+18052746b  POP RDI
+18052746c  POP RSI
+18052746d  POP RBP
+18052746e  RET
+LISTING_COUNT=178 COMPLETE
+--- XREFS TO ENTRY ---
+180661480 DATA caller=<none>
+1806169c4 DATA caller=<none>
+1806169d4 DATA caller=<none>
+180515159 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+XREF_COUNT=4
+===== V26 FUNCTION 1805271d0 END =====
+
+===== V26 FUNCTION 180514800 BEGIN =====
+REQUESTED_ENTRY=180514800
+NAME=FUN_180514800 ENTRY=180514800 BODY=[[180514800, 1805149e3]] SIGNATURE=undefined FUN_180514800(void)
+--- DECOMPILED C ---
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void FUN_180514800(int *param_1,int *param_2,int *param_3,char param_4,byte param_5)
+
+{
+  int iVar1;
+  void *pvVar2;
+  void *_Src;
+  int *piVar3;
+  undefined1 auStack_a8 [32];
+  int local_88;
+  int iStack_84;
+  int iStack_80;
+  int iStack_7c;
+  undefined8 local_78;
+  void *local_70;
+  PooledAllocator *local_68;
+  char local_60;
+  undefined8 local_58;
+  int local_50;
+  int local_4c;
+  ulonglong local_48;
+  
+  local_58 = 0xfffffffffffffffe;
+  local_48 = DAT_18064bd50 ^ (ulonglong)auStack_a8;
+  local_88 = *param_3;
+  iStack_84 = param_3[1];
+  iStack_80 = param_3[2];
+  iStack_7c = param_3[3];
+  local_4c = param_2[1];
+  local_50 = *param_2;
+  FUN_1805268a0(&local_88,&local_50);
+  piVar3 = &local_88;
+  if (param_4 != '\0') {
+    piVar3 = param_3;
+  }
+  if ((piVar3[2] < 1) || (piVar3[3] < 1)) {
+    local_78 = 0;
+    local_70 = (void *)0x0;
+    local_68 = fs::pooled_allocator();
+    local_60 = '\0';
+    FUN_1805196f0(&local_78,1,1,0);
+    FUN_18051b2e0(param_1,local_78 & 0xffffffff,local_78._4_4_,0);
+    pvVar2 = local_70;
+    memcpy(*(void **)(param_1 + 2),local_70,(longlong)(param_1[1] * *param_1));
+    if ((local_60 != '\0') && (pvVar2 != (void *)0x0)) {
+      if (local_68 == (PooledAllocator *)0x0) {
+        _aligned_free(pvVar2);
+      }
+      else {
+        fs::PooledAllocator::free(local_68,pvVar2);
+      }
+    }
+  }
+  else {
+    FUN_18051b2e0(param_1,piVar3[2],piVar3[3],0);
+    if ((param_4 != '\0') &&
+       ((((local_88 != *param_3 || (iStack_84 != param_3[1])) || (iStack_80 != param_3[2])) ||
+        (iStack_7c != param_3[3])))) {
+      memset(*(void **)(param_1 + 2),(uint)param_5,(longlong)(param_1[1] * *param_1));
+    }
+    if ((0 < iStack_80) && (0 < iStack_7c)) {
+      _Src = (void *)((longlong)(*param_2 * iStack_84) + *(longlong *)(param_2 + 2) +
+                     (longlong)local_88);
+      pvVar2 = (void *)((longlong)((iStack_84 - piVar3[1]) * *param_1) +
+                        (longlong)(local_88 - *piVar3) + *(longlong *)(param_1 + 2));
+      iVar1 = 0;
+      if (0 < iStack_7c) {
+        do {
+          memcpy(pvVar2,_Src,(longlong)iStack_80);
+          _Src = (void *)((longlong)_Src + (longlong)*param_2);
+          pvVar2 = (void *)((longlong)pvVar2 + (longlong)*param_1);
+          iVar1 = iVar1 + 1;
+        } while (iVar1 < iStack_7c);
+      }
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180514800  PUSH RBP
+180514802  PUSH RBX
+180514803  PUSH RSI
+180514804  PUSH RDI
+180514805  PUSH R13
+180514807  PUSH R14
+180514809  PUSH R15
+18051480b  MOV RBP,RSP
+18051480e  SUB RSP,0x70
+180514812  MOV qword ptr [RBP + -0x20],-0x2
+18051481a  MOV RAX,qword ptr [0x18064bd50]
+180514821  XOR RAX,RSP
+180514824  MOV qword ptr [RBP + -0x10],RAX
+180514828  MOVZX EDI,R9B
+18051482c  MOV RBX,R8
+18051482f  MOV R15,RDX
+180514832  MOV R14,RCX
+180514835  MOVUPS XMM0,xmmword ptr [R8]
+180514839  MOVUPS xmmword ptr [RBP + -0x50],XMM0
+18051483d  MOV ECX,dword ptr [RDX + 0x4]
+180514840  MOV EAX,dword ptr [RDX]
+180514842  MOV dword ptr [RBP + -0x18],EAX
+180514845  MOV dword ptr [RBP + -0x14],ECX
+180514848  LEA RDX,[RBP + -0x18]
+18051484c  LEA RCX,[RBP + -0x50]
+180514850  CALL 0x1805268a0
+    CALL -> FUN_1805268a0 @ 1805268a0
+180514855  LEA R13,[RBP + -0x50]
+180514859  TEST DIL,DIL
+18051485c  CMOVNZ R13,RBX
+180514860  MOV EDX,dword ptr [R13 + 0x8]
+180514864  TEST EDX,EDX
+180514866  JLE 0x180514947
+18051486c  MOV R8D,dword ptr [R13 + 0xc]
+180514870  TEST R8D,R8D
+180514873  JLE 0x180514947
+180514879  XOR R9D,R9D
+18051487c  MOV RCX,R14
+18051487f  CALL 0x18051b2e0
+    CALL -> FUN_18051b2e0 @ 18051b2e0
+180514884  MOV R8D,dword ptr [RBP + -0x50]
+180514888  TEST DIL,DIL
+18051488b  JZ 0x1805148c6
+18051488d  CMP R8D,dword ptr [RBX]
+180514890  JNZ 0x1805148aa
+180514892  MOV ECX,dword ptr [RBP + -0x4c]
+180514895  CMP ECX,dword ptr [RBX + 0x4]
+180514898  JNZ 0x1805148aa
+18051489a  MOV EAX,dword ptr [RBX + 0x8]
+18051489d  CMP dword ptr [RBP + -0x48],EAX
+1805148a0  JNZ 0x1805148aa
+1805148a2  MOV EDX,dword ptr [RBP + -0x44]
+1805148a5  CMP EDX,dword ptr [RBX + 0xc]
+1805148a8  JZ 0x1805148cc
+1805148aa  MOV EAX,dword ptr [R14 + 0x4]
+1805148ae  IMUL EAX,dword ptr [R14]
+1805148b2  MOVSXD R8,EAX
+1805148b5  MOVZX EDX,byte ptr [RBP + 0x60]
+1805148b9  MOV RCX,qword ptr [R14 + 0x8]
+1805148bd  CALL 0x1805bcf1a
+    CALL -> memset @ 1805bcf1a
+1805148c2  MOV R8D,dword ptr [RBP + -0x50]
+1805148c6  MOV ECX,dword ptr [RBP + -0x4c]
+1805148c9  MOV EDX,dword ptr [RBP + -0x44]
+1805148cc  CMP dword ptr [RBP + -0x48],0x0
+1805148d0  JLE 0x1805149c9
+1805148d6  TEST EDX,EDX
+1805148d8  JLE 0x1805149c9
+1805148de  MOV EAX,dword ptr [R15]
+1805148e1  IMUL EAX,ECX
+1805148e4  MOVSXD RDI,EAX
+1805148e7  ADD RDI,qword ptr [R15 + 0x8]
+1805148eb  MOVSXD RAX,R8D
+1805148ee  ADD RDI,RAX
+1805148f1  SUB ECX,dword ptr [R13 + 0x4]
+1805148f5  IMUL ECX,dword ptr [R14]
+1805148f9  MOVSXD RSI,ECX
+1805148fc  SUB R8D,dword ptr [R13]
+180514900  MOVSXD RAX,R8D
+180514903  ADD RSI,RAX
+180514906  ADD RSI,qword ptr [R14 + 0x8]
+18051490a  XOR EBX,EBX
+18051490c  TEST EDX,EDX
+18051490e  JLE 0x1805149c9
+180514914  NOP dword ptr [RAX]
+180514918  NOP dword ptr [RAX + RAX*0x1]
+180514920  MOVSXD R8,dword ptr [RBP + -0x48]
+180514924  MOV RDX,RDI
+180514927  MOV RCX,RSI
+18051492a  CALL 0x1805bccf0
+    CALL -> memcpy @ 1805bccf0
+18051492f  MOVSXD RAX,dword ptr [R15]
+180514932  ADD RDI,RAX
+180514935  MOVSXD RAX,dword ptr [R14]
+180514938  ADD RSI,RAX
+18051493b  INC EBX
+18051493d  CMP EBX,dword ptr [RBP + -0x44]
+180514940  JL 0x180514920
+180514942  JMP 0x1805149c9
+180514947  XOR EBX,EBX
+180514949  MOV qword ptr [RBP + -0x40],RBX
+18051494d  MOV qword ptr [RBP + -0x38],RBX
+180514951  CALL qword ptr [0x1805c95d0]
+    CALL -> pooled_allocator @ EXTERNAL:00000007
+180514957  MOV qword ptr [RBP + -0x30],RAX
+18051495b  MOV byte ptr [RBP + -0x28],BL
+18051495e  XOR R9D,R9D
+180514961  MOV EDX,0x1
+180514966  MOV R8D,EDX
+180514969  LEA RCX,[RBP + -0x40]
+18051496d  CALL 0x1805196f0
+    CALL -> FUN_1805196f0 @ 1805196f0
+180514972  NOP
+180514973  XOR R9D,R9D
+180514976  MOV R8D,dword ptr [RBP + -0x3c]
+18051497a  MOV EDX,dword ptr [RBP + -0x40]
+18051497d  MOV RCX,R14
+180514980  CALL 0x18051b2e0
+    CALL -> FUN_18051b2e0 @ 18051b2e0
+180514985  MOV EAX,dword ptr [R14 + 0x4]
+180514989  IMUL EAX,dword ptr [R14]
+18051498d  MOVSXD R8,EAX
+180514990  MOV RBX,qword ptr [RBP + -0x38]
+180514994  MOV RDX,RBX
+180514997  MOV RCX,qword ptr [R14 + 0x8]
+18051499b  CALL 0x1805bccf0
+    CALL -> memcpy @ 1805bccf0
+1805149a0  NOP
+1805149a1  CMP byte ptr [RBP + -0x28],0x0
+1805149a5  JZ 0x1805149c9
+1805149a7  TEST RBX,RBX
+1805149aa  JZ 0x1805149c9
+1805149ac  MOV RCX,qword ptr [RBP + -0x30]
+1805149b0  TEST RCX,RCX
+1805149b3  JZ 0x1805149c0
+1805149b5  MOV RDX,RBX
+1805149b8  CALL qword ptr [0x1805c95c8]
+    CALL -> free @ EXTERNAL:00000006
+1805149be  JMP 0x1805149c9
+1805149c0  MOV RCX,RBX
+1805149c3  CALL qword ptr [0x1805c9498]
+    CALL -> _aligned_free @ EXTERNAL:00000097
+1805149c9  MOV RCX,qword ptr [RBP + -0x10]
+1805149cd  XOR RCX,RSP
+1805149d0  CALL 0x1805bccd0
+    CALL -> __security_check_cookie @ 1805bccd0
+1805149d5  ADD RSP,0x70
+1805149d9  POP R15
+1805149db  POP R14
+1805149dd  POP R13
+1805149df  POP RDI
+1805149e0  POP RSI
+1805149e1  POP RBX
+1805149e2  POP RBP
+1805149e3  RET
+LISTING_COUNT=144 COMPLETE
+--- XREFS TO ENTRY ---
+18065ffec DATA caller=<none>
+180613998 DATA caller=<none>
+1805151f4 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+XREF_COUNT=3
+===== V26 FUNCTION 180514800 END =====
+
+===== V26 FUNCTION 180525a60 BEGIN =====
+REQUESTED_ENTRY=180525a60
+NAME=FUN_180525a60 ENTRY=180525a60 BODY=[[180525a60, 180525a6f]] SIGNATURE=undefined FUN_180525a60(void)
+--- DECOMPILED C ---
+
+void FUN_180525a60(longlong param_1)
+
+{
+  FUN_18052a9c0(*(longlong *)(param_1 + 0x20) + 0x170);
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180525a60  MOV RCX,qword ptr [RCX + 0x20]
+180525a64  ADD RCX,0x170
+180525a6b  JMP 0x18052a9c0
+    CALL -> FUN_18052a9c0 @ 18052a9c0
+LISTING_COUNT=3 COMPLETE
+--- XREFS TO ENTRY ---
+18051518c UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+180515227 UNCONDITIONAL_CALL caller=FUN_180515030 @ 180515030
+1805235e7 UNCONDITIONAL_CALL caller=FUN_180522f80 @ 180522f80
+XREF_COUNT=3
+===== V26 FUNCTION 180525a60 END =====
+
+===== V26 FUNCTION 180524130 BEGIN =====
+REQUESTED_ENTRY=180524130
+NAME=FUN_180524130 ENTRY=180524130 BODY=[[180524130, 180524138]] SIGNATURE=undefined FUN_180524130(void)
+--- DECOMPILED C ---
+
+longlong FUN_180524130(longlong param_1)
+
+{
+  return *(longlong *)(param_1 + 0x20) + 0x60;
+}
+
+
+--- BOUNDED LISTING ---
+180524130  MOV RAX,qword ptr [RCX + 0x20]
+180524134  ADD RAX,0x60
+180524138  RET
+LISTING_COUNT=3 COMPLETE
+--- XREFS TO ENTRY ---
+18051ab6b UNCONDITIONAL_CALL caller=FUN_18051a3a0 @ 18051a3a0
+18051ac0c UNCONDITIONAL_CALL caller=FUN_18051a3a0 @ 18051a3a0
+1805152b8 UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+180515389 UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+180515420 UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+XREF_COUNT=5
+===== V26 FUNCTION 180524130 END =====
+
+===== V26 FUNCTION 180527650 BEGIN =====
+REQUESTED_ENTRY=180527650
+NAME=FUN_180527650 ENTRY=180527650 BODY=[[180527650, 180527a95]] SIGNATURE=undefined FUN_180527650(void)
+--- DECOMPILED C ---
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_180527650(ulonglong *param_1,longlong param_2,int *param_3,undefined1 (*param_4) [16])
+
+{
+  uint *puVar1;
+  undefined8 uVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
+  undefined8 uVar5;
+  undefined1 auVar6 [16];
+  int iVar7;
+  longlong lVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  uint uVar12;
+  longlong lVar13;
+  longlong lVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  longlong lVar17;
+  longlong lVar18;
+  uint *puVar19;
+  longlong lVar20;
+  longlong lVar21;
+  longlong lVar22;
+  uint uVar23;
+  short *psVar24;
+  int iVar25;
+  longlong lVar26;
+  longlong lVar27;
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [16];
+  float fVar30;
+  float fVar33;
+  float fVar34;
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [16];
+  float fVar35;
+  int iVar36;
+  float fVar37;
+  float fVar38;
+  int iVar39;
+  float fVar40;
+  float fVar41;
+  int iVar42;
+  float fVar43;
+  float fVar45;
+  float fVar46;
+  float fVar47;
+  undefined1 auVar44 [16];
+  float fVar48;
+  float fVar49;
+  float fVar50;
+  float fVar51;
+  undefined1 auVar52 [16];
+  undefined1 auVar53 [16];
+  undefined1 auVar54 [16];
+  ulonglong local_res18;
+  undefined8 local_e8;
+  
+  auVar6 = *param_4;
+  local_e8 = auVar6._0_8_;
+  uVar16 = auVar6._8_8_;
+  if ((auVar6._8_4_ < 1) || (auVar6._12_4_ < 1)) {
+    uVar16 = *param_1;
+    local_e8 = 0;
+  }
+  iVar7 = *param_3;
+  lVar18 = (longlong)iVar7;
+  uVar23 = (uint)(uVar16 >> 0x20);
+  FUN_18051b400(param_2,uVar16 & 0xffffffff,uVar16 >> 0x20,0);
+  auVar11 = _DAT_1805cea20;
+  auVar10 = _DAT_1805cea10;
+  auVar9 = _DAT_1805cea00;
+  auVar6 = _DAT_1805ce9d0;
+  lVar14 = *(longlong *)(param_2 + 8);
+  lVar8 = *(longlong *)(param_3 + 2);
+  lVar27 = param_1[1] + ((longlong)((int)*param_1 * local_e8._4_4_) + (longlong)(int)local_e8) * 8;
+  if ((int)*param_1 == (int)uVar16) {
+    uVar16 = (ulonglong)((int)uVar16 * uVar23);
+    uVar23 = 1;
+  }
+  uVar15 = (uint)uVar16;
+  uVar12 = uVar15 & 0x80000003;
+  if ((int)uVar12 < 0) {
+    uVar12 = (uVar12 - 1 | 0xfffffffc) + 1;
+  }
+  lVar22 = (longlong)(int)uVar15;
+  if (0 < (int)uVar23) {
+    lVar26 = (longlong)(int)(uVar15 - uVar12);
+    local_res18 = (ulonglong)uVar23;
+    do {
+      if (0 < lVar26) {
+        iVar25 = 0;
+        psVar24 = (short *)(lVar27 + 0x12);
+        lVar17 = (lVar26 - 1U >> 2) + 1;
+        do {
+          lVar21 = (longlong)iVar25;
+          lVar20 = (longlong)(psVar24[-8] * iVar7) + (longlong)psVar24[-9];
+          auVar44 = *(undefined1 (*) [16])(lVar27 + lVar21 * 8);
+          auVar28 = *(undefined1 (*) [16])(lVar27 + 0x10 + lVar21 * 8);
+          lVar13 = (longlong)(psVar24[-4] * iVar7) + (longlong)psVar24[-5];
+          uVar2 = *(undefined8 *)(lVar8 + lVar20 * 4);
+          auVar54 = pshufb(auVar44,auVar11);
+          auVar53 = pshufb(auVar44,auVar10);
+          uVar3 = *(undefined8 *)(lVar8 + (lVar18 + lVar20) * 4);
+          uVar4 = *(undefined8 *)(lVar8 + lVar13 * 4);
+          fVar43 = (float)uVar2;
+          fVar45 = (float)((ulonglong)uVar2 >> 0x20);
+          fVar46 = (float)uVar4;
+          fVar47 = (float)((ulonglong)uVar4 >> 0x20);
+          auVar44._4_4_ = -(uint)(0.0 < fVar45);
+          auVar44._0_4_ = -(uint)(0.0 < fVar43);
+          auVar44._8_4_ = -(uint)(0.0 < fVar46);
+          auVar44._12_4_ = -(uint)(0.0 < fVar47);
+          auVar53 = auVar53 & auVar44;
+          uVar2 = *(undefined8 *)(lVar8 + (lVar18 + lVar13) * 4);
+          fVar30 = (float)uVar3;
+          fVar34 = (float)((ulonglong)uVar3 >> 0x20);
+          fVar37 = (float)uVar2;
+          fVar40 = (float)((ulonglong)uVar2 >> 0x20);
+          auVar52._4_4_ = -(uint)(0.0 < fVar34);
+          auVar52._0_4_ = -(uint)(0.0 < fVar30);
+          auVar52._8_4_ = -(uint)(0.0 < fVar37);
+          auVar52._12_4_ = -(uint)(0.0 < fVar40);
+          auVar54 = auVar54 & auVar52;
+          auVar52 = pshufb(auVar28,auVar11);
+          lVar20 = (longlong)(*psVar24 * iVar7) + (longlong)psVar24[-1];
+          lVar13 = (longlong)(psVar24[4] * iVar7) + (longlong)psVar24[3];
+          uVar2 = *(undefined8 *)(lVar8 + lVar20 * 4);
+          uVar3 = *(undefined8 *)(lVar8 + (lVar20 + lVar18) * 4);
+          uVar4 = *(undefined8 *)(lVar8 + lVar13 * 4);
+          auVar44 = pshufb(auVar28,auVar10);
+          uVar5 = *(undefined8 *)(lVar8 + (lVar13 + lVar18) * 4);
+          fVar33 = (float)uVar3;
+          fVar35 = (float)((ulonglong)uVar3 >> 0x20);
+          fVar38 = (float)uVar5;
+          fVar41 = (float)((ulonglong)uVar5 >> 0x20);
+          auVar31._4_4_ = -(uint)(0.0 < fVar35);
+          auVar31._0_4_ = -(uint)(0.0 < fVar33);
+          auVar31._8_4_ = -(uint)(0.0 < fVar38);
+          auVar31._12_4_ = -(uint)(0.0 < fVar41);
+          fVar48 = (float)uVar2;
+          fVar49 = (float)((ulonglong)uVar2 >> 0x20);
+          fVar50 = (float)uVar4;
+          fVar51 = (float)((ulonglong)uVar4 >> 0x20);
+          auVar28._4_4_ = -(uint)(0.0 < fVar49);
+          auVar28._0_4_ = -(uint)(0.0 < fVar48);
+          auVar28._8_4_ = -(uint)(0.0 < fVar50);
+          auVar28._12_4_ = -(uint)(0.0 < fVar51);
+          auVar44 = auVar44 & auVar28;
+          auVar52 = auVar52 & auVar31;
+          auVar32._0_4_ =
+               (float)auVar54._4_4_ * fVar34 + (float)auVar53._4_4_ * fVar45 +
+               (float)auVar54._0_4_ * fVar30 + (float)auVar53._0_4_ * fVar43;
+          auVar32._4_4_ =
+               (float)auVar54._12_4_ * fVar40 + (float)auVar53._12_4_ * fVar47 +
+               (float)auVar54._8_4_ * fVar37 + (float)auVar53._8_4_ * fVar46;
+          auVar32._8_4_ =
+               (float)auVar52._4_4_ * fVar35 + (float)auVar44._4_4_ * fVar49 +
+               (float)auVar52._0_4_ * fVar33 + (float)auVar44._0_4_ * fVar48;
+          auVar32._12_4_ =
+               (float)auVar52._12_4_ * fVar41 + (float)auVar44._12_4_ * fVar51 +
+               (float)auVar52._8_4_ * fVar38 + (float)auVar44._8_4_ * fVar50;
+          auVar29._0_4_ = (float)(auVar54._4_4_ + auVar53._4_4_ + auVar54._0_4_ + auVar53._0_4_);
+          auVar29._4_4_ = (float)(auVar54._12_4_ + auVar53._12_4_ + auVar54._8_4_ + auVar53._8_4_);
+          auVar29._8_4_ = (float)(auVar52._4_4_ + auVar44._4_4_ + auVar52._0_4_ + auVar44._0_4_);
+          auVar29._12_4_ = (float)(auVar52._12_4_ + auVar44._12_4_ + auVar52._8_4_ + auVar44._8_4_);
+          iVar25 = iVar25 + 4;
+          psVar24 = psVar24 + 0x10;
+          auVar44 = maxps(auVar29,auVar6);
+          auVar44 = divps(auVar32,auVar44);
+          *(undefined1 (*) [16])(lVar14 + lVar21 * 4) = auVar44;
+          lVar17 = lVar17 + -1;
+        } while (lVar17 != 0);
+      }
+      if (lVar26 < lVar22) {
+        puVar19 = (uint *)(lVar26 * 8 + 4 + lVar27);
+        lVar17 = lVar26;
+        do {
+          psVar24 = (short *)((longlong)puVar19 + -2);
+          puVar1 = puVar19 + -1;
+          uVar23 = *puVar19;
+          lVar17 = lVar17 + 1;
+          puVar19 = puVar19 + 2;
+          auVar44 = pshufb(ZEXT416(uVar23),auVar9);
+          lVar13 = (longlong)(short)*puVar1 + (longlong)(*psVar24 * iVar7);
+          uVar2 = *(undefined8 *)(lVar8 + lVar13 * 4);
+          uVar3 = *(undefined8 *)(lVar8 + (lVar18 + lVar13) * 4);
+          fVar30 = (float)uVar2;
+          fVar33 = (float)((ulonglong)uVar2 >> 0x20);
+          fVar34 = (float)uVar3;
+          fVar35 = (float)((ulonglong)uVar3 >> 0x20);
+          auVar53._4_4_ = -(uint)(0.0 < fVar33);
+          auVar53._0_4_ = -(uint)(0.0 < fVar30);
+          auVar53._8_4_ = -(uint)(0.0 < fVar34);
+          auVar53._12_4_ = -(uint)(0.0 < fVar35);
+          auVar44 = auVar44 & auVar53;
+          iVar25 = auVar44._0_4_;
+          iVar36 = auVar44._4_4_;
+          iVar39 = auVar44._8_4_;
+          iVar42 = auVar44._12_4_;
+          auVar54._0_4_ = (float)(iVar42 + iVar39 + iVar36 + iVar25);
+          auVar54._4_4_ = (float)(iVar39 + iVar42 + iVar25 + iVar36);
+          auVar54._8_4_ = (float)(iVar36 + iVar25 + iVar42 + iVar39);
+          auVar54._12_4_ = (float)(iVar25 + iVar36 + iVar39 + iVar42);
+          auVar44 = maxps(auVar54,auVar6);
+          *(float *)(lVar14 + -4 + lVar17 * 4) =
+               ((float)iVar39 * fVar34 + (float)iVar42 * fVar35 +
+               (float)iVar25 * fVar30 + (float)iVar36 * fVar33) / auVar44._0_4_;
+        } while (lVar17 < lVar22);
+      }
+      lVar14 = lVar14 + lVar22 * 4;
+      local_res18 = local_res18 - 1;
+      lVar27 = lVar27 + (longlong)(int)*param_1 * 8;
+    } while (local_res18 != 0);
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180527650  MOV qword ptr [RSP + 0x8],RCX
+180527655  PUSH RBX
+180527656  PUSH RBP
+180527657  PUSH RSI
+180527658  PUSH RDI
+180527659  PUSH R12
+18052765b  PUSH R13
+18052765d  PUSH R14
+18052765f  PUSH R15
+180527661  SUB RSP,0xd8
+180527668  MOVUPS XMM0,xmmword ptr [R9]
+18052766c  MOVAPS xmmword ptr [RSP + 0x80],XMM10
+180527675  MOVAPS xmmword ptr [RSP + 0x70],XMM11
+18052767b  MOV R14,RCX
+18052767e  XOR ECX,ECX
+180527680  MOV RBX,R8
+180527683  MOV RBP,RDX
+180527686  MOVAPS xmmword ptr [RSP + 0x30],XMM0
+18052768b  PSRLDQ XMM0,0x8
+180527690  MOVAPS xmmword ptr [RSP + 0x50],XMM13
+180527696  MOVQ RSI,XMM0
+18052769b  MOVAPS xmmword ptr [RSP + 0x40],XMM14
+1805276a1  TEST ESI,ESI
+1805276a3  JLE 0x1805276b0
+1805276a5  MOV RAX,RSI
+1805276a8  SHR RAX,0x20
+1805276ac  TEST EAX,EAX
+1805276ae  JG 0x1805276d4
+1805276b0  MOV EAX,dword ptr [R14]
+1805276b3  MOV qword ptr [RSP + 0x30],RCX
+1805276b8  MOV dword ptr [RSP + 0x38],EAX
+1805276bc  MOV EAX,dword ptr [R14 + 0x4]
+1805276c0  MOV dword ptr [RSP + 0x3c],EAX
+1805276c4  MOVAPS XMM0,xmmword ptr [RSP + 0x30]
+1805276c9  MOVDQA xmmword ptr [RSP + 0x30],XMM0
+1805276cf  MOV RSI,qword ptr [RSP + 0x38]
+1805276d4  MOVSXD RDI,dword ptr [R8]
+1805276d7  MOV R13,RSI
+1805276da  XOR R9D,R9D
+1805276dd  SHR R13,0x20
+1805276e1  MOV EDX,ESI
+1805276e3  MOV RCX,RBP
+1805276e6  MOV R8D,R13D
+1805276e9  CALL 0x18051b400
+    CALL -> FUN_18051b400 @ 18051b400
+1805276ee  MOV EAX,dword ptr [R14]
+1805276f1  MOV RBP,qword ptr [RBP + 0x8]
+1805276f5  IMUL EAX,dword ptr [RSP + 0x34]
+1805276fa  MOV RBX,qword ptr [RBX + 0x8]
+1805276fe  MOVSXD RCX,EAX
+180527701  MOVSXD RAX,dword ptr [RSP + 0x30]
+180527706  ADD RCX,RAX
+180527709  MOV RAX,qword ptr [R14 + 0x8]
+18052770d  LEA R15,[RAX + RCX*0x8]
+180527711  CMP dword ptr [R14],ESI
+180527714  JNZ 0x180527720
+180527716  IMUL ESI,R13D
+18052771a  MOV R13D,0x1
+180527720  MOVDQA XMM13,xmmword ptr [0x1805cea10]
+180527729  MOVDQA XMM14,xmmword ptr [0x1805cea20]
+180527732  MOVAPS XMM11,xmmword ptr [0x1805ce9d0]
+18052773a  MOV EAX,ESI
+18052773c  XORPS XMM10,XMM10
+180527740  AND EAX,0x80000003
+180527745  JGE 0x18052774e
+180527747  DEC EAX
+180527749  OR EAX,0xfffffffc
+18052774c  INC EAX
+18052774e  MOV ECX,ESI
+180527750  MOVSXD R12,ESI
+180527753  SUB ECX,EAX
+180527755  MOV qword ptr [RSP + 0x20],R12
+18052775a  TEST R13D,R13D
+18052775d  JLE 0x180527a64
+180527763  MOVAPS xmmword ptr [RSP + 0xc0],XMM6
+18052776b  MOVAPS xmmword ptr [RSP + 0xb0],XMM7
+180527773  MOVAPS xmmword ptr [RSP + 0xa0],XMM8
+18052777c  LEA RSI,[R12*0x4]
+180527784  MOVSXD R14,ECX
+180527787  MOV R11D,R13D
+18052778a  MOV qword ptr [RSP + 0x30],RSI
+18052778f  MOV qword ptr [RSP + 0x138],R14
+180527797  MOV qword ptr [RSP + 0x130],R11
+18052779f  MOVAPS xmmword ptr [RSP + 0x90],XMM9
+1805277a8  MOVAPS xmmword ptr [RSP + 0x60],XMM12
+1805277ae  MOVDQA XMM12,xmmword ptr [0x1805cea00]
+1805277b7  NOP word ptr [RAX + RAX*0x1]
+1805277c0  MOV dword ptr [RSP + 0x128],0x0
+1805277cb  TEST R14,R14
+1805277ce  JLE 0x18052797a
+1805277d4  LEA RSI,[R14 + -0x1]
+1805277d8  MOV R14D,dword ptr [RSP + 0x128]
+1805277e0  LEA R13,[R15 + 0x12]
+1805277e4  SHR RSI,0x2
+1805277e8  INC RSI
+1805277eb  NOP dword ptr [RAX + RAX*0x1]
+1805277f0  MOVSX EAX,word ptr [R13 + -0x10]
+1805277f5  MOVSX RDX,word ptr [R13 + -0x12]
+1805277fa  MOVSX R9,word ptr [R13 + -0xa]
+1805277ff  MOVAPS XMM2,XMM10
+180527803  MOVAPS XMM3,XMM10
+180527807  MOVAPS XMM4,XMM10
+18052780b  IMUL EAX,EDI
+18052780e  MOVSX R8D,word ptr [R13 + -0x8]
+180527813  MOVSXD R10,EAX
+180527816  MOVSXD R11,R14D
+180527819  MOVAPS XMM1,XMM10
+18052781d  MOVAPS XMM0,XMM10
+180527821  ADD R10,RDX
+180527824  MOVDQU XMM9,xmmword ptr [R15 + R11*0x8]
+18052782a  MOVDQU XMM6,xmmword ptr [R15 + R11*0x8 + 0x10]
+180527831  IMUL R8D,EDI
+180527835  MOVSXD RDX,R8D
+180527838  MOVSX R8D,word ptr [R13 + 0x8]
+18052783d  ADD RDX,R9
+180527840  MOVSX R9,word ptr [R13 + 0x6]
+180527845  LEA RAX,[RDI + R10*0x1]
+180527849  MOVLPS XMM3,qword ptr [RBX + R10*0x4]
+18052784e  MOVDQA XMM7,XMM9
+180527853  IMUL R8D,EDI
+180527857  PSHUFB XMM9,XMM14
+18052785d  PSHUFB XMM7,XMM13
+180527863  MOVLPS XMM2,qword ptr [RBX + RAX*0x4]
+180527867  MOVHPS XMM3,qword ptr [RBX + RDX*0x4]
+18052786b  LEA RAX,[RDI + RDX*0x1]
+18052786f  MOVSX RDX,word ptr [R13 + -0x2]
+180527874  CMPLTPS XMM0,XMM3
+180527878  PAND XMM7,XMM0
+18052787c  CVTDQ2PS XMM0,XMM7
+18052787f  MOVHPS XMM2,qword ptr [RBX + RAX*0x4]
+180527883  MOVSX EAX,word ptr [R13]
+180527888  CMPLTPS XMM1,XMM2
+18052788c  MULPS XMM0,XMM3
+18052788f  PAND XMM9,XMM1
+180527894  MOVDQA XMM3,XMM6
+180527898  IMUL EAX,EDI
+18052789b  CVTDQ2PS XMM8,XMM9
+18052789f  PSHUFB XMM6,XMM14
+1805278a5  PADDD XMM9,XMM7
+1805278aa  MOVAPS XMM1,XMM10
+1805278ae  MOVSXD R10,EAX
+1805278b1  ADD R10,RDX
+1805278b4  MOVSXD RDX,R8D
+1805278b7  LEA RAX,[R10 + RDI*0x1]
+1805278bb  ADD RDX,R9
+1805278be  MOVLPS XMM4,qword ptr [RBX + R10*0x4]
+1805278c3  MULPS XMM8,XMM2
+1805278c7  MOVAPS XMM2,XMM10
+1805278cb  MOVLPS XMM2,qword ptr [RBX + RAX*0x4]
+1805278cf  MOVHPS XMM4,qword ptr [RBX + RDX*0x4]
+1805278d3  LEA RAX,[RDX + RDI*0x1]
+1805278d7  ADDPS XMM8,XMM0
+1805278db  PSHUFB XMM3,XMM13
+1805278e1  MOVHPS XMM2,qword ptr [RBX + RAX*0x4]
+1805278e5  MOVAPS XMM0,XMM10
+1805278e9  CMPLTPS XMM1,XMM2
+1805278ed  CMPLTPS XMM0,XMM4
+1805278f1  PAND XMM3,XMM0
+1805278f5  PAND XMM6,XMM1
+1805278f9  MOVAPS XMM1,XMM8
+1805278fd  CVTDQ2PS XMM5,XMM6
+180527900  PADDD XMM6,XMM3
+180527904  CVTDQ2PS XMM0,XMM3
+180527907  SHUFPS XMM1,XMM8,0xb1
+18052790c  MULPS XMM0,XMM4
+18052790f  MULPS XMM5,XMM2
+180527912  ADDPS XMM5,XMM0
+180527915  PSHUFD XMM0,XMM6,0xb1
+18052791a  PSHUFD XMM2,XMM9,0xb1
+180527920  PADDD XMM0,XMM6
+180527924  PADDD XMM2,XMM9
+180527929  ADDPS XMM1,XMM8
+18052792d  SHUFPS XMM2,XMM0,0x88
+180527931  MOVAPS XMM0,XMM5
+180527934  SHUFPS XMM0,XMM5,0xb1
+180527938  ADDPS XMM0,XMM5
+18052793b  SHUFPS XMM1,XMM0,0x88
+18052793f  CVTDQ2PS XMM0,XMM2
+180527942  ADD R14D,0x4
+180527946  ADD R13,0x20
+18052794a  MAXPS XMM0,XMM11
+18052794e  DIVPS XMM1,XMM0
+180527951  MOVUPS xmmword ptr [RBP + R11*0x4],XMM1
+180527957  DEC RSI
+18052795a  JNZ 0x1805277f0
+180527960  MOV R14,qword ptr [RSP + 0x138]
+180527968  MOV R12,qword ptr [RSP + 0x20]
+18052796d  MOV R11,qword ptr [RSP + 0x130]
+180527975  MOV RSI,qword ptr [RSP + 0x30]
+18052797a  MOV R9,R14
+18052797d  CMP R14,R12
+180527980  JGE 0x180527a19
+180527986  LEA R8,[0x4 + R14*0x8]
+18052798e  ADD R8,R15
+180527991  MOVSX EAX,word ptr [R8 + -0x2]
+180527996  MOVSX RDX,word ptr [R8 + -0x4]
+18052799b  MOVD XMM2,dword ptr [R8]
+1805279a0  MOVAPS XMM1,XMM10
+1805279a4  MOVAPS XMM0,XMM10
+1805279a8  INC R9
+1805279ab  ADD R8,0x8
+1805279af  IMUL EAX,EDI
+1805279b2  PSHUFB XMM2,XMM12
+1805279b8  MOVSXD RCX,EAX
+1805279bb  ADD RDX,RCX
+1805279be  MOVLPS XMM1,qword ptr [RBX + RDX*0x4]
+1805279c2  LEA RAX,[RDI + RDX*0x1]
+1805279c6  MOVHPS XMM1,qword ptr [RBX + RAX*0x4]
+1805279ca  CMPLTPS XMM0,XMM1
+1805279ce  PAND XMM2,XMM0
+1805279d2  CVTDQ2PS XMM3,XMM2
+1805279d5  MULPS XMM3,XMM1
+1805279d8  PSHUFD XMM1,XMM2,0xb1
+1805279dd  PADDD XMM1,XMM2
+1805279e1  MOVAPS XMM0,XMM3
+1805279e4  SHUFPS XMM0,XMM3,0xb1
+1805279e8  ADDPS XMM3,XMM0
+1805279eb  PSHUFD XMM0,XMM1,0x4e
+1805279f0  PADDD XMM0,XMM1
+1805279f4  CVTDQ2PS XMM2,XMM0
+1805279f7  MOVAPS XMM0,XMM3
+1805279fa  MAXPS XMM2,XMM11
+1805279fe  SHUFPS XMM0,XMM3,0x4e
+180527a02  ADDPS XMM0,XMM3
+180527a05  DIVSS XMM0,XMM2
+180527a09  MOVSS dword ptr [RBP + R9*0x4 + -0x4],XMM0
+180527a10  CMP R9,R12
+180527a13  JL 0x180527991
+180527a19  MOV RAX,qword ptr [RSP + 0x120]
+180527a21  ADD RBP,RSI
+180527a24  DEC R11
+180527a27  MOVSXD RAX,dword ptr [RAX]
+180527a2a  MOV qword ptr [RSP + 0x130],R11
+180527a32  LEA R15,[R15 + RAX*0x8]
+180527a36  JNZ 0x1805277c0
+180527a3c  MOVAPS XMM12,xmmword ptr [RSP + 0x60]
+180527a42  MOVAPS XMM9,xmmword ptr [RSP + 0x90]
+180527a4b  MOVAPS XMM8,xmmword ptr [RSP + 0xa0]
+180527a54  MOVAPS XMM7,xmmword ptr [RSP + 0xb0]
+180527a5c  MOVAPS XMM6,xmmword ptr [RSP + 0xc0]
+180527a64  SFENCE
+180527a67  MOVAPS XMM10,xmmword ptr [RSP + 0x80]
+180527a70  MOVAPS XMM11,xmmword ptr [RSP + 0x70]
+180527a76  MOVAPS XMM13,xmmword ptr [RSP + 0x50]
+180527a7c  MOVAPS XMM14,xmmword ptr [RSP + 0x40]
+180527a82  ADD RSP,0xd8
+180527a89  POP R15
+180527a8b  POP R14
+180527a8d  POP R13
+180527a8f  POP R12
+180527a91  POP RDI
+180527a92  POP RSI
+180527a93  POP RBP
+180527a94  POP RBX
+180527a95  RET
+LISTING_COUNT=254 COMPLETE
+--- XREFS TO ENTRY ---
+1806614b0 DATA caller=<none>
+180616a40 DATA caller=<none>
+180616a50 DATA caller=<none>
+1805153a9 UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+XREF_COUNT=4
+===== V26 FUNCTION 180527650 END =====
+
+===== V26 FUNCTION 180524190 BEGIN =====
+REQUESTED_ENTRY=180524190
+NAME=FUN_180524190 ENTRY=180524190 BODY=[[180524190, 1805241b3]] SIGNATURE=undefined FUN_180524190(void)
+--- DECOMPILED C ---
+
+void FUN_180524190(longlong param_1)
+
+{
+  FUN_18052ad00(*(longlong *)(param_1 + 0x20) + 0x60);
+  FUN_180524c80(*(undefined8 *)(param_1 + 0x20));
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180524190  PUSH RBX
+180524192  SUB RSP,0x20
+180524196  MOV RBX,RCX
+180524199  MOV RCX,qword ptr [RCX + 0x20]
+18052419d  ADD RCX,0x60
+1805241a1  CALL 0x18052ad00
+    CALL -> FUN_18052ad00 @ 18052ad00
+1805241a6  MOV RCX,qword ptr [RBX + 0x20]
+1805241aa  ADD RSP,0x20
+1805241ae  POP RBX
+1805241af  JMP 0x180524c80
+    CALL -> FUN_180524c80 @ 180524c80
+LISTING_COUNT=10 COMPLETE
+--- XREFS TO ENTRY ---
+180661144 DATA caller=<none>
+180510fb4 UNCONDITIONAL_CALL caller=FUN_180510d40 @ 180510d40
+1805153dc UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+180515477 UNCONDITIONAL_CALL caller=FUN_180515280 @ 180515280
+XREF_COUNT=4
+===== V26 FUNCTION 180524190 END =====
+
+===== V26 FUNCTION 180527c90 BEGIN =====
+REQUESTED_ENTRY=180527c90
+NAME=FUN_180527c90 ENTRY=180527c90 BODY=[[180527c90, 180527d86] [180527d90, 180527e20]] SIGNATURE=undefined FUN_180527c90(void)
+--- DECOMPILED C ---
+
+void FUN_180527c90(float *param_1,uint param_2,float param_3)
+
+{
+  uint uVar1;
+  longlong lVar2;
+  float *pfVar3;
+  int iVar4;
+  ulonglong uVar5;
+  float fVar6;
+  float fVar7;
+  
+  if (((ulonglong)param_1 & 0xf) != 0) {
+    iVar4 = 0;
+    if (3 < (int)param_2) {
+      uVar1 = (param_2 - 4 >> 2) + 1;
+      uVar5 = (ulonglong)uVar1;
+      iVar4 = uVar1 * 4;
+      do {
+        fVar6 = *param_1;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        fVar7 = param_1[1];
+        *param_1 = fVar6;
+        if (param_3 < fVar7) {
+          fVar7 = 0.0;
+        }
+        fVar6 = param_1[2];
+        param_1[1] = fVar7;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        param_1[2] = fVar6;
+        fVar6 = param_1[3];
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        param_1[3] = fVar6;
+        param_1 = param_1 + 4;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
+    }
+    if (iVar4 < (int)param_2) {
+      uVar5 = (ulonglong)(param_2 - iVar4);
+      do {
+        fVar6 = *param_1;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        *param_1 = fVar6;
+        param_1 = param_1 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
+    }
+    return;
+  }
+  uVar1 = param_2 & 0x80000003;
+  if ((int)uVar1 < 0) {
+    uVar1 = (uVar1 - 1 | 0xfffffffc) + 1;
+  }
+  iVar4 = param_2 - uVar1;
+  if (0 < iVar4) {
+    uVar5 = (ulonglong)((iVar4 - 1U >> 2) + 1);
+    pfVar3 = param_1;
+    do {
+      param_1 = pfVar3 + 4;
+      *pfVar3 = (float)(-(uint)(*pfVar3 <= param_3) & (uint)*pfVar3);
+      pfVar3[1] = (float)(-(uint)(pfVar3[1] <= param_3) & (uint)pfVar3[1]);
+      pfVar3[2] = (float)(-(uint)(pfVar3[2] <= param_3) & (uint)pfVar3[2]);
+      pfVar3[3] = (float)(-(uint)(pfVar3[3] <= param_3) & (uint)pfVar3[3]);
+      uVar5 = uVar5 - 1;
+      pfVar3 = param_1;
+    } while (uVar5 != 0);
+  }
+  if (iVar4 < (int)param_2) {
+    if (3 < (int)(param_2 - iVar4)) {
+      uVar1 = ((param_2 - iVar4) - 4 >> 2) + 1;
+      uVar5 = (ulonglong)uVar1;
+      iVar4 = iVar4 + uVar1 * 4;
+      do {
+        fVar6 = *param_1;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        fVar7 = param_1[1];
+        *param_1 = fVar6;
+        if (param_3 < fVar7) {
+          fVar7 = 0.0;
+        }
+        fVar6 = param_1[2];
+        param_1[1] = fVar7;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        param_1[2] = fVar6;
+        fVar6 = param_1[3];
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        param_1[3] = fVar6;
+        param_1 = param_1 + 4;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
+    }
+    if (iVar4 < (int)param_2) {
+      lVar2 = (longlong)(int)(param_2 - iVar4);
+      do {
+        fVar6 = *param_1;
+        if (param_3 < fVar6) {
+          fVar6 = 0.0;
+        }
+        *param_1 = fVar6;
+        param_1 = param_1 + 1;
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
+    }
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180527c90  TEST CL,0xf
+180527c93  JNZ 0x180527d90
+180527c99  MOV EAX,EDX
+180527c9b  AND EAX,0x80000003
+180527ca0  JGE 0x180527ca9
+180527ca2  DEC EAX
+180527ca4  OR EAX,0xfffffffc
+180527ca7  INC EAX
+180527ca9  MOV R8D,EDX
+180527cac  MOVSS XMM3,XMM2
+180527cb0  SUB R8D,EAX
+180527cb3  SHUFPS XMM3,XMM3,0x0
+180527cb7  TEST R8D,R8D
+180527cba  JLE 0x180527ce8
+180527cbc  LEA R9D,[R8 + -0x1]
+180527cc0  SHR R9D,0x2
+180527cc4  INC R9D
+180527cc7  NOP word ptr [RAX + RAX*0x1]
+180527cd0  MOVAPS XMM1,xmmword ptr [RCX]
+180527cd3  ADD RCX,0x10
+180527cd7  CMPLEPS XMM1,XMM3
+180527cdb  ANDPS XMM1,xmmword ptr [RCX + -0x10]
+180527cdf  MOVAPS xmmword ptr [RCX + -0x10],XMM1
+180527ce3  DEC R9
+180527ce6  JNZ 0x180527cd0
+180527ce8  CMP R8D,EDX
+180527ceb  JGE 0x180527d83
+180527cf1  MOV EAX,EDX
+180527cf3  SUB EAX,R8D
+180527cf6  CMP EAX,0x4
+180527cf9  JL 0x180527d5f
+180527cfb  MOV EAX,EDX
+180527cfd  SUB EAX,R8D
+180527d00  SUB EAX,0x4
+180527d03  SHR EAX,0x2
+180527d06  INC EAX
+180527d08  MOV R9D,EAX
+180527d0b  LEA R8D,[R8 + RAX*0x4]
+180527d0f  NOP
+180527d10  MOVSS XMM0,dword ptr [RCX]
+180527d14  COMISS XMM2,XMM0
+180527d17  JNC 0x180527d1c
+180527d19  XORPS XMM0,XMM0
+180527d1c  MOVSS XMM1,dword ptr [RCX + 0x4]
+180527d21  MOVSS dword ptr [RCX],XMM0
+180527d25  COMISS XMM2,XMM1
+180527d28  JNC 0x180527d2d
+180527d2a  XORPS XMM1,XMM1
+180527d2d  MOVSS XMM0,dword ptr [RCX + 0x8]
+180527d32  MOVSS dword ptr [RCX + 0x4],XMM1
+180527d37  COMISS XMM2,XMM0
+180527d3a  JNC 0x180527d3f
+180527d3c  XORPS XMM0,XMM0
+180527d3f  MOVSS dword ptr [RCX + 0x8],XMM0
+180527d44  MOVSS XMM0,dword ptr [RCX + 0xc]
+180527d49  COMISS XMM2,XMM0
+180527d4c  JNC 0x180527d51
+180527d4e  XORPS XMM0,XMM0
+180527d51  MOVSS dword ptr [RCX + 0xc],XMM0
+180527d56  ADD RCX,0x10
+180527d5a  DEC R9
+180527d5d  JNZ 0x180527d10
+180527d5f  CMP R8D,EDX
+180527d62  JGE 0x180527d83
+180527d64  SUB EDX,R8D
+180527d67  MOVSXD RAX,EDX
+180527d6a  MOVSS XMM0,dword ptr [RCX]
+180527d6e  COMISS XMM2,XMM0
+180527d71  JNC 0x180527d76
+180527d73  XORPS XMM0,XMM0
+180527d76  MOVSS dword ptr [RCX],XMM0
+180527d7a  ADD RCX,0x4
+180527d7e  DEC RAX
+180527d81  JNZ 0x180527d6a
+180527d83  SFENCE
+180527d86  RET
+180527d90  XOR EAX,EAX
+180527d92  CMP EDX,0x4
+180527d95  JL 0x180527dff
+180527d97  LEA EAX,[RDX + -0x4]
+180527d9a  SHR EAX,0x2
+180527d9d  INC EAX
+180527d9f  MOV R8D,EAX
+180527da2  LEA EAX,[RAX*0x4]
+180527da9  NOP dword ptr [RAX]
+180527db0  MOVSS XMM0,dword ptr [RCX]
+180527db4  COMISS XMM2,XMM0
+180527db7  JNC 0x180527dbc
+180527db9  XORPS XMM0,XMM0
+180527dbc  MOVSS XMM1,dword ptr [RCX + 0x4]
+180527dc1  MOVSS dword ptr [RCX],XMM0
+180527dc5  COMISS XMM2,XMM1
+180527dc8  JNC 0x180527dcd
+180527dca  XORPS XMM1,XMM1
+180527dcd  MOVSS XMM0,dword ptr [RCX + 0x8]
+180527dd2  MOVSS dword ptr [RCX + 0x4],XMM1
+180527dd7  COMISS XMM2,XMM0
+180527dda  JNC 0x180527ddf
+180527ddc  XORPS XMM0,XMM0
+180527ddf  MOVSS dword ptr [RCX + 0x8],XMM0
+180527de4  MOVSS XMM0,dword ptr [RCX + 0xc]
+180527de9  COMISS XMM2,XMM0
+180527dec  JNC 0x180527df1
+180527dee  XORPS XMM0,XMM0
+180527df1  MOVSS dword ptr [RCX + 0xc],XMM0
+180527df6  ADD RCX,0x10
+180527dfa  DEC R8
+180527dfd  JNZ 0x180527db0
+180527dff  CMP EAX,EDX
+180527e01  JGE 0x180527e20
+180527e03  SUB EDX,EAX
+180527e05  MOV EAX,EDX
+180527e07  MOVSS XMM0,dword ptr [RCX]
+180527e0b  COMISS XMM2,XMM0
+180527e0e  JNC 0x180527e13
+180527e10  XORPS XMM0,XMM0
+180527e13  MOVSS dword ptr [RCX],XMM0
+180527e17  ADD RCX,0x4
+180527e1b  DEC RAX
+180527e1e  JNZ 0x180527e07
+180527e20  RET
+LISTING_COUNT=121 COMPLETE
+--- XREFS TO ENTRY ---
+18051ad77 UNCONDITIONAL_CALL caller=FUN_18051a3a0 @ 18051a3a0
+XREF_COUNT=1
+===== V26 FUNCTION 180527c90 END =====
+
+===== V26 FUNCTION 180509910 BEGIN =====
+REQUESTED_ENTRY=180509910
+NAME=FUN_180509910 ENTRY=180509910 BODY=[[180509910, 180509b32]] SIGNATURE=undefined FUN_180509910(void)
+--- DECOMPILED C ---
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void FUN_180509910(longlong param_1,double *param_2,ulonglong param_3)
+
+{
+  double dVar1;
+  double *pdVar2;
+  longlong lVar3;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  bool bVar7;
+  undefined1 auStack_f8 [32];
+  double *local_d8;
+  undefined8 uStack_d0;
+  double *local_c8;
+  undefined8 local_c0;
+  undefined8 local_b0;
+  undefined8 local_a8;
+  double *local_a0;
+  undefined8 uStack_98;
+  undefined8 local_90;
+  double local_78 [10];
+  ulonglong local_28;
+  
+  local_28 = DAT_18064bd50 ^ (ulonglong)auStack_f8;
+  bVar7 = (param_3 & 1) != 0;
+  if (bVar7) {
+    dVar1 = *param_2;
+    *(float *)(param_1 + 0x20) = (float)dVar1;
+    *(float *)(param_1 + 0x10) = (float)dVar1;
+  }
+  uVar4 = (uint)bVar7;
+  if (((byte)param_3 & 3) == 3) {
+    uVar4 = bVar7 + 1;
+    *(float *)(param_1 + 0x20) = (float)param_2[(int)(uint)bVar7];
+  }
+  if ((param_3 >> 2 & 1) != 0) {
+    lVar3 = (longlong)(int)uVar4;
+    iVar5 = uVar4 + 1;
+    uVar4 = uVar4 + 2;
+    *(float *)(param_1 + 0x18) = (float)param_2[lVar3];
+    *(float *)(param_1 + 0x24) = (float)param_2[iVar5];
+  }
+  if ((param_3 >> 3 & 1) != 0) {
+    local_c0 = 8;
+    local_a0 = param_2 + (int)uVar4;
+    local_d8 = (double *)(param_1 + 0x68);
+    local_90 = (double *)CONCAT44(uStack_98._4_4_,(undefined4)uStack_98);
+    local_c8 = local_d8;
+    uStack_98 = local_a0;
+    FUN_180511b30(&local_d8,&local_a0);
+    uVar4 = uVar4 + 4;
+  }
+  if (((byte)param_3 & 0x18) == 0x18) {
+    local_c0 = 8;
+    local_a0 = param_2 + (int)uVar4;
+    local_c8 = (double *)(param_1 + 0x68);
+    local_d8 = (double *)(param_1 + 0x78);
+    local_90 = uStack_98;
+    uStack_98 = local_a0;
+    FUN_180511b30(&local_d8,&local_a0);
+    uVar4 = uVar4 + 4;
+  }
+  uVar6 = uVar4;
+  pdVar2 = (double *)CONCAT44(uStack_d0._4_4_,(undefined4)uStack_d0);
+  if ((param_3 >> 8 & 1) != 0) {
+    uVar6 = uVar4 + 3;
+    pdVar2 = param_2 + (int)uVar4;
+    local_a0 = (double *)*pdVar2;
+    uStack_98._0_4_ = *(undefined4 *)(pdVar2 + 1);
+    uStack_98._4_4_ = *(undefined4 *)((longlong)pdVar2 + 0xc);
+    local_90 = (double *)param_2[(longlong)(int)uVar4 + 2];
+    local_a8 = FUN_180530860(3,1,6);
+    FUN_1805375e0(local_a8,&local_a0,8);
+    local_b0 = FUN_180530860(3,3,6);
+    FUN_1805375e0(local_b0,local_78,0x18);
+    FUN_18050c590(local_a8,local_b0,0);
+    FUN_180536f70(&local_a8);
+    FUN_180536f70(&local_b0);
+    local_d8 = local_78;
+    uStack_d0 = local_d8;
+    FUN_180512080(param_1 + 0x34,&local_d8);
+    pdVar2 = uStack_d0;
+  }
+  local_c8 = pdVar2;
+  if (((uint)param_3 >> 9 & 1) != 0) {
+    local_d8 = param_2 + (int)uVar6;
+    uStack_d0 = local_d8;
+    FUN_180511f10(param_1 + 0x58,&local_d8);
+  }
+  return;
+}
+
+
+--- BOUNDED LISTING ---
+180509910  MOV qword ptr [RSP + 0x10],RBX
+180509915  MOV qword ptr [RSP + 0x18],RSI
+18050991a  PUSH RBP
+18050991b  PUSH RDI
+18050991c  PUSH R14
+18050991e  LEA RBP,[RSP + -0x47]
+180509923  SUB RSP,0xe0
+18050992a  MOV RAX,qword ptr [0x18064bd50]
+180509931  XOR RAX,RSP
+180509934  MOV qword ptr [RBP + 0x37],RAX
+180509938  XOR EBX,EBX
+18050993a  MOV EDI,R8D
+18050993d  MOV R14,RDX
+180509940  MOV RSI,RCX
+180509943  TEST R8B,0x1
+180509947  JZ 0x180509960
+180509949  MOVSD XMM0,qword ptr [RDX]
+18050994d  MOV EBX,0x1
+180509952  CVTPD2PS XMM0,XMM0
+180509956  MOVSS dword ptr [RCX + 0x20],XMM0
+18050995b  MOVSS dword ptr [RCX + 0x10],XMM0
+180509960  MOV EAX,R8D
+180509963  AND EAX,0x3
+180509966  CMP AL,0x3
+180509968  JNZ 0x18050997d
+18050996a  MOVSXD RAX,EBX
+18050996d  INC EBX
+18050996f  MOVSD XMM0,qword ptr [RDX + RAX*0x8]
+180509974  CVTPD2PS XMM0,XMM0
+180509978  MOVSS dword ptr [RCX + 0x20],XMM0
+18050997d  MOV EAX,R8D
+180509980  SHR EAX,0x2
+180509983  TEST AL,0x1
+180509985  JZ 0x1805099ad
+180509987  MOVSXD RAX,EBX
+18050998a  INC EBX
+18050998c  MOVSD XMM0,qword ptr [RDX + RAX*0x8]
+180509991  MOVSXD RAX,EBX
+180509994  INC EBX
+180509996  CVTPD2PS XMM0,XMM0
+18050999a  MOVSS dword ptr [RCX + 0x18],XMM0
+18050999f  MOVSD XMM0,qword ptr [RDX + RAX*0x8]
+1805099a4  CVTPD2PS XMM0,XMM0
+1805099a8  MOVSS dword ptr [RCX + 0x24],XMM0
+1805099ad  MOV EAX,R8D
+1805099b0  SHR EAX,0x3
+1805099b3  TEST AL,0x1
+1805099b5  JZ 0x1805099ee
+1805099b7  MOVSXD RAX,EBX
+1805099ba  MOV qword ptr [RBP + -0x61],0x8
+1805099c2  LEA RCX,[RDX + RAX*0x8]
+1805099c6  LEA RAX,[RSI + 0x68]
+1805099ca  LEA RDX,[RBP + -0x41]
+1805099ce  MOV qword ptr [RBP + -0x41],RCX
+1805099d2  LEA RCX,[RBP + -0x79]
+1805099d6  MOV qword ptr [RBP + -0x79],RAX
+1805099da  MOVUPS XMM0,xmmword ptr [RBP + -0x41]
+1805099de  MOV qword ptr [RBP + -0x69],RAX
+1805099e2  MOVUPS xmmword ptr [RBP + -0x39],XMM0
+1805099e6  CALL 0x180511b30
+    CALL -> FUN_180511b30 @ 180511b30
+1805099eb  ADD EBX,0x4
+1805099ee  MOV EAX,EDI
+1805099f0  AND EAX,0x18
+1805099f3  CMP AL,0x18
+1805099f5  JNZ 0x180509a32
+1805099f7  MOVSXD RAX,EBX
+1805099fa  LEA RDX,[RBP + -0x41]
+1805099fe  MOV qword ptr [RBP + -0x61],0x8
+180509a06  LEA RCX,[R14 + RAX*0x8]
+180509a0a  MOV qword ptr [RBP + -0x41],RCX
+180509a0e  LEA RCX,[RSI + 0x68]
+180509a12  LEA RAX,[RCX + 0x10]
+180509a16  MOV qword ptr [RBP + -0x69],RCX
+180509a1a  LEA RCX,[RBP + -0x79]
+180509a1e  MOVUPS XMM0,xmmword ptr [RBP + -0x41]
+180509a22  MOVUPS xmmword ptr [RBP + -0x39],XMM0
+180509a26  MOV qword ptr [RBP + -0x79],RAX
+180509a2a  CALL 0x180511b30
+    CALL -> FUN_180511b30 @ 180511b30
+180509a2f  ADD EBX,0x4
+180509a32  MOV EAX,EDI
+180509a34  SHR EAX,0x8
+180509a37  TEST AL,0x1
+180509a39  JZ 0x180509ae6
+180509a3f  MOVSXD RAX,EBX
+180509a42  MOV EDX,0x1
+180509a47  ADD EBX,0x3
+180509a4a  LEA ECX,[RDX + 0x2]
+180509a4d  LEA R8D,[RDX + 0x5]
+180509a51  MOVUPS XMM0,xmmword ptr [R14 + RAX*0x8]
+180509a56  MOVSD XMM1,qword ptr [R14 + RAX*0x8 + 0x10]
+180509a5d  MOVUPS xmmword ptr [RBP + -0x41],XMM0
+180509a61  MOVSD qword ptr [RBP + -0x31],XMM1
+180509a66  CALL 0x180530860
+    CALL -> FUN_180530860 @ 180530860
+180509a6b  LEA RDX,[RBP + -0x41]
+180509a6f  MOV R8D,0x8
+180509a75  MOV RCX,RAX
+180509a78  MOV qword ptr [RBP + -0x49],RAX
+180509a7c  CALL 0x1805375e0
+    CALL -> FUN_1805375e0 @ 1805375e0
+180509a81  MOV EDX,0x3
+180509a86  LEA R8D,[RDX + 0x3]
+180509a8a  MOV ECX,EDX
+180509a8c  CALL 0x180530860
+    CALL -> FUN_180530860 @ 180530860
+180509a91  LEA RDX,[RBP + -0x19]
+180509a95  MOV R8D,0x18
+180509a9b  MOV RCX,RAX
+180509a9e  MOV qword ptr [RBP + -0x51],RAX
+180509aa2  CALL 0x1805375e0
+    CALL -> FUN_1805375e0 @ 1805375e0
+180509aa7  MOV RDX,qword ptr [RBP + -0x51]
+180509aab  MOV RCX,qword ptr [RBP + -0x49]
+180509aaf  XOR R8D,R8D
+180509ab2  CALL 0x18050c590
+    CALL -> FUN_18050c590 @ 18050c590
+180509ab7  LEA RCX,[RBP + -0x49]
+180509abb  CALL 0x180536f70
+    CALL -> FUN_180536f70 @ 180536f70
+180509ac0  LEA RCX,[RBP + -0x51]
+180509ac4  CALL 0x180536f70
+    CALL -> FUN_180536f70 @ 180536f70
+180509ac9  LEA RAX,[RBP + -0x19]
+180509acd  LEA RCX,[RSI + 0x34]
+180509ad1  MOV qword ptr [RBP + -0x79],RAX
+180509ad5  LEA RDX,[RBP + -0x79]
+180509ad9  MOVUPS XMM0,xmmword ptr [RBP + -0x79]
+180509add  MOVUPS xmmword ptr [RBP + -0x71],XMM0
+180509ae1  CALL 0x180512080
+    CALL -> FUN_180512080 @ 180512080
+180509ae6  SHR EDI,0x9
+180509ae9  TEST DIL,0x1
+180509aed  JZ 0x180509b0f
+180509aef  MOVSXD RAX,EBX
+180509af2  LEA RCX,[RSI + 0x58]
+180509af6  LEA RDX,[R14 + RAX*0x8]
+180509afa  MOV qword ptr [RBP + -0x79],RDX
+180509afe  LEA RDX,[RBP + -0x79]
+180509b02  MOVUPS XMM0,xmmword ptr [RBP + -0x79]
+180509b06  MOVUPS xmmword ptr [RBP + -0x71],XMM0
+180509b0a  CALL 0x180511f10
+    CALL -> FUN_180511f10 @ 180511f10
+180509b0f  MOV RCX,qword ptr [RBP + 0x37]
+180509b13  XOR RCX,RSP
+180509b16  CALL 0x1805bccd0
+    CALL -> __security_check_cookie @ 1805bccd0
+180509b1b  LEA R11,[RSP + 0xe0]
+180509b23  MOV RBX,qword ptr [R11 + 0x28]
+180509b27  MOV RSI,qword ptr [R11 + 0x30]
+180509b2b  MOV RSP,R11
+180509b2e  POP R14
+180509b30  POP RDI
+180509b31  POP RBP
+180509b32  RET
+LISTING_COUNT=144 COMPLETE
+--- XREFS TO ENTRY ---
+18065f998 DATA caller=<none>
+18050f2ac UNCONDITIONAL_CALL caller=FUN_18050f1f0 @ 18050f1f0
+XREF_COUNT=2
+===== V26 FUNCTION 180509910 END =====
+===== V26 COMPLETE =====
