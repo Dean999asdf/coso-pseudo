@@ -89,3 +89,10 @@ The pipeline is:
 ## 2026-11-29 correction — coefficient normalization is 128, not 255
 
 A direct re-read of the complete `FUN_180526b40` body in `coso.pseudo.part-048` corrects the earlier 255 claim. Its correction residual is `(wTL - 0x80) + wTR + wBL + wBR`; it increments/decrements eligible coefficients until this becomes zero. Thus the intended coefficient total is **128**. The scale and rounding-offset globals (`DAT_1805ce9c0`, `DAT_1805cbb40`, `DAT_1805cbb30`) are still unresolved and must not be guessed.
+
+
+## 2026-11-29 addendum — original mapper resolution selectors
+
+A full read of `FUN_18050fb20` in `coso.pseudo.part-047` shows that helper offset `+0x28` selects color resolution and `+0x2c` selects depth resolution. Each selector maps 0→80x60, 1→320x240, 2→640x480 and 3→1280x960. The selector value 2 observed during initialization therefore means 640x480 for both streams in that configuration.
+
+The decompiler also shows `local_238 = local_228` and `local_240 = local_200` immediately before the mapper call. Given the SDK signature's final outputs `pColorX`, `pColorY`, the likely result storage is `local_228[0]` = color X and `local_200[0]` = color Y. This remains provisional until the Ghidra Listing confirms the outgoing Windows x64 stack arguments. The success-branch coordinate transform and clipping are still open.
