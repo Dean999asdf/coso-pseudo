@@ -661,3 +661,20 @@ Exportar explícitamente FUN_1805243d0; volcar memoria alrededor de 0x1805cf1a8 
 - The IR remapper `FUN_1805271d0` continues to read two separate groups of uint16 samples, apply separate bilinear weight groups, sum and shift right 7 into byte output. Source descriptor semantics and physical plane identity remain unknown.
 - No claim of FaceShift host loading, live frame delivery, or tracking is supported by this static analysis.
 - Next: V42 will make memory/reference dumping exception-safe, dump the exact RAMAccessor vtable and surrounding candidate vtables, trace xrefs to `0x1805cf1a8`, and explicitly export `FUN_1805243d0` plus the concrete accessor constructor/virtual methods if discoverable.
+
+
+## V42 — RGBDFrame state initialization and failed extended memory dump (2026-11-30)
+
+- Output: `analysis/v42` (344,633 characters; script reached `V42 COMPLETE`).
+- **New concrete state-layout evidence:** `FUN_1805243d0`, called by `FUN_180524440` after allocating 0x248 bytes for `RGBDFrame`, initializes the state block:
+  - `FUN_1805285b0(state + 0x60)` — Depth wrapper;
+  - `FUN_1805285b0(state + 0xe8)` — RGB wrapper;
+  - `FUN_1805285b0(state + 0x170)` — IR wrapper;
+  - `FUN_18052b830(state + 0x1f8)` — additional frame state;
+  - `FUN_18052af80(state + 0x208)` — additional state/metadata;
+  - zeroes the 16-bit field at `state + 0x244`.
+- `FUN_1805285f0` initializes/copies a pooled image buffer: clears its fields, obtains `fs::pooled_allocator()`, calls `FUN_18051b2e0` to size storage, then memcpy's the source bytes. This is an image-buffer helper, not evidence of the IR source accessor class.
+- **Critical V42 script defect:** only three `V42 MEMORY` sections were emitted. In the committed Java source, the lines after the third dump were accidentally joined to the preceding `//` comment by literal characters `\\n`, so the intended dumps of `0x1805cf000`, `0x1805cf400`, `0x1805cf1a8`, `0x1805cf020`, `0x1805cf228` and the three address-xref calls were commented out. Therefore V42 still did not inspect the RAMAccessor vtable entries. The absence is a script-generation defect, not evidence that those addresses have no references.
+- The `FUN_1805243d0` initialization confirms separate Depth/RGB/IR wrapper construction and their offsets, but does not identify the source accessor vtable or the descriptor semantics returned by virtual slot `+0x08`.
+- No claim of FaceShift host loading, live frame delivery, or tracking is supported.
+- Next: V43 corrects the accidental comment continuation, makes each memory dump independently visible, and prints explicit markers before/after every target dump and address-xref query. It will reuse the same analysis roots and keep the output as a single file.
