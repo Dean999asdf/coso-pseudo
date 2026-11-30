@@ -103,3 +103,12 @@ The V19 Listing now confirms the Windows x64 call layout: RCX=this, RDX=color se
 Primary evidence: `analysis/v19.txt` on `main`, blob SHA `77aafe61ab0eb180c8c05454632c804a2786aec0`, callsite `0x180510504`. This confirms the complete Windows x64 argument layout: RCX interface pointer; RDX color selector from helper +0x2c; R8D depth selector from +0x28; R9D null view area; stack +0x20 depth X, +0x28 depth Y, +0x30 packed depth (`rounded depth sample << 3`), +0x38 pColorX pointing to `[RSP+0x78]`, and +0x40 pColorY pointing to `[RSP+0x50]`.
 
 The input point record is rounded sign-aware: depth X comes from its third float, depth Y from its second float, and packed depth from its first float shifted left by three. On success, both depth X and returned color X are mirrored using their respective width minus one; Y is not inverted in this immediate step. The coordinates then enter an inverse 3x3 camera transform and further vector transforms. Final clipping/output convention still needs tracing.
+
+
+## 2026-11-29 addendum — legacy mapper is a conditional calibration operation
+
+Cross-function analysis of `FUN_180510d40` and `FUN_18050fb20` changes the interpretation of the old mapper path. `FUN_180510d40` calls `FUN_18050fb20` only if byte `[param_1+0x2a0+0x64]` is set; `FUN_18050fb20` clears that byte before returning. `FUN_180510d40` then continues with `FUN_180510990` stream synchronization and the generic frame path. Thus the +0x60 Kinect v1 mapper is part of a flag-gated calibration/update routine, not proven to be the normal per-frame RGB/depth registration algorithm.
+
+`FUN_18050fb20` builds a 5×5 image-plane grid (indices -2..+2) and adds points at four fixed depths (600, 800, 1000, 1200). It maps these calibration points to color pixels, transforms the points using an inverse 3×3 camera matrix and vector helpers, then calls `FUN_18050f1f0` with calibration mask `0x305`. `FUN_18050f1f0` constructs `fs::SensorCalibration` and invokes the solver path (`FUN_180507fd0`, argument `0xfa`). Exact flag producer and solver parameter meaning remain open.
+
+**Porting consequence:** do not implement the Kinect v1 mapper as a full-frame Kinect v2 registration stage. Determine whether FaceShift actually requests this calibration operation and which calibration outputs the generic frame consumer uses. Treat libfreenect2 Registration as a separate Kinect v2 geometry path.
