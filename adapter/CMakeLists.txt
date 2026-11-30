@@ -90,3 +90,37 @@ if(LIBFREENECT2_INCLUDE_DIR AND LIBFREENECT2_LIBRARY)
         endforeach()
     endif()
 endif()
+
+
+# Optional live registration diagnostic. It exercises libfreenect2's
+# factory-parameter Registration API; it does not assert FaceShift calibration
+# compatibility.
+if(LIBFREENECT2_INCLUDE_DIR AND LIBFREENECT2_LIBRARY)
+    add_executable(libfreenect2_registration_probe
+        tests/Libfreenect2RegistrationProbe.cpp)
+    target_link_libraries(libfreenect2_registration_probe PRIVATE
+        coso_rgbd_headers "${LIBFREENECT2_LIBRARY}")
+    target_include_directories(libfreenect2_registration_probe PRIVATE
+        "${LIBFREENECT2_INCLUDE_DIR}")
+    if(LIBFREENECT2_GENERATED_INCLUDE_DIR)
+        target_include_directories(libfreenect2_registration_probe PRIVATE
+            "${LIBFREENECT2_GENERATED_INCLUDE_DIR}")
+    endif()
+    if(MSVC)
+        target_compile_options(libfreenect2_registration_probe PRIVATE /W4)
+    else()
+        target_compile_options(libfreenect2_registration_probe PRIVATE
+            -Wall -Wextra -Wpedantic)
+    endif()
+
+    if(LIBFREENECT2_RUNTIME_DIR)
+        file(GLOB LIBFREENECT2_REGISTRATION_RUNTIME_DLLS
+            CONFIGURE_DEPENDS "${LIBFREENECT2_RUNTIME_DIR}/*.dll")
+        foreach(runtime_dll IN LISTS LIBFREENECT2_REGISTRATION_RUNTIME_DLLS)
+            add_custom_command(TARGET libfreenect2_registration_probe POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${runtime_dll}"
+                    "$<TARGET_FILE_DIR:libfreenect2_registration_probe>")
+        endforeach()
+    endif()
+endif()
