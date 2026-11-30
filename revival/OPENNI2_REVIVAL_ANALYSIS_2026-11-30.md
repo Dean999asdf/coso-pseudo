@@ -108,3 +108,8 @@ La función de copia de profundidad de la referencia inicia la escritura inverti
 - Causa exacta de 10 FPS: **todavía no confirmada**.
 - No se ha compilado ni ejecutado un driver modificado; no se ha probado en FaceShift.
 - Próximo paso útil: recuperar/adjuntar el código local exacto de `src/openni2` o realizar la prueba A/B del listener en una copia.
+
+
+## Patch experimental preparada
+
+Se agregó `revival/patches/0001-test-depth-color-without-ir.patch`. Es una prueba A/B mínima sobre la fuente de referencia v0.2.0: quita IR de la máscara del `SyncMultiFrameListener` y del bucle que procesa el lote, manteniendo Depth+Color sincronizados. No modifica los binarios ni se ha aplicado/compilado. Antes de aplicarla, comparar el `DeviceDriver.cpp` local con v0.2.0 y conservar las instrumentaciones locales.
