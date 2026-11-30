@@ -742,3 +742,9 @@ Output: `analysis/v46` (SHA `c551f4702d09e2c7f2de5ef71f718bdc8fa10334`), complet
 - V46 did not resolve the source accessor specialization or identify the meaning of the two uint16 reads. Next trace should follow `MSKinectSensorDriver`/sensor initialization and the xrefs/callers of the RGBDFrame and image constructors, rather than repeat the destination RAMAccessor analysis.
 - Script-quality note: the V46 script's vtable-dump section contains a literal escaped newline after a line comment; V47 will repair this and add explicit xrefs/roots for the sensor-side constructors and initialization functions.
 
+
+
+## V47 — next trace prepared (not yet executed)
+
+- Added `analysis/ExportFaceShiftIRSourceV47.java` to follow the newly exposed sensor-side path: `MSKinectSensorDriver` construction (`FUN_180503a10` / `FUN_1804fee90`), `MSKinectSensor` construction (`FUN_18050b770` / `FUN_18050f680`), stream/frame initialization, and callers of `RGBDFrame` / RGB image / float image constructors (`FUN_180509550`, `FUN_180509370`, `FUN_180509460`).
+- Retains the IR consumer and FrameCombiner roots for correlation, but adds xref discovery around these source-side roots. Also repairs escaped line breaks in the vtable/xref dump section so the subsequent dump statements are not swallowed by a 
