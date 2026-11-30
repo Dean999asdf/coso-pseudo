@@ -117,3 +117,18 @@ The earlier note that `FUN_180526b40` balances four coefficients to 255 was inco
 `analysis/v19.txt` on `main` (blob `77aafe61ab0eb180c8c05454632c804a2786aec0`) contains the actual x64 Listing for `FUN_18050fb20`. At call `0x180510504`, RCX is the interface pointer, RDX receives color selector `config+0x2c`, R8D receives depth selector `config+0x28`, and R9D is null view area. Stack arguments are depth X at +0x20, depth Y at +0x28, packed depth at +0x30, pColorX at +0x38 (destination `[RSP+0x78]`) and pColorY at +0x40 (destination `[RSP+0x50]`). Negative HRESULT skips the success path.
 
 The visible success path mirrors both depth X and returned color X using width-1-X, leaves Y unmirrored at that step, then applies an inverse 3x3 camera transform and additional vector transforms. Exact final output coordinates remain to be traced.
+
+
+## 2026-11-29 update — V21 confirms active three-map lens remapping
+
+V21 is committed as `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a952d118ddd3eefd2b`). `FUN_18051b5b0` builds three per-slot maps at `+0x1a0/+0x1c0/+0x1e0` from distinct CameraParameters objects (`+0x90/+0xd0/+0x110`). `FUN_18051a3a0` passes those maps to three distinct processing functions (`FUN_180514de0`, `FUN_180515280`, `FUN_180515030` respectively by map offset). The maps therefore participate in the normal frame path, not just initialization. Exact RGB/depth/IR identity and calibration-solver relationship remain unknown. Bilinear weights are balanced to 128.
+
+### Next action: V22 consumer-focused export
+1. Decompile `FUN_180514de0`, `FUN_180515030`, `FUN_180515280`, and `FUN_180524f90`; export their callers/xrefs and nearby relevant helpers.
+2. Request full decompilation of `FUN_18051a3a0` and the calibration state getter/setter or fields used by its callees.
+3. Trace the actual image-plane inputs, dimensions, formats, output destinations and whether each routine samples through the 8-byte bilinear map.
+4. Establish which of the three map/camera branches corresponds to each stream; do not label them RGB/depth/IR until evidence identifies them.
+5. Determine whether `fs::SensorCalibration` output feeds the three CameraParameters objects. Keep this separate from lens-distortion map generation until proven.
+6. Only after those answers, define the Kinect v2 remap/Registration equivalence test and update adapter behavior if justified.
+
+Do not change the adapter, progress estimate or test claims from this reverse-engineering result alone. No V21-driven build or runtime test was performed.
