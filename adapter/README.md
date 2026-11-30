@@ -110,3 +110,30 @@ claim the device. Keep the full console output for diagnosis.
 ### API contract checked against v0.2.0
 
 The adapter's API usage was cross-checked against the upstream v0.2.0 source release (commit `83f88b4`): `Freenect2::enumerateDevices/openDevice/openDefaultDevice`, `Freenect2Device::setColorFrameListener/setIrAndDepthFrameListener/start/stop/close`, `SyncMultiFrameListener::waitForNewFrame/release`, and the `Frame` metadata fields are present there. The v0.2.0 header describes timestamps as roughly or exactly 0.1 millisecond ticks. This source review is not a substitute for compiling against the user's installed headers; run the PowerShell probe to check that installation.
+
+
+## Live depth/color registration probe (Windows)
+
+After confirming live capture, the optional `libfreenect2_registration_probe`
+runs the v0.2.0 `Registration` API using the connected device's factory
+IR/depth and color camera parameters. It leaves the incoming 512x424 Float
+depth and 1920x1080 BGRX/RGBX color frames untouched, then produces an
+undistorted 512x424 depth image and a registered 512x424 color image on the
+depth-camera grid. It reports valid/invalid depth-pixel counts, depth range,
+registered-color nonzero-pixel counts, and a checksum.
+
+Re-run the same CMake configure command from the repository root (shown in
+the previous section) after pulling the latest branch, then build and run:
+
+```powershell
+cmake --build .\adapter\build-libfreenect2-sdk --config Release --target libfreenect2_registration_probe
+
+& ".\adapter\build-libfreenect2-sdk\Release\libfreenect2_registration_probe.exe" "007406443747" 120
+```
+
+The registration API documentation describes its factory-parameter transform
+as reverse-engineered and says the extrinsic parameters are not fully
+understood. Treat this probe as a registration execution/baseline test, not
+proof that the result matches FaceShift's camera calibration, coordinate
+system, mirroring, or expected image mode. The original raw planes remain the
+reference inputs; do not replace them with resized images.
