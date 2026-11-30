@@ -75,3 +75,17 @@ At the start of the next session:
 2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, and `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`.
 3. Resume at **Active priority A, step 1** unless the user supplies new Ghidra geometry evidence or a calibration capture set.
 4. Append findings to `TECHNICAL_LOG.md` and update this file after each substantial work batch.
+
+
+## 2026-11-29 update — legacy mapper identified
+
+The original virtual call at `FUN_18050fb20` +0x60 is now identified with high confidence as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` (Kinect SDK 1.8): depth pixel plus packed Kinect v1 depth → color pixel coordinates. The first two call arguments are helper selectors +0x2c (color resolution) and +0x28 (depth resolution), followed by a null view-area pointer. The per-point values prepared before the call are rounded depth X/Y and depth shifted left by three.
+
+**Remaining subtask before declaring the call contract fully recovered:** inspect the Ghidra Listing at the indirect call to recover all Windows x64 stack arguments and prove which output pointer is color X versus color Y. Then trace the successful output post-processing/clipping. Do not port the Kinect v1 packed-depth convention to Kinect v2.
+
+Updated active geometry sequence:
+1. [Resolved, high confidence] identify the +0x60 method and its SDK semantic contract.
+2. [Open] verify outgoing registers/stack arguments and output pointer order from Ghidra Listing.
+3. [Open] recover output coordinate post-processing, clipping and exact target dimensions.
+4. [Open] run measured checkerboard/planar validation for libfreenect2 Registration.
+5. [Open] choose a FaceShift plane relationship only after geometric validation.
