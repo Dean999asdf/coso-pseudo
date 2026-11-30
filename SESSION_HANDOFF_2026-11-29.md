@@ -53,7 +53,7 @@ Resume by auditing the Windows x64 callsite stack/registers and successful-resul
 
 ## 2026-11-29 — Bilinear map pipeline clarification
 
-`FUN_180526b40` is part of a separate camera lens-distortion remap pipeline: `FUN_18051b5b0` creates three per-slot maps using `FUN_180526a80` and `FUN_180526df0`; `FUN_180523c70` normalizes camera coordinates, applies radial/tangential distortion, then reprojects to pixels; `FUN_180526b40` creates the clamped 2x2 source neighborhood and four 8-bit weights summing to 255. Do not confuse this per-camera undistortion table with the Kinect v1 depth-to-color mapper at +0x60 or with libfreenect2 Registration. Exact RGB/depth/IR slot identities still need consumer tracing.
+`FUN_180526b40` is part of a separate camera lens-distortion remap pipeline: `FUN_18051b5b0` creates three per-slot maps using `FUN_180526a80` and `FUN_180526df0`; `FUN_180523c70` normalizes camera coordinates, applies radial/tangential distortion, then reprojects to pixels; `FUN_180526b40` creates the clamped 2x2 source neighborhood and four 8-bit weights summing to 128 (`0x80`), as corrected below. Do not confuse this per-camera undistortion table with the Kinect v1 depth-to-color mapper at +0x60 or with libfreenect2 Registration. Exact RGB/depth/IR slot identities still need consumer tracing.
 
 
 ### 2026-11-29 corrections and additional reverse-engineering evidence
@@ -61,4 +61,4 @@ Resume by auditing the Windows x64 callsite stack/registers and successful-resul
 - Correction: `FUN_180526b40` balances its four quantized bilinear weights to **128** (`0x80`), not 255. Its residual is `wTL - 0x80 + wTR + wBL + wBR`. Exact scale and initial rounding constants remain unresolved.
 - `FUN_18050fb20` maps color and depth selectors independently: selector 0=80x60, 1=320x240, 2=640x480, 3=1280x960. Helper +0x28 is color resolution; +0x2c is depth resolution.
 - Before the mapper call, `local_238` points to `local_228` and `local_240` points to `local_200`. The SDK signature makes color X then color Y the likely output order, but Ghidra Listing must confirm the actual Windows x64 stack argument order.
-- New commits for this correction batch: `e38b9ac` (technical log), `6d954b6` (next steps), `8d5eb55` (geometry bridge), `58475a1` (bilinear entry comment). Resolution-table documentation is committed in the next update batch.
+- New commits for this correction batch: `e38b9ac` (technical log), `6d954b6` (next steps), `8d5eb55` (geometry bridge), `58475a1` (bilinear entry comment). Resolution-table documentation is committed in this same documentation batch.
