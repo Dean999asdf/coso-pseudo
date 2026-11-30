@@ -210,3 +210,38 @@ Added `analysis/ExportFaceShiftMiddlePathV27.java` (commit `523c834c1c2c9535589a
 - `FUN_180524ea0` and `FUN_180524130` — comparison accessors for the RGB and depth paths.
 
 This is intentionally a narrow export, not another broad decompilation pass. The next decision depends on the exact source descriptor and buffer layout; the semantic label (IR or another intensity/auxiliary image) remains provisional.
+
+
+## 11. V27 follow-up: middle-path buffer ownership and destination format (2026-11-30)
+
+Source: `analysis/27.txt`, exported with all seven requested functions and final `V27 COMPLETE`.
+
+### Source object is mutex-protected shared state
+
+- `FUN_180528fd0` locks the mutex at object offset `+0x80`, reads the pointer at `+0x70`, unlocks, and returns whether it is non-null. It is an availability/presence check; it does not inspect dimensions or pixel validity.
+- `FUN_180529030` takes the same lock and reads the same `+0x70` object. If null, it clears the two-word output descriptor. Otherwise it dispatches that object's virtual method at vtable byte offset `+0x08`, passing the output descriptor and two additional arguments. The exact descriptor layout and concrete implementation of that virtual method remain unresolved.
+- The two helpers therefore expose a mutex-protected shared source object, not a raw pixel pointer stored directly in the middle-path wrapper.
+
+### Destination is a single-channel 8-bit image
+
+- `FUN_180515560` constructs `fs::two_d::Image<unsigned_char,1>`, initializes its image storage, and returns it through a shared-pointer-like pair. The template arguments establish one channel of unsigned 8-bit pixels.
+- The constructor receives three independent integer values through `param_2`, `param_3`, and `param_4`; this export alone does not prove their semantic order as width, height, and stride.
+- `FUN_18051b2e0` is a reusable image-buffer resize helper. Its object fields are consistent with width at `+0x00`, height at `+0x04`, data pointer at `+0x08`, allocator at `+0x10`, and initialized/owned flag at `+0x18`. If initialized and dimensions are unchanged it returns without reallocating; otherwise it frees old storage using the pooled allocator or aligned free, clears dimensions/pointer, and delegates allocation to `FUN_1805196f0`.
+- This structure describes destination storage management. It does not establish the source descriptor's layout.
+
+### Middle output installation and accessor comparison
+
+- `FUN_18052a9c0` updates the shared data object at wrapper offset `+0x70`, under mutex `+0x80`. If no object exists, it creates one from the supplied shared object. If an object exists and its virtual method at vtable byte offset `+0x10` reports that modification is supported, it invokes its virtual setter at `+0x20`. Otherwise it logs an assertion that setting data only works for accessors supporting modification, emits a dump, and replaces the object.
+- `FUN_180524ea0` returns the RGB/color subobject at `*(param_1 + 0x20) + 0xe8`.
+- `FUN_180524130` returns the depth subobject at `*(param_1 + 0x20) + 0x60`.
+- By comparison with V26, the middle accessor `FUN_180524120` returns the subobject at `*(param_1 + 0x20) + 0x170`. These are three distinct subobjects; their offsets alone do not identify physical stream types.
+
+### What remains unknown
+
+V27 does not reveal the concrete object behind the middle wrapper's `+0x70` pointer, the implementation of its virtual `+0x08` descriptor getter, or the meaning of the two-word descriptor returned to `FUN_1805271d0`. Consequently the source pixel pointer, row stride, base offset, and stream identity remain unconfirmed. The middle path remains **16-bit source to single-channel 8-bit destination**, with IR/intensity only a plausible hypothesis.
+
+### Focused next extraction
+
+Added `analysis/ExportFaceShiftMiddlePathV28.java` to inspect the concrete accessor/object helpers and the descriptor's producer/consumer path. It is limited to the middle consumer, its descriptor getter's likely object factories/accessors, the image allocator, and the relevant resampler. No broad export is needed.
+
+No ABI/load/enumeration/frame-delivery/tracking milestone is established by V27.
