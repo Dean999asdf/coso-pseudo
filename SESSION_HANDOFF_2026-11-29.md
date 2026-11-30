@@ -71,3 +71,11 @@ Source: `analysis/v19.txt` on `main`, blob SHA `77aafe61ab0eb180c8c05454632c804a
 At `CALL qword ptr [RAX+0x60]`: RCX=this; RDX=color selector from helper +0x2c; R8D=depth selector from +0x28; R9D=null view-area. Stack +0x20=depth X, +0x28=depth Y, +0x30=packed depth (rounded sample <<3), +0x38=pColorX pointing to `[RSP+0x78]`, +0x40=pColorY pointing to `[RSP+0x50]`. Negative HRESULT skips success processing.
 
 Input point floats are rounded sign-aware: third float→depth X, second→depth Y, first→packed depth. On success, depth X and returned color X are mirrored with width-1-X; Y is not inverted in that immediate step. An inverse 3x3 camera transform and further vector transforms follow. Final output clipping and the full post-call coordinate transform remain open.
+
+
+### V20 next action
+
+- The exact V19 Listing was copied into this branch as `analysis/v19.txt`; no branch merge was performed.
+- New script: `analysis/ExportKinectMapperTransformV20.java`. Run it against `fs-1_MSKinectSensorPlugin.dll` in Ghidra Script Manager, save the complete console output to `analysis/v20.txt`, and commit/push that file on `work/2026-11-29-remap-sync`.
+- V20 targets the mapper success path and transform helpers, `FUN_18050f1f0` and its helper chain, generic RGB-D consumer, three camera-remap builders/consumers, xrefs, and raw bytes for the unresolved global constants. It has not yet been executed or validated in Ghidra.
+- Then use V20 to settle final coordinate transforms and map consumer identities before calibration comparisons. Do not merge `main` into the work branch: the branches are heavily diverged.
