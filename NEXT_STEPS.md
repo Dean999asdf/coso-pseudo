@@ -797,3 +797,13 @@ This is a compile-only check and does not require the Kinect connected. If it fa
 - Important limitation: libfreenect2 documents Registration as mapping color onto the depth-image grid using factory parameters and a reverse-engineered formula; its own documentation says the extrinsic parameters are not fully understood. This is a useful baseline diagnostic, not proof of FaceShift calibration compatibility.
 - Compare registration geometry against the recovered FaceShift camera transform/mode contract before using it in the plugin. Do not resize planes arbitrarily.
 - Detailed runtime record: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
+
+
+### Next user validation — libfreenect2 Registration probe (source added, not yet tested)
+
+1. Pull the latest `work/2026-11-29-remap-sync` branch.
+2. Re-run the same CMake configure command from `adapter/README.md` to regenerate the project with the new `libfreenect2_registration_probe` target.
+3. Build `libfreenect2_registration_probe` and run it for 120 pairs with serial `007406443747`; commands are documented in `adapter/README.md`.
+4. Inspect complete output for compile/link/runtime errors, valid and invalid undistorted depth counts, depth range, registered-color nonzero pixels, and output dimensions/formats.
+5. This only validates execution of libfreenect2's factory-parameter Registration path. Its documentation calls the transform reverse-engineered and its extrinsics not fully understood; compare against FaceShift's recovered calibration/coordinate contract before integrating.
+6. Separately improve acquisition cadence telemetry: track consecutive depth and color timestamp gaps and compare them with wall-clock consumption. Do not infer dropped frames from the current per-pair delta statistic.
