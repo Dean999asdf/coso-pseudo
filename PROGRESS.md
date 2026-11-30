@@ -591,3 +591,9 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - **Verification status:** source files were committed, but no local C++ build, SDK compile, Kinect runtime test, FaceShift load test, or native plugin build has been performed in this environment. Do not describe this as a working plugin.
 - The caller must provide the timestamp threshold in libfreenect2 v0.2.0 timestamp ticks; it is intentionally not guessed. Registration/remapping and FaceShift Qt ABI remain separate outstanding stages.
 
+
+
+### Automated unit-test validation — 2026-11-29
+
+- GitHub Actions run **46328729785** for commit `3ed9d22e9c9b9c08fc3ab36637b227f6c6f55ffd` completed successfully on both `windows-latest` and `ubuntu-latest`. CMake configure, build, and CTest all passed on both platforms.
+- This validates the pure synchronizer, timestamp-unwrapper, and pixel/plane conversion tests. It does **not** compile the optional libfreenect2-dependent capture header because no SDK include directory was supplied to CI, and it does not validate Kinect hardware, registration, or FaceShift loading.
