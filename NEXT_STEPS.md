@@ -24,9 +24,10 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 ## Active priority A — finish geometry validation before integrating registration
 
 1. [Resolved from V19 Listing] The +0x60 call is `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. The full Windows x64 argument contract, selector roles, depth X/Y/packed-depth stack slots and pColorX/pColorY destinations are recorded in `analysis/v19.txt` and `TECHNICAL_LOG.md`.
-2. Trace the full success-path transform/output consumer after the mapper call. Confirm pixel-center convention, any later clipping, invalid-depth behavior and final coordinate dimensions. The visible stage mirrors depth X and returned color X with width-1-X, while Y is not inverted at that immediate stage.
-3. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
-4. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
+2. Run `analysis/ExportKinectMapperTransformV20.java` in Ghidra and save its console output as `analysis/v20.txt`. This exports the full success-path transform/output helpers, xrefs, generic RGB-D consumer, remap consumers/builders and unresolved constant bytes.
+3. Use V20 to trace the full success-path transform/output consumer. Confirm pixel-center convention, later clipping, invalid-depth behavior and final coordinate dimensions. The visible stage mirrors depth X and returned color X with width-1-X, while Y is not inverted at that immediate stage.
+4. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
+5. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 3. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
 4. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
 5. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
@@ -74,8 +75,8 @@ Current planning estimate: **approximately 62% overall**, provisional and not a 
 
 At the start of the next session:
 1. Confirm branch `work/2026-11-29-remap-sync`.
-2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`, and `analysis/v19.txt`.
-3. Resume at **Active priority A, step 2**: trace the mapper success-path transform/output consumer, then prepare measured-target geometry validation.
+2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`, `analysis/v19.txt`, and `analysis/ExportKinectMapperTransformV20.java`.
+3. Resume at **Active priority A, step 2**: run the V20 Ghidra exporter, save `analysis/v20.txt`, then trace the mapper success-path transform/output consumer.
 4. Append findings to `TECHNICAL_LOG.md` and update this file after each substantial work batch.
 
 
