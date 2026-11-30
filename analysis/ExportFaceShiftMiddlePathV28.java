@@ -24,7 +24,7 @@ public class ExportFaceShiftMiddlePathV28 extends GhidraScript {
 
     private void dumpFunction(long ea, int timeout, int maxInstructions) throws Exception {
         Address a = toAddr(ea);
-        p("\\n===== V28 FUNCTION " + a + " BEGIN =====");
+        p("\n===== V28 FUNCTION " + a + " BEGIN =====");
         Function f = functionAt(ea);
         if (f == null) {
             p("<NO FUNCTION DEFINED AT REQUESTED ADDRESS>");
