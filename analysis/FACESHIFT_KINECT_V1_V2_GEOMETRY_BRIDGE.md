@@ -1,0 +1,65 @@
+# FaceShift Kinect v1 → Kinect v2 geometry bridge
+
+Date: 2026-11-29
+Branch: `work/2026-11-29-remap-sync`
+Status: implementation checkpoint; analysis report only (no adapter behavior changed)
+
+## Confirmed original-plugin path
+
+The original `MSKinectSensorPlugin.dll` is a Kinect v1 implementation, not a Kinect v2 implementation.
+
+- `FUN_18050b770` constructs `fs::MSKinectSensor` and allocates/initializes its 0x68-byte helper object.
+- `FUN_18050b880` initializes both resolution selectors to value 2. The selector mapping recorded in the Ghidra analysis is 2 => 640x480.
+- `FUN_18050f000` calls `NuiInitialize`, opens two streams using observed stream-kind constants 4 and 1, and passes selector 2 for both. Keep the numeric stream-kind values as raw observations; do not reuse them as libfreenect2 enums.
+- `FUN_18050fb20` iterates depth samples and prepares depth-pixel X/Y, a depth argument multiplied by 8, and output color-pixel coordinates. It then calls the device/interface virtual method at byte offset +0x60 to obtain depth-to-color correspondence.
+- The virtual target at +0x60 has not yet been assigned a confirmed symbol/prototype in this record.
+
+### Interpretation of the depth * 8 argument
+
+The original frame builder `FUN_180510d40` reads 16-bit depth samples and shifts them right by 3 before storing float depth values. The later multiplication by 8 in `FUN_18050fb20` is consistent with reconstructing the packed Kinect v1 NUI depth sample expected by the legacy coordinate-mapping API (depth bits with the low player-index bits cleared).
+
+This is a strong cross-function interpretation, not a confirmed identification of the +0x60 method. Do not implement the Kinect v1 packed-depth representation in the Kinect v2 path.
+
+## Kinect v2 runtime baseline already passed
+
+The user's Windows/MSVC tests against physical Kinect v2 serial `007406443747` are recorded in the project technical log:
+
+- libfreenect2 capture probe: 600 complete Color+Depth pairs, status 0, no incomplete maps/timeouts.
+- Raw depth: 512x424 Float millimeters.
+- Raw color: 1920x1080 BGRX/RGBX.
+- Timestamp telemetry: host mean pair-arrival interval 66.78 ms; device timestamp gaps mean 534.22 ticks. Correlation supports 0.125 ms/tick. Keep thresholds in raw ticks.
+- Registration probe: 120/120 pairs processed with factory IR/depth and color camera parameters.
+- Registration outputs: undistorted depth 512x424 Float and registered color 512x424 BGRX.
+- These tests establish that capture and libfreenect2 Registration execute on the actual SDK/device. They do not establish FaceShift geometric equivalence.
+
+## Adapter source state
+
+The active work branch contains:
+- `adapter/Libfreenect2Capture.hpp`: RAII acquisition, frame validation/copy, shared timestamp unwrapping and pairing.
+- `adapter/FaceShiftPlaneConverter.hpp` and `FaceShiftRgbdPlanes.hpp`: float-depth and RGB24 conversion, legacy horizontal mirroring; currently preserve independent source dimensions.
+- `adapter/FaceShiftBilinearMapEntry.hpp`: recovered 8-byte remap-entry layout model.
+- CMake/CTest tests, SDK compile probe, live capture probe and registration probe.
+
+The acquisition and registration probes are diagnostics, not a FaceShift-loadable Qt plugin. No FaceShift plugin ABI implementation/load or tracking test is confirmed.
+
+## Geometry decision
+
+Do not substitute a generic resize for `FUN_18050fb20`.
+
+The old plugin's mapping direction is depth pixel → color pixel, using a Kinect v1 device mapper and a packed depth argument. libfreenect2 Registration instead provides a calibrated transform that maps color onto the depth-camera grid (registered color at depth resolution), with factory camera parameters.
+
+The two APIs are not interchangeable by name alone. The v2 adapter should use the v2 IR/depth and color calibration, and should keep raw planes available until the coordinate convention is validated.
+
+## Next engineering steps
+
+1. Recover/confirm the exact +0x60 target and its full argument contract from the original binary's interface vtable or call target. Do not guess its symbol.
+2. Record the original output image dimensions and coordinate conventions around `FUN_18050fb20`: selected resolution, pixel-center offsets, mirror/rotation, clipping and invalid-depth behavior.
+3. Build a geometry comparison harness that uses a fixed checkerboard/planar target at a measured distance. Compare the v2 Registration result with an explicitly defined depth-grid/color-grid transform; nonzero-pixel counts and checksums alone are not geometric validation.
+4. Decide whether FaceShift's downstream `RGBDFrame` should receive registered color on the depth grid or a remapped 640x480 pair. Only then add the geometry stage to `Libfreenect2Capture`; keep the existing raw capture path unchanged.
+5. After geometry is validated, continue the Qt 4.8.6 plugin ABI work (factory exports, plugin interface vtables, sensor registration/lifecycle, frame delivery).
+
+## Safety and scope
+
+- No changes to original binaries, `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, or Release V1.0.
+- No production adapter code changed in this checkpoint.
+- Confirmed facts, strong interpretations and open questions are explicitly separated above.
