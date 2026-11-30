@@ -8,7 +8,10 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -30,6 +33,59 @@ std::uint32_t timestamp_delta(std::uint32_t color, std::uint32_t depth) {
         : static_cast<std::int64_t>(signed_delta);
     return static_cast<std::uint32_t>(magnitude);
 }
+
+struct TimestampGapStats {
+    bool has_previous = false;
+    std::uint32_t previous = 0;
+    std::uint32_t min_gap = std::numeric_limits<std::uint32_t>::max();
+    std::uint32_t max_gap = 0;
+    std::uint64_t gap_sum = 0;
+    std::uint64_t samples = 0;
+    std::map<std::uint32_t, std::uint64_t> histogram;
+
+    void observe(std::uint32_t timestamp) {
+        if (has_previous) {
+            // Unsigned subtraction naturally handles the 32-bit timestamp wrap.
+            const std::uint32_t gap = timestamp - previous;
+            min_gap = std::min(min_gap, gap);
+            max_gap = std::max(max_gap, gap);
+            gap_sum += gap;
+            ++samples;
+            ++histogram[gap];
+        }
+        previous = timestamp;
+        has_previous = true;
+    }
+
+    void print(const char* label) const {
+        std::cout << label << " consecutive received-frame timestamp gaps: ";
+        if (samples == 0) {
+            std::cout << "not enough valid frames\n";
+            return;
+        }
+
+        std::cout << "min/mean/max=" << min_gap << " / "
+                  << (static_cast<double>(gap_sum) /
+                      static_cast<double>(samples))
+                  << " / " << max_gap << " ticks; samples=" << samples
+                  << '\n';
+
+        std::vector<std::pair<std::uint32_t, std::uint64_t>> common(
+            histogram.begin(), histogram.end());
+        std::sort(common.begin(), common.end(),
+            [](const auto& a, const auto& b) {
+                if (a.second != b.second) return a.second > b.second;
+                return a.first < b.first;
+            });
+
+        std::cout << "  Most common gaps (ticks:count):";
+        const std::size_t limit = std::min<std::size_t>(12, common.size());
+        for (std::size_t i = 0; i < limit; ++i) {
+            std::cout << ' ' << common[i].first << ':' << common[i].second;
+        }
+        std::cout << '\n';
+    }
+};
 
 void print_frame(const char* label, const libfreenect2::Frame* frame) {
     if (!frame) {
@@ -101,6 +157,8 @@ int main(int argc, char** argv) {
     std::uint32_t min_delta = std::numeric_limits<std::uint32_t>::max();
     std::uint32_t max_delta = 0;
     std::uint64_t delta_sum = 0;
+    TimestampGapStats color_gaps;
+    TimestampGapStats depth_gaps;
     const auto started_at = std::chrono::steady_clock::now();
 
     while (valid_pairs + bad_status_pairs < requested_frames && timeouts < 30) {
@@ -135,6 +193,8 @@ int main(int argc, char** argv) {
             min_delta = std::min(min_delta, delta);
             max_delta = std::max(max_delta, delta);
             delta_sum += delta;
+            color_gaps.observe(color->timestamp);
+            depth_gaps.observe(depth->timestamp);
         }
 
         const auto observed = valid_pairs + bad_status_pairs;
@@ -167,12 +227,17 @@ int main(int argc, char** argv) {
         std::cout << "Observed pair rate: " << std::setprecision(2)
                   << (static_cast<double>(valid_pairs) / elapsed)
                   << " pairs/s\n"
-                  << "Timestamp delta min/mean/max: " << min_delta << " / "
+                  << "Within-pair timestamp delta min/mean/max: "
+                  << min_delta << " / "
                   << (static_cast<double>(delta_sum) /
                       static_cast<double>(valid_pairs))
-                  << " / " << max_delta << " ticks\n"
-                  << "Timestamp tick duration in libfreenect2 v0.2.0: "
-                     "approximately 0.1 ms (header documentation).\n";
+                  << " / " << max_delta << " ticks\n";
+        color_gaps.print("Color");
+        depth_gaps.print("Depth");
+        std::cout << "Timestamp tick duration in libfreenect2 v0.2.0: "
+                     "approximately 0.1 ms (header documentation).\n"
+                  << "Gap statistics cover consecutive valid frames received "
+                     "by this listener, not necessarily every sensor frame.\n";
     }
 
     if (valid_pairs == 0) {
