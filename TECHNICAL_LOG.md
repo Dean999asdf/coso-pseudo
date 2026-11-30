@@ -1375,3 +1375,11 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - Added `.github/workflows/adapter-tests.yml` to run the pure CMake/CTest suite on Ubuntu and Windows for pushes to the active `work/**` branches and pull requests targeting `main`.
 - Added `adapter/README.md` with the acquisition flow, build commands, timestamp-threshold caveat, and explicit non-goals.
 - At the time of this log update, GitHub's Actions runs endpoint returned zero runs for the work branch. Therefore CI execution/result is pending and no test pass is claimed.
+
+
+### CI result — pure adapter tests passed
+
+- Workflow: `RGB-D adapter tests`; run ID `46328729785`; tested commit `3ed9d22e9c9b9c08fc3ab36637b227f6c6f55ffd`.
+- Both jobs completed successfully: Windows and Ubuntu. Each passed CMake configure, C++ build, and CTest.
+- Scope is limited to the SDK-independent tests. The `Libfreenect2Capture.hpp` SDK compile probe is conditional and was not part of this run; no Kinect hardware or FaceShift runtime was involved.
+- A later documentation-only push has a separate CI run in progress; the successful run above is the verified test result for the adapter implementation/test sources.
