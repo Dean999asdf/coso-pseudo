@@ -821,3 +821,20 @@ The user's Windows build and 120-pair Kinect runtime test of `libfreenect2_regis
 6. After geometry is grounded, resume the Qt 4.8.6 FaceShift plugin ABI implementation and lifecycle work. No FaceShift-loadable plugin, device enumeration inside FaceShift, or facial tracking is verified yet.
 
 **Current verified milestones:** SDK-independent tests 4/4 passed; installed SDK header compile passed; physical Kinect live capture 600/600 pairs completed with parser warnings; factory-parameter Registration probe compiled and processed 120/120 pairs with populated outputs. None of these milestones constitutes a FaceShift plugin load/tracking test.
+
+
+## Immediate user validation — per-stream timestamp gaps
+
+The capture diagnostic now records Color and Depth timestamp gaps independently, in addition to within-pair delta and wall-clock rate. This source revision is **not yet compiled or runtime-tested**.
+
+From C:\KinectDev\coso-pseudo after pulling the latest branch:
+
+~~~powershell
+cmake --build .\adapter\build-libfreenect2-sdk --config Release --target libfreenect2_device_probe
+
+& ".\adapter\build-libfreenect2-sdk\Release\libfreenect2_device_probe.exe" "007406443747" 600
+~~~
+
+Send the complete output. Compare Color and Depth gap histograms separately with the 600-pair run's wall-clock rate (14.77 pairs/s) and the earlier sampled ~533–534 tick timestamp advances. Do not infer exact sensor cadence or packet loss from a single gap value; look for stable modes/multiples and retain the parser warnings in the record.
+
+After this hardware check, the main engineering task remains calibration/coordinate comparison between the original FaceShift geometry path (FUN_18050fb20) and libfreenect2 factory registration. No further numbered Ghidra export is currently needed.
