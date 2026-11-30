@@ -52,3 +52,41 @@ if(LIBFREENECT2_INCLUDE_DIR)
             -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
     endif()
 endif()
+
+# Optional linked/live device probe. This target is enabled only when the
+# actual import library path is supplied; no library names are guessed.
+set(LIBFREENECT2_LIBRARY "" CACHE FILEPATH "Path to the built freenect2 import library")
+set(LIBFREENECT2_RUNTIME_DIR "" CACHE PATH
+    "Directory containing freenect2.dll and its runtime dependency DLLs")
+if(LIBFREENECT2_INCLUDE_DIR AND LIBFREENECT2_LIBRARY)
+    add_executable(libfreenect2_device_probe
+        tests/Libfreenect2DeviceProbe.cpp)
+    target_link_libraries(libfreenect2_device_probe PRIVATE
+        coso_rgbd_headers "${LIBFREENECT2_LIBRARY}")
+    target_include_directories(libfreenect2_device_probe PRIVATE
+        "${LIBFREENECT2_INCLUDE_DIR}")
+    if(LIBFREENECT2_GENERATED_INCLUDE_DIR)
+        target_include_directories(libfreenect2_device_probe PRIVATE
+            "${LIBFREENECT2_GENERATED_INCLUDE_DIR}")
+    endif()
+    if(MSVC)
+        target_compile_options(libfreenect2_device_probe PRIVATE /W4)
+    else()
+        target_compile_options(libfreenect2_device_probe PRIVATE
+            -Wall -Wextra -Wpedantic)
+    endif()
+
+    if(LIBFREENECT2_RUNTIME_DIR)
+        if(NOT IS_DIRECTORY "${LIBFREENECT2_RUNTIME_DIR}")
+            message(FATAL_ERROR
+                "LIBFREENECT2_RUNTIME_DIR does not exist: ${LIBFREENECT2_RUNTIME_DIR}")
+        endif()
+        file(GLOB LIBFREENECT2_RUNTIME_DLLS
+            CONFIGURE_DEPENDS "${LIBFREENECT2_RUNTIME_DIR}/*.dll")
+        foreach(runtime_dll IN LISTS LIBFREENECT2_RUNTIME_DLLS)
+            add_custom_command(TARGET libfreenect2_device_probe POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${runtime_dll}" "$<TARGET_FILE_DIR:libfreenect2_device_probe>")
+        endforeach()
+    endif()
+endif()
