@@ -1561,3 +1561,32 @@ Branch: `work/2026-11-29-remap-sync`. Sources directly fetched from this branch:
 
 ### Next falsifiable milestone
 Build a reproducible geometric-validation input set: capture synchronized raw color/depth and Registration outputs while a checkerboard or planar target is held at a measured distance and several image positions. Record camera parameters, timestamps, orientation, target corner coordinates, and expected reprojection error. Compare the native depth-to-color mapping direction against libfreenect2's color-on-depth-grid output before choosing the FaceShift frame dimensions or wiring registration into the adapter.
+
+
+## 2026-11-29 — Resolve the original Kinect v1 mapper virtual method (+0x60)
+
+Source inspected directly: `coso.pseudo.part-047`, `FUN_18050fb20` at `0x18050fb20`, especially the virtual call in its per-point loop.
+
+### Identification
+- The call is made through the sensor/device interface vtable at byte offset `+0x60` (x64 pointer slot 12).
+- Microsoft Kinect for Windows SDK 1.8 documentation lists `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` as the method that maps a depth-space pixel to a color-space pixel. Its parameter contract is: color resolution, depth resolution, optional image-view area, depth X, depth Y, packed depth value, output color X, output color Y.
+- An independent binding declaration exposes the same method at vtable method index 12 and lists the same parameter order. Together with the binary's `+0x60` call offset, this is a high-confidence identification of the virtual target as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`.
+- References consulted: Microsoft Learn, `INuiSensor Interface` (https://learn.microsoft.com/en-us/previous-versions/windows/kinect-1.8/hh855326(v=ieb.10)); method signature listing (https://fossies.org/linux/fpcbuild/fpcsrc/packages/winunits-base/src/libkinect10.pp).
+
+### Call-site argument evidence
+- The decompiler explicitly displays the first two method arguments as helper fields at offsets `+0x2c` and `+0x28), followed by `0`. Given the SDK signature, these are respectively the color-resolution selector and depth-resolution selector; the null is the optional image-view-area pointer.
+- Before the indirect call, the code rounds the generated point's X and Y coordinates into `local_258` and `local_250`, and constructs `local_248` as the depth value shifted left by 3. This is consistent with the SDK's `lDepthX`, `lDepthY`, and packed `USHORT usDepthValue` inputs.
+- The code also prepares two output LONG locations (`local_228` and `local_200`) via local pointer slots `local_238` and `local_240`. Ghidra's current decompilation does not display the trailing stack arguments in the indirect-call expression. Therefore the exact machine-level stack argument order and the association of each output pointer with color X vs color Y must still be verified in the Listing/disassembly before writing a replacement.
+- The original selectors are both set to 2 in `FUN_18050b880`; selector 2 maps to 640x480. Here the first selector `+0x2c` is color resolution and `+0x28` is depth resolution by the SDK method signature.
+
+### Interpretation and limits
+- This resolves the *identity and semantic direction* of the legacy mapping operation: Kinect v1 depth pixel + packed depth → Kinect v1 color pixel coordinates. It does not make the Kinect v1 API usable with Kinect v2 data.
+- The `depth << 3` argument remains specific to the packed Kinect v1 NUI depth representation. Never reproduce it for libfreenect2 float-millimetre depth.
+- The call's HRESULT-style result is checked with `if (-1 < iVar8)`; only successful mappings proceed into the following coordinate/transform accumulation path.
+- This confirms the old plugin uses per-point depth-to-color mapping, not merely a generic resize. It does not yet establish that libfreenect2's color-on-depth-grid Registration is pixel-equivalent.
+
+### Next falsification/confirmation step
+Inspect Ghidra Listing around the call instruction in `FUN_18050fb20` and record the outgoing registers plus stack slots (Windows x64 ABI), resolving both output pointer order and the exact depth X/Y/value stack order. Then document the successful-result coordinate post-processing and clipping behavior. Do not alter adapter geometry until this is done.
+
+### Work performed
+Documentation/reverse-engineering only. No source code changed, no build/test run, and no FaceShift integration claim.
