@@ -93,7 +93,7 @@ Updated active geometry sequence:
 
 ## 2026-11-29 update — separate camera lens-remap pipeline identified
 
-Important distinction: `FUN_180526b40` and `BilinearMapEntry` describe a per-camera lens-distortion/undistortion remap table, not the Kinect v1 depth-to-color mapper at `FUN_18050fb20` +0x60. `FUN_18051b5b0` builds three per-frame-slot camera remap tables at offsets +0x1a0, +0x1c0 and +0x1e0 using separate CameraParameters objects. `FUN_180526df0` generates float source coordinates; `FUN_180523c70` normalizes pixel coordinates, applies a radial/tangential distortion formula and projects back to source pixels; `FUN_180526b40` converts those coordinates into clamped 2x2 bilinear entries whose four quantized weights sum to 255.
+Important distinction: `FUN_180526b40` and `BilinearMapEntry` describe a per-camera lens-distortion/undistortion remap table, not the Kinect v1 depth-to-color mapper at `FUN_18050fb20` +0x60. `FUN_18051b5b0` builds three per-frame-slot camera remap tables at offsets +0x1a0, +0x1c0 and +0x1e0 using separate CameraParameters objects. `FUN_180526df0` generates float source coordinates; `FUN_180523c70` normalizes pixel coordinates, applies a radial/tangential distortion formula and projects back to source pixels; `FUN_180526b40` converts those coordinates into clamped 2x2 bilinear entries whose four quantized weights are balanced to 128 (`0x80`), as corrected below.
 
 Next: trace the three map consumers and prove RGB/depth/IR slot identity; resolve the exact weight scale/rounding constants. Keep this map-generation pipeline separate from depth-to-color registration and libfreenect2 Registration.
 
