@@ -63,3 +63,12 @@ The two APIs are not interchangeable by name alone. The v2 adapter should use th
 - No changes to original binaries, `coso.pseudo`, `fs-1_MSKinectSensorPlugin.dll.c`, or Release V1.0.
 - No production adapter code changed in this checkpoint.
 - Confirmed facts, strong interpretations and open questions are explicitly separated above.
+
+
+## 2026-11-29 addendum — virtual mapper identified
+
+The virtual method at `FUN_18050fb20` +0x60 is identified with high confidence as Kinect v1 SDK `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. Microsoft Learn lists the depth-to-color mapping method; an independent binding signature places it at vtable index 12 (12 × 8 = 0x60) and specifies arguments: color resolution, depth resolution, view area, depth X/Y, packed depth, output color X/Y.
+
+At the call site, the first two arguments are helper offsets +0x2c (color selector) and +0x28 (depth selector), then null view area. The point's rounded X/Y and depth shifted left by three are prepared immediately before the call. Two output locations are prepared, but the decompiler omits trailing stack arguments; Ghidra Listing is still required to confirm stack argument order and output pointer association.
+
+This closes the method-identity question, not the full ABI callsite audit. The Kinect v1 packed-depth convention is not a Kinect v2 input rule. The v2 Registration path remains unvalidated for equivalence.
