@@ -678,3 +678,20 @@ Exportar explícitamente FUN_1805243d0; volcar memoria alrededor de 0x1805cf1a8 
 - The `FUN_1805243d0` initialization confirms separate Depth/RGB/IR wrapper construction and their offsets, but does not identify the source accessor vtable or the descriptor semantics returned by virtual slot `+0x08`.
 - No claim of FaceShift host loading, live frame delivery, or tracking is supported.
 - Next: V43 corrects the accidental comment continuation, makes each memory dump independently visible, and prints explicit markers before/after every target dump and address-xref query. It will reuse the same analysis roots and keep the output as a single file.
+
+
+## V43 — accessor vtables y virtual getter IR (2026-11-30)
+
+- Output `analysis/v43` leído completo (360,198 caracteres; `V43 COMPLETE`, 43 funciones). La corrección de V43 sí ejecutó los volcados y xrefs que V42 había dejado comentados.
+- El volcado exacto de la vtable en `0x1805cf1a8`, instalada por `FUN_1805286d0` en `fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>`, contiene slots:
+  - `+0x00 -> FUN_180528b40`
+  - `+0x08 -> FUN_180528f90`
+  - `+0x10 -> FUN_18052aea0`
+  - `+0x18 -> FUN_180528f90`
+  - `+0x20 -> FUN_18052a9b0`
+- Por tanto, la llamada virtual `vtable + 0x08` observada en `FUN_180529030` tiene ahora un candidato concreto y fuertemente respaldado para la instancia RAMAccessor: `FUN_180528f90`. Aún falta exportar/decompilar esa función para confirmar cómo llena los dos words del descriptor y si ese mismo tipo de accessor es el que llega al wrapper IR en todos los caminos.
+- Vtable vecina en `0x1805cf000` comparte `+0x08 -> FUN_180528f90`, pero su slot `+0x00` es `FUN_180528ba0`; indica otro tipo/instancia compatible con la misma implementación de getter. No se debe asumir que es el productor IR sin rastrear constructores y xrefs.
+- La vtable en `0x1805cf400` es distinta: `+0x00 -> FUN_18052c8a0`, `+0x08 -> FUN_18052c840`, y otras entradas incluyen `FUN_18052c960`, `FUN_18052c900`, `FUN_18052d040`, `FUN_18052d140`; no atribuirla al IR todavía.
+- Xrefs a `0x1805cf1a8`: solo referencias de `FUN_1805286d0` y `FUN_180528880` (4 ubicaciones), coherente con construcción/copia de RAMAccessor. Xrefs a `0x1805cf020`: 0; esa dirección pertenece a texto/assert dentro del volcado de `0x1805cf000`, no es una vtable independiente. `0x1805cf228` sigue siendo el control block shared_ptr, no el accessor.
+- Conclusión: V43 resuelve el destino candidato del virtual getter `+0x08` para RAMAccessor, pero no aún la semántica del descriptor, su layout exacto, ni el tipo concreto del accessor que FrameCombiner transfiere al IR wrapper.
+- Siguiente análisis: exportar `FUN_180528f90`, `FUN_180528b40`, `FUN_180528ba0`, `FUN_18052aea0`, `FUN_18052a9b0`, además de `FUN_180528880` y xrefs/constructores asociados. Seguir también los destinos `FUN_18052c840/FUN_18052d140` por separado para descartar otras familias de accessor.
