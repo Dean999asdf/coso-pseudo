@@ -70,3 +70,6 @@ After geometry: implement and validate the Qt 4.8.6 plugin ABI, then test plugin
 V21 confirms that all three per-slot camera lens-remap maps are consumed by the normal FaceShift frame path. The generation algorithm and 128-sum bilinear weights are understood at a structural level; exact stream identities, consumer operations and startup calibration-state linkage remain open. This improves the original FaceShift frame-processing analysis but does not change the overall project estimate or adapter/runtime verification status. No adapter code, build, tests or device capture changed.
 
 Next: V22 focused decompilation of `FUN_180514de0`, `FUN_180515030`, `FUN_180515280`, `FUN_180524f90`, complete `FUN_18051a3a0`, and calibration state accessors.
+
+
+V22 is the next analysis-only step. Exporter committed at `analysis/ExportFaceShiftFrameConsumerV22.java`; execution/output is pending. Overall progress estimate remains unchanged and provisional.
