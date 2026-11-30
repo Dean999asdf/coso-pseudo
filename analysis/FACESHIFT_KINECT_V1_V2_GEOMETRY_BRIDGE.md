@@ -84,3 +84,8 @@ The pipeline is:
 `FUN_180523c70` composes normalization (`FUN_180525d90`), a radial/tangential distortion transform (`FUN_180523ce0`), and pixel reprojection (`FUN_180525d50`). `FUN_180526b40` clamps source x0/y0 to leave a 2x2 neighborhood and writes four bilinear weights into offsets +4..+7, with balancing so the 8-bit weights sum to 255. The table stores one source neighborhood per destination map pixel.
 
 `FUN_18051b5b0` creates three separate map outputs per frame slot at +0x1a0, +0x1c0 and +0x1e0. They likely correspond to RGB/depth/IR paths, but exact mapping still requires consumer/setting tracing. This is a lens-remap/undistortion mechanism; it must not be mistaken for Kinect v1 depth-to-color registration or libfreenect2 Registration.
+
+
+## 2026-11-29 correction — coefficient normalization is 128, not 255
+
+A direct re-read of the complete `FUN_180526b40` body in `coso.pseudo.part-048` corrects the earlier 255 claim. Its correction residual is `(wTL - 0x80) + wTR + wBL + wBR`; it increments/decrements eligible coefficients until this becomes zero. Thus the intended coefficient total is **128**. The scale and rounding-offset globals (`DAT_1805ce9c0`, `DAT_1805cbb40`, `DAT_1805cbb30`) are still unresolved and must not be guessed.
