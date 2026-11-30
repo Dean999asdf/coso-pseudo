@@ -1822,3 +1822,6 @@ Source: `analysis/V21.txt` (blob `9259dfc63f995dd4e355d7a952d118ddd3eefd2b`), fo
 - The frame consumer was exported as a Listing, not a complete decompilation suitable for reconstructing all control/data flow. V22 should decompile `FUN_180514de0`, `FUN_180515030`, `FUN_180515280`, `FUN_180524f90`, and the relevant calibration state accessors, and include the full decompilation of `FUN_18051a3a0` if Ghidra can provide it.
 
 Porting consequence: the current adapter's RGB24 and Float-mm planes are only the input-plane conversion layer. The FaceShift path applies additional camera-specific remapping in its normal frame consumer, so a geometry-equivalent adapter must either reproduce the appropriate per-camera remap or prove that Kinect v2 Registration plus the selected output grid replaces it. No such equivalence is established yet.
+
+
+V22 exporter prepared and committed: `analysis/ExportFaceShiftFrameConsumerV22.java` (commit `364541163322937625a1bac46b3a310fea4c6e90`). It targets the three remap consumers, shared geometry helper, full `FUN_18051a3a0` decompilation/Listing, and calibration/CameraParameters helpers. Script is prepared but not yet executed.
