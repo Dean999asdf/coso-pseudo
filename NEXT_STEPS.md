@@ -54,7 +54,7 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 - `FUN_18050f3e0`: depth acquisition routine; `FUN_18050f2e0`: color acquisition routine (high-confidence identification from buffer consumers).
 - `FUN_180510990`: pairs the two streams using timestamp/counter state and a tolerance; exact original timestamp units/tolerance semantics still need careful documentation.
 - `FUN_180510d40`: consumes paired legacy buffers, constructs `fs::RGBDFrame`, and calls generic frame processing.
-- `FUN_18050fb20`: Kinect v1 depth-to-color coordinate mapping path; +0x60 method and full Windows x64 call ABI are resolved from V19 Listing; downstream transform still needs tracing.
+- `FUN_18050fb20`: flag-gated startup calibration path; +0x60 Kinect v1 depth-to-color method and full Windows x64 call ABI are resolved from V19 Listing. It builds calibration correspondences and invokes `fs::SensorCalibration`; it is not proven to be per-frame registration.
 - `FUN_18051a3a0`: generic FaceShift frame consumer; depth-enabled processing requires a valid depth pointer and consistent dimensions.
 
 ## Guardrails
@@ -74,16 +74,16 @@ Current planning estimate: **approximately 62% overall**, provisional and not a 
 
 At the start of the next session:
 1. Confirm branch `work/2026-11-29-remap-sync`.
-2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`, `analysis/v19.txt`, and `analysis/ExportKinectMapperTransformV20.java`.
-3. Resume at **Active priority A, step 2**: run the V20 Ghidra exporter, save `analysis/v20.txt`, then trace the mapper success-path transform/output consumer.
+2. Read this file, `PROGRESS.md`, `TECHNICAL_LOG.md`, `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`, `analysis/v19.txt`, and the current `analysis/ExportKinectMapperTransformV20.java`.
+3. Resume at **Active priority A, step 2**: run V20, save `analysis/v20.txt`, and trace startup calibration-result storage/consumption plus the lens-remap map consumers.
 4. Append findings to `TECHNICAL_LOG.md` and update this file after each substantial work batch.
 
 
 ## 2026-11-29 update — legacy mapper identified
 
-The original virtual call at `FUN_18050fb20` +0x60 is now identified with high confidence as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` (Kinect SDK 1.8): depth pixel plus packed Kinect v1 depth → color pixel coordinates. The first two call arguments are helper selectors +0x2c (color resolution) and +0x28 (depth resolution), followed by a null view-area pointer. The per-point values prepared before the call are rounded depth X/Y and depth shifted left by three.
+The original virtual call at `FUN_18050fb20` +0x60 is identified as `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution` (Kinect SDK 1.8). V19 Listing fully resolves the Windows x64 ABI, including helper +0x2c color selector, +0x28 depth selector, depth X/Y/packed-depth stack arguments and pColorX/pColorY destinations. The success path mirrors both depth X and color X using width-1-X before further camera transforms.
 
-**Remaining subtask before declaring the call contract fully recovered:** inspect the Ghidra Listing at the indirect call to recover all Windows x64 stack arguments and prove which output pointer is color X versus color Y. Then trace the successful output post-processing/clipping. Do not port the Kinect v1 packed-depth convention to Kinect v2.
+**Interpretation update:** `FUN_18050f000` sets the calibration flag after sensor/stream initialization; `FUN_180510d40` calls `FUN_18050fb20` when set; `FUN_18050fb20` clears it. The function constructs a 5×5 grid at four depths, gathers depth-to-color correspondences and invokes `fs::SensorCalibration`. This is a one-shot startup calibration path, not proven normal per-frame registration. V20 should trace where the calibration result is consumed. Do not port Kinect v1 packed depth to Kinect v2.
 
 Updated active geometry sequence:
 1. [Resolved, high confidence] identify the +0x60 method and its SDK semantic contract.
