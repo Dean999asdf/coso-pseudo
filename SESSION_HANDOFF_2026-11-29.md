@@ -84,3 +84,8 @@ Input point floats are rounded sign-aware: third float→depth X, second→depth
 ### Important interpretation update — calibration versus runtime registration
 
 `FUN_180510d40` calls `FUN_18050fb20` only when byte `[param_1+0x2a0+0x64]` is nonzero. `FUN_18050fb20` clears the same byte before returning. It builds a 5×5 grid of synthetic 3D points at 600/800/1000/1200 depth units, obtains Kinect v1 depth-to-color correspondences, applies camera transforms and passes the correspondences to `fs::SensorCalibration` (`FUN_18050f1f0`, mask `0x305`). Then `FUN_180510d40` proceeds with frame-pair synchronization and generic frame processing. Therefore this mapper is a flag-gated calibration/update operation, not proven normal per-frame image registration. The flag producer and calibration-output consumers remain to be traced.
+
+
+### Startup calibration trigger resolved
+
+`FUN_18050f000` sets helper byte +0x64 to 1 after successful Kinect v1 initialization and stream opening. `FUN_180510d40` checks it and calls `FUN_18050fb20`; `FUN_18050fb20` clears it. Treat this as one-shot startup calibration per sensor initialization. Next, trace where `fs::SensorCalibration` output is stored and consumed by RGB-D frame processing.
