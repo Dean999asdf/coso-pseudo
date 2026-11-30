@@ -117,3 +117,15 @@ Cross-function analysis of `FUN_180510d40` and `FUN_18050fb20` changes the inter
 ## 2026-11-29 addendum — startup trigger for calibration resolved
 
 `FUN_18050f000` sets helper byte `[param_1+0x2a0+0x64]` to 1 after the Kinect v1 sensor and both image streams initialize successfully. `FUN_180510d40` checks this byte and calls `FUN_18050fb20`; the latter clears the same byte at exit. The +0x60 mapper and 5×5×4 point-calibration operation are therefore a one-shot startup calibration after sensor initialization, not a calibration request from an unknown external caller and not normal per-frame registration. The remaining question is where the resulting `fs::SensorCalibration` state is stored and consumed by subsequent RGB-D processing.
+
+
+## 2026-11-29 addendum — normal RGB-D plane construction recovered from V20 Listing
+
+The Listing for `FUN_180510d40` shows the normal frame path after optional one-shot startup calibration and stream pairing:
+
+- Depth: helper buffer `+0x30`, dimensions from depth descriptor `+0x98/+0x9c`; read uint16, shift right 3, convert to float, write at horizontal destination index `width-1-x`, then install with `FUN_180524190`.
+- Color: helper buffer `+0x38`, dimensions from color descriptor `+0x10/+0x14`; read four bytes, write source [2],[1],[0] to RGB destination [0],[1],[2], discard byte [3], write at `width-1-x`, then install with `FUN_180525a80`.
+- Both planes retain their own dimensions; no resize or per-pixel call to the Kinect v1 depth-to-color mapper is visible in this frame-construction function.
+- Finally it calls `FUN_18051a3a0` with argument 3.
+
+**Important:** the legacy `>>3` is Kinect v1 packed NUI depth handling, not applicable to libfreenect2 Float-mm depth. The existing adapter's output *types* (Float depth and RGB24) match the broad shape, but mirroring and downstream geometry still require verification. The generic consumer or its callees may still use calibration/lens maps; their behavior is not resolved by this function alone.
