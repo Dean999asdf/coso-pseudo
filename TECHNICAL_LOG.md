@@ -1383,3 +1383,10 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - Both jobs completed successfully: Windows and Ubuntu. Each passed CMake configure, C++ build, and CTest.
 - Scope is limited to the SDK-independent tests. The `Libfreenect2Capture.hpp` SDK compile probe is conditional and was not part of this run; no Kinect hardware or FaceShift runtime was involved.
 - A later documentation-only push has a separate CI run in progress; the successful run above is the verified test result for the adapter implementation/test sources.
+
+
+### Stream identity resolved by cross-function buffer dataflow (V17 + V19)
+
+- `FUN_18050f2e0` copies its acquired frame payload into helper buffer `+0x38` and sets ready flag `+0x41`. `FUN_180510d40` consumes `+0x38` as four-byte-per-pixel color input and writes three-byte color output. Therefore `FUN_18050f2e0` is the **color callback** (high confidence).
+- `FUN_18050f3e0` copies into helper buffer `+0x30` and sets ready flag `+0x40`. `FUN_180510d40` consumes `+0x30` as 16-bit depth input and shifts each sample right by three before writing float output. Therefore `FUN_18050f3e0` is the **depth callback** (high confidence).
+- This resolves callback identity from producer-to-consumer dataflow. It does not independently prove the semantic meaning of the numeric stream arguments 4 and 1 passed during device stream setup; those API enum values remain separate.
