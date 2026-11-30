@@ -619,3 +619,29 @@ V39 confirma que `IRGBDFrame` es abstracta y que `RGBDFrame` es la clase concret
 
 ### Próximo objetivo V40
 Volcar `FUN_1805243d0` y los constructores/destructores del bloque de estado; ampliar el rastreo de escrituras a `wrapper IR +0x70` y de llamadas a `FUN_180529030`. Inspeccionar las vtables de los objetos `RAMAccessor` y de cualquier tipo que se pase a `FUN_18052a9c0`, separándolas de la vtable de `RGBDFrame`. Seguir también los constructores `FUN_180527eb0` y el tipo que implementa el descriptor virtual.
+
+
+## V40 — accessor RAMAccessor identificado como candidato concreto y wrappers tipados (2026-11-30)
+
+### Hallazgos confirmados
+- FUN_180528230 crea un std::_Ref_count_obj<fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>> (control block) y construye el objeto administrado en puVar3+0x10 mediante FUN_1805286d0. El control block usa vftable 0x1805cf228; no confundir esa dirección con la vtable del objeto RAMAccessor.
+- FUN_1805286d0 instala en el objeto fs::RAMAccessor<Image<unsigned_char,1>>::vftable ubicada en 0x1805cf1a8 y conserva una referencia compartida al Image subyacente. Esto identifica un tipo concreto de accessor de imagen byte/1 canal que el wrapper IR usa como almacenamiento actual.
+- FUN_18052a9c0 crea ese RAMAccessor cuando el wrapper IR (+0x170) aún no tiene objeto en +0x70; si ya existe, consulta virtual +0x10 y, si responde true, invoca virtual +0x20 para actualizarlo. Si no soporta modificación, registra RELEASE ERROR y lo reemplaza con un nuevo RAMAccessor.
+- FUN_180529030 (IR), FUN_1805290c0 (RGB) y FUN_180529150 (Depth) son estructuralmente equivalentes: bloquean mutex +0x80, leen shared object +0x70 y llaman a su virtual vtable+0x08 para producir el descriptor de dos palabras; si no hay objeto, limpian ambas palabras. El descriptor es una interfaz del objeto accessor, no un campo fijo del wrapper.
+- FUN_180528c90 copia IR entre frames: llama FUN_180529030, crea Image<unsigned_char,1> mediante FUN_180527eb0 y lo instala en destino mediante FUN_18052a9c0. RGB usa Image<unsigned_char,3> y FUN_180528020; Depth usa Image<float,1> y FUN_180528190.
+- FUN_1805286d0 demuestra que RAMAccessor<Image<unsigned_char,1>> mantiene shared ownership del objeto Image; no es el control block en sí. Es la primera clase concreta localizada que encaja con el getter virtual +0x08, pero falta inspeccionar la implementación de ese slot en 0x1805cf1a8.
+- FUN_180524440 crea RGBDFrame con un bloque de estado de 0x248 bytes y llama FUN_1805243d0. V40 no exportó el cuerpo de ese constructor; solo confirma tamaño, asignación y llamada.
+- La vtable IRGBDFrame (0x1805cb3b0) tiene destructor thunk seguido de slots _purecall; RGBDFrame (0x1805ce728) es implementación concreta. Su vtable no es la del RAMAccessor.
+- FUN_180525180 copia wrappers Depth +0x60, RGB +0xe8, IR +0x170 independientemente, y también copia estado adicional +0x1f8 y campos +0x208..+0x245.
+
+### Conclusión V40
+Se localizó la primera clase concreta de accessor relevante: fs::RAMAccessor<Image<unsigned_char,1>> con vtable de objeto 0x1805cf1a8. FUN_180528230 y FUN_1805286d0 la instalan en el wrapper IR cuando se materializa/actualiza una imagen de un canal. Es el candidato principal para resolver el virtual descriptor getter +0x08; sin embargo V40 no volcó la tabla ni el método en esa dirección, por lo que no se debe afirmar aún que ese slot está completamente resuelto ni que todos los producers usan esa misma clase.
+
+### Límites / no demostrado
+- FUN_1805243d0 no se exportó como función independiente; no se conoce la inicialización completa del bloque 0x248.
+- No se inspeccionó el cuerpo de la vtable RAMAccessor en 0x1805cf1a8 ni se verificó su slot +0x08.
+- La semántica exacta de las dos palabras del descriptor y de los dos grupos de muestras uint16 de FUN_1805271d0 sigue abierta.
+- Análisis estático únicamente; sin prueba de plugin cargable, frames FaceShift en vivo ni tracking.
+
+### Próximo objetivo V41
+Exportar explícitamente FUN_1805243d0; volcar memoria alrededor de 0x1805cf1a8 (vtable RAMAccessor IR) y sus slots, incluyendo referencias a funciones; inspeccionar implementaciones de +0x08, +0x10 y +0x20. Localizar vtables equivalentes para RAMAccessor<Image<unsigned_char,3>> y RAMAccessor<Image<float,1>>, y comprobar si los tres getters devuelven descriptor con layout común. Rastrear todos los callsites de FUN_18052a9c0 para separar accessor construido localmente de accessor que llega desde FrameCombiner.
