@@ -24,13 +24,14 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 ## Active priority A — distinguish calibration from runtime registration before integrating geometry
 
 1. [Resolved from V19 Listing] The +0x60 call is `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. The full Windows x64 argument contract, selector roles, depth X/Y/packed-depth stack slots and pColorX/pColorY destinations are recorded in `analysis/v19.txt` and `TECHNICAL_LOG.md`.
-2. Run `analysis/ExportKinectMapperTransformV20.java` in Ghidra and save its console output as `analysis/v20.txt`. This exports startup flag setup, mapper/calibration transforms and solver, depth/color Image plane construction, FrameCombiner consumers, remap builders, xrefs and unresolved constant bytes.
-3. Use V20 to confirm the calibration workflow and trace its consumer. `FUN_18050f000` sets helper byte `+0x64` to 1 after Kinect v1 stream initialization; `FUN_180510d40` calls `FUN_18050fb20` when set; `FUN_18050fb20` clears it. This is a one-shot startup calibration. Trace where the resulting `SensorCalibration` parameters are stored and how the generic frame path consumes them.
-4. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
-5. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
-6. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
-7. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
-8. Keep Registration optional/separate until validated. Preserve the existing raw acquisition path.
+2. [Completed] V20 confirms the normal frame path in `FUN_180510d40`: packed Kinect v1 depth uint16 is shifted right by 3 into float; 4-byte color is reordered BGRX/BGRA-like to RGB24; both planes are mirrored horizontally; independent depth/color dimensions are used; then `FUN_18051a3a0` is called.
+3. [Open] Run a focused V21 export for `FUN_18051a3a0`, its direct callees, all xrefs to the three remap-map storage offsets (+0x1a0/+0x1c0/+0x1e0), and all xrefs to the calibration state/parameter storage. V20's saved output is incomplete for these large functions despite its completion footer.
+4. Trace where the startup `SensorCalibration` parameters are stored and how `FUN_18051a3a0` or its callees consume them. Do not infer that calibration is unused just because it is not visible in the plane-construction loop.
+5. Confirm the active runtime resolution selectors (supported modes: 80x60, 320x240, 640x480, 1280x960; constructor defaults select 640x480 for both).
+6. Create a repeatable calibration capture set with a checkerboard or planar target at a measured distance and multiple image positions. Save raw color/depth, libfreenect2 Registration outputs, camera parameters, timestamps and measured target corners.
+7. Compare the original contract (depth pixel → color pixel) with libfreenect2 Registration (color remapped onto depth-camera grid). Do not call them equivalent unless reprojection measurements support it.
+8. Decide the FaceShift RGBDFrame dimensions and plane relationship only after this test. Do not use arbitrary resize to force 512x424, 1920x1080 or 640x480 into agreement.
+9. Keep Registration optional/separate until validated. Preserve the existing raw acquisition path.
 
 ## Active priority B — strengthen capture telemetry
 
@@ -53,14 +54,14 @@ Build a **native FaceShift sensor plugin** using Kinect v2 + libfreenect2 0.2.0,
 - `FUN_18050f000`: original Kinect v1 initialization and stream setup; observed stream selectors 4 and 1 must not be reused as libfreenect2 enums.
 - `FUN_18050f3e0`: depth acquisition routine; `FUN_18050f2e0`: color acquisition routine (high-confidence identification from buffer consumers).
 - `FUN_180510990`: pairs the two streams using timestamp/counter state and a tolerance; exact original timestamp units/tolerance semantics still need careful documentation.
-- `FUN_180510d40`: consumes paired legacy buffers, constructs `fs::RGBDFrame`, and calls generic frame processing.
+- `FUN_180510d40`: consumes paired legacy buffers, independently converts depth uint16>>3 to float and color 4-byte BGRX/BGRA-like to RGB24, mirrors both planes horizontally, installs them at their independent dimensions, then calls `FUN_18051a3a0`.
 - `FUN_18050fb20`: flag-gated startup calibration path; +0x60 Kinect v1 depth-to-color method and full Windows x64 call ABI are resolved from V19 Listing. It builds calibration correspondences and invokes `fs::SensorCalibration`; it is not proven to be per-frame registration.
 - `FUN_18051a3a0`: generic FaceShift frame consumer; depth-enabled processing requires a valid depth pointer and consistent dimensions.
 
 ## Guardrails
 
 - Never treat the original Kinect v1 packed-depth representation (`depth * 8` interpretation) as a Kinect v2 input format.
-- Existing converter mirrors both planes horizontally and converts color to RGB24; do not mirror again downstream without a verified coordinate convention.
+- Existing converter mirrors both planes horizontally and converts color to RGB24; V20 confirms the legacy FaceShift frame-construction path also mirrors both planes. Verify the consumer's coordinate convention before deciding whether the adapter's mirror is correct; never mirror twice.
 - Existing pair conversion intentionally preserves independent plane dimensions. No geometric registration is currently performed in that stage.
 - The 8-byte `BilinearMapEntry` layout is a recovered data-layout model, not proof of a complete calibration algorithm.
 - Do not bypass FaceShift's invalid-depth assertion with dummy data or disabled checks.
