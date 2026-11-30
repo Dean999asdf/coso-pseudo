@@ -162,6 +162,9 @@ public class ExportFaceShiftIRSourceV48 extends GhidraScript {
             // image/accessor constructors, and the previously observed producer families.
             long[] roots = {
                 0x180503a10L, 0x18050b770L, 0x18050f000L, 0x180510d40L,
+                0x180510990L, 0x180519350L, 0x1805193f0L, 0x1805198a0L,
+                0x180519c60L, 0x180506d10L, 0x18050f760L, 0x18050f910L,
+                0x18050636eL, 0x180506e50L, 0x1805111d0L
                 0x180509370L, 0x180509460L, 0x180509550L, 0x18050f680L,
                 0x1804fee90L, 0x1804ff8e0L, 0x18050bb50L, 0x180509910L,
                 0x18050fb20L, 0x18050f1f0L, 0x180515560L, 0x180515650L,
@@ -223,7 +226,8 @@ public class ExportFaceShiftIRSourceV48 extends GhidraScript {
             dumpXrefsToAddress(0x180524bf0L);
             dumpXrefsToAddress(0x180528f90L);
             long[] sensorLineageSeeds = {
-                0x1804fef70L, 0x1804fee90L, 0x180503a10L,
+                0x1804fef70L, 0x1804fee90L, 0x180503a10L, 0x180510d40L,
+                0x180519350L, 0x1805193f0L, 0x1805198a0L, 0x180506d10L,
                 0x18050b770L, 0x18050f680L, 0x18050f000L,
                 0x180516ee0L, 0x180509550L, 0x180509370L,
                 0x180509460L, 0x180522f80L, 0x180515030L,
