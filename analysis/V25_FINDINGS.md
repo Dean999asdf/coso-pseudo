@@ -245,3 +245,34 @@ V27 does not reveal the concrete object behind the middle wrapper's `+0x70` poin
 Added `analysis/ExportFaceShiftMiddlePathV28.java` to inspect the concrete accessor/object helpers and the descriptor's producer/consumer path. It is limited to the middle consumer, its descriptor getter's likely object factories/accessors, the image allocator, and the relevant resampler. No broad export is needed.
 
 No ABI/load/enumeration/frame-delivery/tracking milestone is established by V27.
+
+
+
+## 12. V28 follow-up: middle-path descriptor and concrete image accessor (2026-11-30)
+
+Source: `analysis/28.txt`. The export contains the requested target sections and final `V28 COMPLETE`.
+
+### What V28 establishes
+
+- `FUN_180515030` obtains the middle wrapper at `*(param_1 + 0x20) + 0x170`, checks availability, and asks `FUN_180529030` for its current shared source object/descriptor. On a rebuild it allocates a destination with `FUN_180515560`, processes it with `FUN_1805271d0`, then installs it through `FUN_180525a60`. On crop-only changes it uses `FUN_180514800`.
+- `FUN_180529030` reads the shared object pointer at wrapper offset `+0x70` under mutex `+0x80`. If present, it calls that object's virtual method at vtable byte offset `+0x08`, passing a two-word output descriptor and two further arguments. If absent, the output descriptor is cleared.
+- `FUN_180528230` explicitly constructs a `fs::RAMAccessor<fs::two_d::Image<unsigned_char,1>>` shared object. It wraps an image accessor and transfers/retains shared ownership. This proves that this helper creates a one-channel unsigned 8-bit RAM image accessor; it does not prove that the *input* middle stream is IR.
+- `FUN_180527e30` is a move operation for a two-word shared-pointer-like object: it transfers both words and releases the previous control block. It is not a pixel conversion.
+- `FUN_1805196f0` allocates image storage for `width * height` bytes (one byte per pixel), using a pooled allocator when available or 16-byte-aligned allocation otherwise.
+- `FUN_1805271d0` uses a 16-byte argument structure containing output/crop dimensions and origin-like values, a remap table of 8-byte entries, a source descriptor whose first integer participates as an address offset and whose pointer field is used as a base, and an additional integer stride-like value. For each remapped coordinate it reads two unsigned 16-bit values from addresses separated by that descriptor offset, applies the two groups of bilinear weights, adds the results, shifts right by 7, and writes one output byte. The SIMD and scalar tails agree on this behavior.
+
+### Important correction / precision
+
+The middle resampler should **not** be described as a simple single-plane `uint16 -> uint8` conversion. The code visibly performs two 16-bit reads per mapped sample location, with one address formed by adding the descriptor's first integer to the other. The exact meaning of this offset (second plane, channel/field offset, or another layout detail) is still unresolved. Likewise, the exact semantic meaning and units/range of the 16-bit samples are unknown. IR remains only a plausible hypothesis.
+
+### Current middle-path model
+
+`middle wrapper (+0x170)` → mutex-protected shared object (+0x70/+0x80) → virtual descriptor getter (+0x08) → descriptor-driven 2x16-bit bilinear sampling → one-channel 8-bit output image → RAMAccessor/shared-object installation.
+
+This is a stronger structural model, but the concrete implementation of the virtual descriptor getter and the source object's construction site are still missing. The RAMAccessor vtable symbol observed in `FUN_180528230` belongs to the shared control block template; it should not be mistaken for the source object's vtable.
+
+### Focused next extraction
+
+V29 should inspect only the remaining descriptor/object chain: `FUN_180525180` (caller/factory path), `FUN_180528bf0` (empty/reset path), `FUN_180527eb0` (accessor conversion), `FUN_180524bf0` (shared ownership construction), and `FUN_1805286d0` (RAMAccessor construction). If those do not expose the source virtual implementation, follow the concrete object's vtable from its allocation site rather than exporting more unrelated functions.
+
+No physical stream identity, sample units, FaceShift ABI/load/enumeration, frame delivery, or end-to-end tracking milestone is established by V28.
