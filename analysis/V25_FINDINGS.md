@@ -380,3 +380,27 @@ The reverse-engineered frame conversion/accessor model is substantially clearer,
 - Clearly distinguish confirmed facts, provisional hypotheses, negative findings, and untested proposals.
 - Keep generated Ghidra scripts and their output files in the active work branch; prefer one consolidated export per meaningful research batch.
 - Do not increase the project completion estimate for reverse-engineering discoveries alone when plugin ABI, host loading, frame delivery, or end-to-end tracking remain unverified.
+
+
+## 19. V32 unified discovery results (2026-11-30)
+
+- Output: `analysis/v32`; blob SHA `3020acc46e2340b4b079ff2bc2f71c5d27539758`; 141,822 characters; explicit `V32 START` and `V32 COMPLETE` markers.
+- The export dumped 11 requested roots and 10 additional unique direct callers (21 functions total; `CALLER_FUNCTIONS_DUMPED=15` in the caller pass, with overlap/deduplication against roots). Lifecycle name inventory returned 9 matches.
+
+### Confirmed middle-path facts
+- `FUN_180515030` is the middle-path consumer. It calls `FUN_180529030` to obtain the source descriptor, then `FUN_1805271d0` to remap it into a newly created one-channel byte image. On dimension changes it allocates/rebuilds the output image; on a crop/ROI-only branch it uses `FUN_180514800` to copy the requested rectangle. It installs the result through `FUN_180525a60`.
+- This confirms the descriptor getter is on the actual processing path, not only an availability probe. The two-word descriptor returned by `FUN_180529030` is consumed by `FUN_1805271d0` as a structured source description.
+- `FUN_1805271d0` re-confirms two uint16 reads at each remapped source location: one at the base address and one at base plus the first descriptor integer; each is bilinearly weighted using the map's 128-normalized weights, summed, shifted right by 7, and written as one output byte. The descriptor's first integer is used as a byte-address offset; another integer is used as row stride. Do not infer IR or a particular sensor modality yet.
+- `FUN_180529030` takes the middle wrapper's mutex at +0x80, reads shared object +0x70, and invokes its virtual method at vtable byte offset +0x08 to fill the descriptor. Null source clears both descriptor words.
+- `FUN_18052a9c0` updates the middle wrapper's shared object +0x70 under the same mutex. It creates a RAMAccessor<Image<unsigned_char,1>> when empty; if an existing accessor reports mutable through vtable +0x10, it updates via vtable +0x20; otherwise it logs an assertion and replaces the accessor. This is the destination byte-image accessor path, not proof of the source accessor type.
+- `FUN_180528c90` rebuilds a middle wrapper accessor from the current source object using `FUN_180529030` -> `FUN_180527eb0` -> `FUN_18052a9c0`. RGB and float/depth wrapper rebuilds are separate (`FUN_180528d90`, `FUN_180528e90`).
+- `FUN_180525010` copies three distinct subobjects at offsets +0x60, +0xe8 and +0x170, and separately copies other state at +0x1f8 onward. This confirms independent depth/RGB/middle state containers but does not resolve the middle source modality.
+
+### Plugin lifecycle lead
+- Name inventory found `qt_plugin_instance` at `0x1804ffbd0` and `qt_plugin_query_verification_data` at `0x1804ffc50`. This is strong evidence the DLL uses Qt's plugin mechanism. The inventory did not find obvious FaceShift-named createSensor / enumerateSensor / initializeSensor symbols.
+- Qt plugin entrypoints are leads, not yet proof of FaceShift host compatibility. Need inspect their implementations, Qt plugin metadata, plugin class/interface IID, and how the host discovers/loads this module.
+
+### Limits / next targets
+- V32 does not reveal the concrete source object's vtable implementation for the middle descriptor getter; source descriptor layout and stream identity remain unresolved. IR/intensity remains only a hypothesis.
+- V32 has not established the FaceShift plugin ABI, host loading, device enumeration, frame delivery, or end-to-end tracking. No change to the provisional overall completion estimate.
+- Next research batch should inspect Qt plugin metadata/entrypoints and the concrete vtable method at the source object's slot +0x08, including vtable data xrefs around `0x180661480`, `0x180661570`, `0x180661750`, and related RTTI/typeinfo. Keep this as one consolidated export.
