@@ -1488,3 +1488,38 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - Gap subtraction is unsigned 32-bit arithmetic to handle ordinary timestamp wraparound. Statistics cover consecutive valid frames received by the listener; if frames are skipped upstream or between listener deliveries, a gap can span multiple sensor periods. The histogram is diagnostic evidence, not a direct hardware frame-loss counter.
 - Updated `adapter/README.md` with the telemetry definition and PowerShell rebuild/run command for a 600-pair repeat.
 - **Status:** source/documentation committed; this new version has not yet been compiled or run on the user's machine. The earlier 600-pair capture result remains valid for the old probe but did not include these gap distributions.
+
+
+## 2026-11-29 — Runtime results: 600-pair per-stream timestamp-gap probe
+
+**Evidence:** complete PowerShell transcript supplied by the user after rebuilding the updated device probe. Device serial: 007406443747.
+
+### Acquisition result
+- 600 valid Color+Depth pairs.
+- 0 pairs with nonzero frame status.
+- 0 incomplete frame maps.
+- 0 listener wait timeouts.
+- Elapsed wall-clock time: 40.706 s; observed valid-pair delivery rate: 14.74 pairs/s.
+- Every sampled frame retained the established formats: Depth 512x424 Float, 4 Bpp; Color 1920x1080 BGRX, 4 Bpp.
+
+### Timing
+- Within-pair absolute Color-vs-Depth timestamp delta: min/mean/max = 179 / 179.67 / 180 ticks.
+- Color consecutive received-frame timestamp gaps: min/mean/max = 533 / 534.22 / 1067 ticks; n=599. Exact histogram: 533:399, 534:199, 1067:1.
+- Depth consecutive received-frame timestamp gaps: min/mean/max = 533 / 534.22 / 1067 ticks; n=599. Exact histogram: 533:399, 534:199, 1067:1.
+- With the libfreenect2 v0.2.0 documented approximate 0.1 ms/tick, the common gap is ~53.3–53.4 ms and the single doubled gap is ~106.7 ms.
+- First-to-last depth timestamp span: 1,709,508 - 1,389,508 = 320,000 ticks (~32.0 s). This differs from 40.706 s wall-clock duration by ~8.706 s.
+
+### Interpretation and caveats
+1. The Color and Depth gap distributions are identical in this listener's paired delivery, while within-pair skew remains tightly bounded at 179–180 ticks. This is strong evidence that the listener is delivering consistently paired streams.
+2. The observed common timestamp gap (~53.4 ms) corresponds to ~18.7 delivered pairs/s by device timestamps, whereas wall-clock delivery is 14.74 pairs/s. Do **not** equate either figure with the sensor's native cadence: the probe samples frame maps delivered to its consumer, and listener buffering, upstream frame selection/drop behavior, processing load, or clock-rate assumptions have not been isolated.
+3. The ~8.7 s difference between timestamp span and wall time is not itself a measured queue latency. The timestamp clock and steady wall clock have no established common origin; more instrumentation is needed to measure per-frame arrival time and backlog/drain behavior.
+4. One RGB parser packet-size/sequence mismatch appeared at startup. No depth packet-loss warning appeared in this run. Absence of parser warnings does not prove lossless USB transport.
+5. A single 1067-tick gap is approximately twice the common gap; it is consistent with one skipped delivery interval, but does not identify where or why it occurred.
+
+### Recommended next diagnostic
+- Add host steady-clock arrival timestamps immediately after each successful waitForNewFrame, then report inter-arrival min/mean/max and compare host-time and device-time spans over the same sample.
+- If possible, record listener queue depth or perform a controlled consumer-speed experiment (normal processing vs deliberate brief sleeps) to distinguish upstream cadence from consumer/backlog effects.
+- Keep Color/Depth within-pair delta and independent per-stream gaps as separate metrics.
+- Do not adjust synchronization thresholds or claim sensor frame loss from these statistics alone.
+
+Detailed human-readable report: reports/2026-11-29-kinect-v2-timestamp-gaps.md.
