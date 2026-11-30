@@ -112,3 +112,8 @@ Cross-function analysis of `FUN_180510d40` and `FUN_18050fb20` changes the inter
 `FUN_18050fb20` builds a 5×5 image-plane grid (indices -2..+2) and adds points at four fixed depths (600, 800, 1000, 1200). It maps these calibration points to color pixels, transforms the points using an inverse 3×3 camera matrix and vector helpers, then calls `FUN_18050f1f0` with calibration mask `0x305`. `FUN_18050f1f0` constructs `fs::SensorCalibration` and invokes the solver path (`FUN_180507fd0`, argument `0xfa`). Exact flag producer and solver parameter meaning remain open.
 
 **Porting consequence:** do not implement the Kinect v1 mapper as a full-frame Kinect v2 registration stage. Determine whether FaceShift actually requests this calibration operation and which calibration outputs the generic frame consumer uses. Treat libfreenect2 Registration as a separate Kinect v2 geometry path.
+
+
+## 2026-11-29 addendum — startup trigger for calibration resolved
+
+`FUN_18050f000` sets helper byte `[param_1+0x2a0+0x64]` to 1 after the Kinect v1 sensor and both image streams initialize successfully. `FUN_180510d40` checks this byte and calls `FUN_18050fb20`; the latter clears the same byte at exit. The +0x60 mapper and 5×5×4 point-calibration operation are therefore a one-shot startup calibration after sensor initialization, not a calibration request from an unknown external caller and not normal per-frame registration. The remaining question is where the resulting `fs::SensorCalibration` state is stored and consumed by subsequent RGB-D processing.
