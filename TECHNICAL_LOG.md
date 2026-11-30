@@ -1408,3 +1408,11 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - Confidence: high that the adapter references methods and members present in the upstream v0.2.0 headers.
 - Not yet verified: compile against the user's installed header tree, link against the installed library, live Kinect frame delivery, measured timestamp deltas, registration, or FaceShift ABI/load.
 - No Python/PyGhidra or additional Ghidra dump is needed for this validation step.
+
+## 2026-11-29 — Installed libfreenect2 headers compile on user Windows toolchain
+
+- User ran the optional CMake compile probe from `C:\KinectDev\faceshiftkinect` against `C:\KinectDev\libfreenect2\include`.
+- First attempt found the public header but failed because `libfreenect2/config.h` is generated under `C:\KinectDev\libfreenect2\build\libfreenect2\config.h`; the include root is `C:\KinectDev\libfreenect2\build`.
+- After adding that build root through `CMAKE_CXX_FLAGS=/IC:/KinectDev/libfreenect2/build`, Visual Studio 18 / MSVC 19.51 successfully compiled `Libfreenect2CaptureCompile.cpp` and produced `libfreenect2_capture_compile.lib`.
+- This verifies compile-time compatibility of the adapter header with the installed header tree only; it does not verify linking, runtime capture, frame contents, registration, or FaceShift plugin loading.
+- Follow-up automation discovers the generated include root in the standard sibling `build` directory and passes it through a dedicated CMake cache variable instead of global compiler flags.
