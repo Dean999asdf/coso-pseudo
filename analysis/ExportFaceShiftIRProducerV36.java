@@ -1,0 +1,148 @@
+// ExportFaceShiftIRProducerV36.java
+// Focused follow-up to V34: identify the concrete source accessor and producer used by the IR path.
+// Run in Ghidra Script Manager with fs-1_MSKinectSensorPlugin.dll open.
+
+import ghidra.app.script.GhidraScript;
+import ghidra.app.decompiler.*;
+import ghidra.program.model.address.*;
+import ghidra.program.model.listing.*;
+import ghidra.program.model.symbol.*;
+import java.io.*;
+import java.util.*;
+
+public class ExportFaceShiftIRProducerV36 extends GhidraScript {
+    private DecompInterface decompiler;
+    private PrintWriter out;
+    private Set<String> dumped = new HashSet<String>();
+    private void p(String s) { out.println(s); }
+
+    private Function functionAt(Address a) {
+        Function f = currentProgram.getFunctionManager().getFunctionAt(a);
+        if (f == null) f = currentProgram.getFunctionManager().getFunctionContaining(a);
+        return f;
+    }
+
+    private void dumpFunction(Function f, int maxInstructions) throws Exception {
+        if (f == null) return;
+        String key = f.getEntryPoint().toString();
+        if (!dumped.add(key)) return;
+        p("\n===== V36 FUNCTION " + f.getEntryPoint() + " BEGIN =====");
+        p("NAME=" + f.getName() + " ENTRY=" + f.getEntryPoint()
+            + " BODY=" + f.getBody() + " SIGNATURE=" + f.getSignature());
+        DecompileResults dr = decompiler.decompileFunction(f, 300, monitor);
+        if (dr != null && dr.decompileCompleted() && dr.getDecompiledFunction() != null) {
+            p("--- DECOMPILED C ---");
+            p(dr.getDecompiledFunction().getC());
+        } else {
+            p("--- DECOMPILATION UNAVAILABLE: "
+                + (dr == null ? "null result" : dr.getErrorMessage()) + " ---");
+        }
+        p("--- BOUNDED LISTING ---");
+        InstructionIterator it = currentProgram.getListing().getInstructions(f.getBody(), true);
+        int n = 0;
+        while (it.hasNext() && n < maxInstructions) {
+            Instruction ins = it.next();
+            p(ins.getAddress() + "  " + ins);
+            for (Reference r : ins.getReferencesFrom()) {
+                Function target = currentProgram.getFunctionManager().getFunctionAt(r.getToAddress());
+                if (target != null) p("    CALL -> " + target.getName() + " @ " + target.getEntryPoint());
+            }
+            n++;
+        }
+        p("LISTING_COUNT=" + n + (it.hasNext() ? " TRUNCATED" : " COMPLETE"));
+        p("--- XREFS TO ENTRY ---");
+        ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(f.getEntryPoint());
+        int x = 0;
+        while (refs.hasNext() && x < 250) {
+            Reference r = refs.next();
+            Function caller = currentProgram.getFunctionManager().getFunctionContaining(r.getFromAddress());
+            p(r.getFromAddress() + " " + r.getReferenceType() + " caller="
+                + (caller == null ? "<none>" : caller.getName() + " @ " + caller.getEntryPoint()));
+            x++;
+        }
+        p("XREF_COUNT=" + x);
+        p("===== V36 FUNCTION " + f.getEntryPoint() + " END =====");
+        out.flush();
+    }
+
+    @Override
+    public void run() throws Exception {
+        File target = askFile("Save V36 IR producer trace", "Save");
+        if (target == null) return;
+        decompiler = new DecompInterface();
+        decompiler.openProgram(currentProgram);
+        try {
+            out = new PrintWriter(new BufferedWriter(new FileWriter(target, false)));
+            p("===== V36 START program=" + currentProgram.getName() + " =====");
+            p("GOAL=Trace the per-frame IR producer/queue path and identify the concrete object implementing the source descriptor getter (+0x08).");
+            if (!currentProgram.getName().toLowerCase().contains("mskinect"))
+                p("WARNING=Expected fs-1_MSKinectSensorPlugin.dll");
+
+            // Roots include the IR consumer/dispatch gate, wrapper accessors, shared-owner setters,
+            // image/accessor constructors, and the previously observed producer families.
+            long[] roots = {
+                0x180515030L, 0x18051a3a0L, 0x180524120L, 0x180529030L,
+                0x180528fd0L, 0x18052a9c0L, 0x180528230L, 0x180527eb0L,
+                0x1805286d0L, 0x1805271d0L, 0x180525a60L, 0x180528c90L,
+                0x1805295d0L, 0x1805299a0L, 0x1805296e0L, 0x180529a20L,
+                0x18052ab60L, 0x18052ad00L, 0x180524ea0L, 0x180524130L,
+                0x180522f80L, 0x180522e80L, 0x180522bd0L, 0x180522c20L,
+                0x180522840L, 0x180522a40L, 0x180522c60L, 0x1805235e0L
+            };
+
+            LinkedHashSet<Function> callerSet = new LinkedHashSet<Function>();
+            p("\n===== V36 ROOT XREF DISCOVERY BEGIN =====");
+            for (long ea : roots) {
+                Address a = toAddr(ea);
+                Function f = functionAt(a);
+                p("ROOT " + a + " function=" + (f == null ? "<none>" : f.getName()));
+                if (f == null) continue;
+                ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(f.getEntryPoint());
+                int count = 0;
+                while (refs.hasNext() && count < 400) {
+                    Reference r = refs.next();
+                    Function caller = currentProgram.getFunctionManager().getFunctionContaining(r.getFromAddress());
+                    p("  XREF " + r.getFromAddress() + " type=" + r.getReferenceType()
+                        + " caller=" + (caller == null ? "<none>" : caller.getName() + " @ " + caller.getEntryPoint()));
+                    if (caller != null && caller != f) callerSet.add(caller);
+                    count++;
+                }
+                p("  XREF_COUNT=" + count);
+            }
+            p("UNIQUE_CALLER_FUNCTIONS=" + callerSet.size());
+            p("===== V36 ROOT XREF DISCOVERY END =====");
+
+            // Also inventory names that may expose a concrete accessor implementation or source producer.
+            p("\n===== V36 NAME INVENTORY BEGIN =====");
+            FunctionIterator all = currentProgram.getFunctionManager().getFunctions(true);
+            int named = 0;
+            while (all.hasNext()) {
+                Function f = all.next();
+                String n = f.getName().toLowerCase();
+                if (n.matches(".*(accessor|ram|frame|image|infra|\\bir\\b|source|stream|sensor|buffer|depth|color|rgb|copy|convert|capture|update|setdata|getdata).*")) {
+                    p(f.getEntryPoint() + " " + f.getName() + " " + f.getSignature());
+                    named++;
+                }
+            }
+            p("NAME_MATCH_COUNT=" + named);
+            p("===== V36 NAME INVENTORY END =====");
+
+            for (long ea : roots) {
+                if (monitor.isCancelled()) break;
+                dumpFunction(functionAt(toAddr(ea)), 1800);
+            }
+            int callerCount = 0;
+            for (Function f : callerSet) {
+                if (monitor.isCancelled() || callerCount >= 140) break;
+                dumpFunction(f, 1800);
+                callerCount++;
+            }
+            p("CALLER_FUNCTIONS_DUMPED=" + callerCount);
+            p("===== V36 COMPLETE =====");
+        } finally {
+            if (out != null) { out.flush(); out.close(); }
+            if (decompiler != null) decompiler.dispose();
+        }
+        println("V36 export saved to: " + target.getAbsolutePath());
+    }
+}
