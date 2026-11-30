@@ -14,6 +14,7 @@ public class ExportFaceShiftIRSourceV48 extends GhidraScript {
     private DecompInterface decompiler;
     private PrintWriter out;
     private Set<String> dumped = new HashSet<String>();
+    private LinkedHashSet<Function> lineageFunctions = new LinkedHashSet<Function>();
     private void p(String s) { out.println(s); }
 
     private Function functionAt(Address a) {
@@ -131,7 +132,7 @@ public class ExportFaceShiftIRSourceV48 extends GhidraScript {
                     Function caller = currentProgram.getFunctionManager().getFunctionContaining(rr.getFromAddress());
                     p("  PARENT " + rr.getFromAddress() + " -> "
                         + (caller == null ? "<none>" : caller.getEntryPoint() + " " + caller.getName()));
-                    if (caller != null && caller != f && !visited.contains(caller)) next.add(caller);
+                    if (caller != null && caller != f && !visited.contains(caller)) { next.add(caller); lineageFunctions.add(caller); }
                     n++;
                 }
                 p("  PARENT_XREFS=" + n);
@@ -249,6 +250,8 @@ public class ExportFaceShiftIRSourceV48 extends GhidraScript {
                 }
                 p("  XREF_COUNT=" + count);
             }
+            callerSet.addAll(lineageFunctions);
+            p("LINEAGE_CALLER_FUNCTIONS_ADDED=" + lineageFunctions.size());
             p("UNIQUE_CALLER_FUNCTIONS=" + callerSet.size());
             p("===== V48 ROOT XREF DISCOVERY END =====");
 
