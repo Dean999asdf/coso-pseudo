@@ -100,3 +100,30 @@ Do not generate another broad export. Use the V25 source already in GitHub to in
 4. Only after those mappings, decide which libfreenect2 buffers/Registration outputs feed each FaceShift path.
 
 No additional user upload is required for the analysis already completed. Future extraction should be limited to these unresolved helpers and preferably appended to one consolidated record.
+
+
+## 8. V25 follow-up: stronger stream identity mapping (2026-11-30)
+
+A focused re-read of the complete V25 decompilations, especially FUN_18051a3a0 and its three consumers, allows two stream identities to be assigned with substantially stronger evidence:
+
+| Consumer | Accessor | Output/install helper | Current identification | Evidence / confidence |
+|---|---|---|---|---|
+| FUN_180514de0 | FUN_180524ea0 | FUN_180525a80 | Color/RGB path | Strong. This matches the independently established V20 color path, where the color source is converted/copied into the image plane through FUN_180525a80. The V25 dispatcher gates it with vtable byte offset +0x48. |
+| FUN_180515030 | FUN_180524120 | FUN_180525a60 | IR / remaining image path, provisional | Not yet proven. It is the only remaining image consumer; do not lock the semantic label until its source accessor and pixel operation are inspected. Dispatcher gate is vtable byte offset +0xf0. |
+| FUN_180515280 | FUN_180524130 | FUN_180524190 | Depth path | Very strong. In the dispatcher this path is gated by vtable byte offset +0x08; after the consumer call, the same accessor is used to obtain a data pointer at +0x40. The code asserts “invalid depth” if that pointer is null, reads image width/height through virtual methods at +0x10/+0x18, and passes width * height plus a float threshold to FUN_180527c90. The consumer installs through FUN_180524190, matching the V20 depth-plane installation path. |
+
+### Important distinction
+
+The V25 dispatcher calls all three paths separately. It does not make the middle path IR by elimination alone. The first path is supported as color by V20's explicit color conversion/install evidence; the third is supported as depth by V25's invalid-depth assertion and depth buffer handling. The middle path remains unassigned pending inspection of FUN_180524120 / FUN_1805271d0 / FUN_180514800 and the relevant stream vtable implementation.
+
+### Implementation consequence
+
+For the Kinect v2 adapter, preserve the three independent FaceShift input paths. The color path should receive color image data, and the depth path should receive the depth plane in the representation expected by the FaceShift consumer after explicit conversion. Do not route libfreenect2::Registration output into the middle path until its identity and format are proven. Existing Kinect v1 packed-depth behavior remains non-portable to Kinect v2.
+
+### Remaining focused investigation (no broad export)
+
+1. Identify FUN_180524120 and its underlying object/vtable implementation; inspect what FUN_1805271d0 reads and what FUN_180525a60 installs.
+2. Inspect FUN_180527c90 and the FUN_180524130 data layout to document depth sample units/range handling.
+3. Trace FUN_180509910 callers/destination fields only if calibration propagation becomes necessary before implementation; current evidence does not justify claiming all three camera states are populated from startup calibration.
+
+This is an evidence update based on already-retained V25 and V20 material. No new Ghidra export or user upload was required.
