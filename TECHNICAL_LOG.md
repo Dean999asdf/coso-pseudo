@@ -1448,3 +1448,34 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - The input frames are validated against observed runtime modes (512x424 Float and 1920x1080 BGRX/RGBX); the raw listener frames are released only after registration finishes.
 - Documentation explicitly cautions that libfreenect2's registration uses a reverse-engineered factory-parameter formula and is not evidence of FaceShift calibration/coordinate compatibility.
 - **Not yet compiled or executed** against the user's local SDK/hardware. Do not claim the new target works until user build/runtime output confirms it.
+
+
+## 2026-11-29 — User runtime validation of libfreenect2 Registration
+
+**Source:** user's PowerShell build/run transcript for `adapter/tests/Libfreenect2RegistrationProbe.cpp` on Windows, Kinect v2 serial `007406443747`.
+
+### Observed execution
+- CMake configure completed and generated the Visual Studio project under `adapter/build-libfreenect2-sdk`.
+- Target `libfreenect2_registration_probe` compiled and linked successfully with the installed SDK import library.
+- Device enumeration found one valid Kinect v2. Open/start, 120 registration iterations, stop/close all completed.
+- Processed pairs: 120; listener wait timeouts: 0.
+- Input modes: depth 512x424, Float, 4 Bpp; color 1920x1080, BGRX/RGBX, 4 Bpp.
+- Output modes: undistorted depth 512x424, Float, 4 Bpp; registered color 512x424, BGRX, 4 Bpp.
+- Aggregate valid depth pixels: 23,787,150; invalid depth pixels: 2,263,410. Per-frame means: 198,226.25 valid and 18,861.75 invalid, out of 217,088 pixels.
+- Output depth min/max: 508.849 / 4,486.64 mm.
+- Aggregate nonzero registered-color pixels: 20,218,591; per-frame mean: ~168,488.26.
+- Registered-color checksum: `6460199373183031660`.
+
+### Interpretation / confidence
+- **High confidence:** the installed libfreenect2 SDK and physical Kinect successfully execute the factory-parameter `Registration::apply` path and produce populated 512x424 output planes for all 120 processed pairs.
+- **Not established:** geometric accuracy against a known target, exact color/depth pixel correspondence, FaceShift's expected intrinsics/extrinsics or coordinate orientation, compatibility with the original Kinect SDK depth `uint16 >> 3` conversion, or production suitability.
+- The run logged one RGB packet-size/sequence mismatch and depth packet-loss messages (1 packet and 3 packets in the visible log). These warnings did not prevent 120 output pairs, but they preclude claiming packet-perfect transport.
+- The probe output does not include wall-clock elapsed time or consecutive input timestamp-gap distributions; do not infer registration throughput or sensor cadence from this run.
+
+### Next falsification/confirmation work
+1. Recover/compare FaceShift's original camera intrinsics, extrinsics, image dimensions, projection convention, and any undistortion/remap settings against the libfreenect2 factory registration parameters.
+2. Build a deterministic geometric test (known planar/checkerboard target at measured distance) and inspect registered color/depth alignment, not just nonzero counts/checksum.
+3. Extend acquisition telemetry separately to report consecutive Color and Depth timestamp gaps and wall-clock processing rate; keep packet-loss warnings visible.
+4. Keep registration as a separate optional stage until calibration compatibility is demonstrated. Do not silently replace raw planes or claim the plugin is ready.
+
+**Implementation status:** diagnostic source compiled and was runtime-tested successfully on the user's machine. No production FaceShift plugin, ABI bridge, FaceShift load, or facial tracking has been implemented/tested by this result.
