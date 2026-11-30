@@ -16,6 +16,8 @@ namespace coso::faceshift {
 //   +0: clamped source x index (16-bit)
 //   +2: clamped source y index (16-bit)
 //   +4..+7: bilinear weights in row-major neighborhood order.
+// FUN_180526b40 balances the four quantized weights to a total of 0x80 (128),
+// not 255. Its scale and initial-rounding constants remain unresolved.
 struct BilinearMapEntry {
     std::int16_t source_x0;
     std::int16_t source_y0;
