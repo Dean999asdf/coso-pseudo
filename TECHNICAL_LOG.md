@@ -1725,3 +1725,26 @@ Method identity, vtable offset, register arguments, stack arguments, output poin
 - Copied the exact `analysis/v19.txt` Listing snapshot from `main` into this work branch so the ABI evidence is available without merging the heavily diverged branches. Snapshot content SHA: `77aafe61ab0eb180c8c05454632c804a2786aec0`.
 - Added `analysis/ExportKinectMapperTransformV20.java`. It is a focused Ghidra exporter for the mapper success path, matrix/vector transform helpers, downstream output functions, generic RGB-D consumer, the three camera-remap builder chain, xrefs, and raw bytes for the unresolved global constants.
 - V20 has been committed but has **not** been run in Ghidra. Its output is expected at `analysis/v20.txt` after the user runs it and saves the script output. No compilation, CTest, hardware test or adapter behavior change was performed in this batch.
+
+
+## 2026-11-29 — Mapper call is a flag-gated calibration routine, not the per-frame registration path
+
+Source: `FUN_180510d40` and `FUN_18050fb20` pseudocode in `coso.pseudo.part-047`, plus the V19 Listing snapshot `analysis/v19.txt`.
+
+### Trigger and lifecycle
+- `FUN_180510d40` checks byte `[param_1 + 0x2a0 + 0x64]`. Only when this byte is nonzero does it call `FUN_18050fb20(param_1)`.
+- At the end of `FUN_18050fb20`, the code clears that same byte at `[param_1[0x54] + 0x64]`.
+- After the conditional calibration call, `FUN_180510d40` continues into `FUN_180510990` frame-pair synchronization, RGB/depth plane conversion and `FUN_18051a3a0` generic frame processing.
+- This is strong evidence that `FUN_18050fb20` is a flag-gated calibration/update operation, not the normal per-pixel registration stage executed for every incoming frame. The exact producer/meaning of the flag is still open.
+
+### Calibration sample construction
+- `FUN_18050fb20` creates a grid by iterating both grid indices from -2 through +2 (5×5 positions).
+- At each grid position it appends synthetic 3D points at four fixed depths: 600, 800, 1000 and 1200 (float constants `0x44160000`, `0x44480000`, `0x447a0000`, `0x44960000`). This yields up to 100 calibration points before mapper success filtering.
+- For each point it calls the Kinect v1 depth-to-color mapper to obtain a color-pixel correspondence, applies the inverse 3×3 camera matrix (`FUN_1805128f0`) and vector transforms (`FUN_18050b190`, `FUN_180511fb0`), then collects point/correspondence arrays.
+- It calls `FUN_18050f1f0` with calibration flag mask `0x305`. That routine constructs `fs::SensorCalibration`, configures its parameter set, computes residuals and invokes `FUN_180507fd0` with `0xfa` as an argument. The precise meaning of the solver argument remains unresolved.
+
+### Architecture consequence
+Do not port the legacy +0x60 mapper as if it were the normal Kinect v2 image registration algorithm. It is used inside a conditional calibration workflow. For Kinect v2, first determine whether FaceShift requests this calibration path and what calibration object/parameters the generic frame pipeline actually consumes. libfreenect2 factory registration remains a separate v2 geometric stage and must be validated independently.
+
+### Work performed
+Pseudocode cross-function analysis and documentation only. No adapter behavior, build, test or hardware capture changed.
