@@ -420,3 +420,26 @@ The reverse-engineered frame conversion/accessor model is substantially clearer,
 - Corrected `analysis/ExportFaceShiftQtAndVtableV33.java` in place. It now iterates with `Listing.getCodeUnits(start,true)` and stops after passing the requested end address; data type names are read only after checking `cu instanceof Data` and casting to `Data`.
 - Correction commit: `2e195c8b27d54a3ea48d5b07c4ac93c4d14ed09c`.
 - The prior V33 attempt did not execute; no V33 analysis output exists yet. User should replace/reload the corrected script from the branch and run it again.
+
+
+## 22. V33 — Qt plugin identity, FaceShift IID and explicit IR stream (2026-11-30)
+
+Output: `analysis/v33`, blob SHA `aacc243ed0267f99551870e79e77d8bbdb60e6a7`; V33 START/COMPLETE, 96 functions dumped.
+
+### Confirmed plugin identity
+- `qt_plugin_instance` at `0x1804ffbd0` lazily constructs a QObject-derived object via `FUN_1804fef70` and returns the singleton instance.
+- `FUN_1804fef70` constructs `fs::MSKinectSensorPlugin`, sets its vtables, and initializes metadata strings: description “The plugin to connect to Microsoft Kinect sensors.”, name “Microsoft Kinect Sensor Plugin”, and key “MSKinectSensorPlugin”.
+- `FUN_180513390` is the Qt meta-cast path. It recognizes both `SensorPlugin` and exact IID `com.faceshift.Plugin.SensorPluginInterface`, returning the interface subobject at `this+0x10`; other names fall through to `QObject::qt_metacast`.
+- `qt_plugin_query_verification_data` returns Qt plugin verification data for Qt 4.8.6, Windows x64 MSVC release full-config. This is build/runtime compatibility metadata, not by itself proof that a current FaceShift host accepts the plugin.
+
+### Confirmed sensor stream/settings declarations
+- `FUN_180516ee0` constructs four named sensor streams: “Stream frames”, “Stream RGB”, “Stream Depth”, and “Stream IR”, each registered through `FUN_180521ee0` at distinct object offsets.
+- It also registers independent settings “RGB scale”, “Depth scale”, and “IR scale”, and independent “Undistort color”, “Undistort depth”, and “Undistort IR” controls. This confirms IR is a first-class stream in this original plugin, not merely an inferred modality.
+- The middle-path source still needs a direct link to the IR stream object/producer. The explicit IR declaration makes IR a substantially stronger candidate for the 16-bit-to-8-bit middle path, but is not yet a conclusive mapping.
+- `FUN_18051a3a0` dispatcher listing shows multiple distinct virtual gates (byte offsets +0x08, +0x28, +0x48, +0x68, +0xe8, plus synchronized flags); do not infer modality from these offsets without tracing the stream accessor/producer chain.
+
+### Important correction to V33 vtable subtask
+- The selected addresses around `0x180661480`, `0x180661570`, `0x180661750`, etc. resolved mostly to PE runtime-function/unwind metadata, not the intended C++ vtables. Thus V33's data-region pass did not establish the source accessor's concrete vtable implementation. V33 did, however, successfully recover the Qt/interface/IR facts above through strings and xrefs.
+- Next pass should inspect the actual plugin vtable storage around `0x1805c9b70` and `0x1805c9bd0`, plus IR setting/producer functions and the middle-path dispatcher chain.
+
+V33 initial Ghidra API load failure and correction are documented in section 21. The corrected script executed successfully and the output is complete.
