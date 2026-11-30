@@ -1576,7 +1576,7 @@ Source inspected directly: `coso.pseudo.part-047`, `FUN_18050fb20` at `0x18050fb
 ### Call-site argument evidence
 - The decompiler explicitly displays the first two method arguments as helper fields at offsets `+0x2c` and `+0x28), followed by `0`. Given the SDK signature, these are respectively the color-resolution selector and depth-resolution selector; the null is the optional image-view-area pointer.
 - Before the indirect call, the code rounds the generated point's X and Y coordinates into `local_258` and `local_250`, and constructs `local_248` as the depth value shifted left by 3. This is consistent with the SDK's `lDepthX`, `lDepthY`, and packed `USHORT usDepthValue` inputs.
-- The code also prepares two output LONG locations (`local_228` and `local_200`) via local pointer slots `local_238` and `local_240`. Ghidra's current decompilation does not display the trailing stack arguments in the indirect-call expression. Therefore the exact machine-level stack argument order and the association of each output pointer with color X vs color Y must still be verified in the Listing/disassembly before writing a replacement.
+- The decompiler prepares two output LONG locations (`local_228` and `local_200`) via local pointer slots `local_238` and `local_240`. This uncertainty was resolved by the V19 Listing: the first output argument pColorX points to `[RSP+0x78]`; the second pColorY points to `[RSP+0x50]`. See the V19 ABI section below.
 - The original selectors are both set to 2 in `FUN_18050b880`; selector 2 maps to 640x480. Here the first selector `+0x2c` is color resolution and `+0x28` is depth resolution by the SDK method signature.
 
 ### Interpretation and limits
@@ -1586,7 +1586,7 @@ Source inspected directly: `coso.pseudo.part-047`, `FUN_18050fb20` at `0x18050fb
 - This confirms the old plugin uses per-point depth-to-color mapping, not merely a generic resize. It does not yet establish that libfreenect2's color-on-depth-grid Registration is pixel-equivalent.
 
 ### Next falsification/confirmation step
-Inspect Ghidra Listing around the call instruction in `FUN_18050fb20` and record the outgoing registers plus stack slots (Windows x64 ABI), resolving both output pointer order and the exact depth X/Y/value stack order. Then document the successful-result coordinate post-processing and clipping behavior. Do not alter adapter geometry until this is done.
+The V19 Listing resolved the outgoing registers, stack slots and output pointer order. Remaining work is to trace the startup calibration result into subsequent frame processing, then validate Kinect v2 geometry independently. Do not alter adapter geometry until measured evidence supports it.
 
 ### Work performed
 Documentation/reverse-engineering only. No source code changed, no build/test run, and no FaceShift integration claim.
@@ -1673,10 +1673,10 @@ Immediately before the virtual call, the decompiler shows:
 - `local_238 = local_228`
 - `local_240 = local_200`
 
-The SDK method signature orders its final output arguments as `pColorX`, then `pColorY`. This makes `local_228[0]` the likely color-X output and `local_200[0]` the likely color-Y output. The decompiler omits the trailing stack arguments from the indirect call, so this pointer association remains a strong signature-based inference until the Ghidra Listing confirms stack-slot order at the call instruction.
+The SDK method signature orders its final output arguments as `pColorX`, then `pColorY`. The V19 Listing confirms pColorX points to `[RSP+0x78]` and pColorY points to `[RSP+0x50]`; do not infer the mapping from local variable names alone.
 
 ### Still open
-- Export Listing/disassembly around the indirect call to confirm Windows x64 stack argument placement and output pointer order.
+- Trace the post-call calibration result and the frame-processing consumer; the V19 Listing has already confirmed the call ABI and output pointer order.
 - Trace the success branch after the mapper call. It uses returned values in subsequent coordinate/transform calculations, but exact clipping, output convention and final coordinate dimensions are not yet established.
 - The function's switch proves selectable source dimensions, not which resolution the deployed configuration used at runtime.
 
