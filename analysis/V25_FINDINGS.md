@@ -524,3 +524,26 @@ V35 todavía no fue ejecutado. No hay nuevos resultados de runtime ni evidencia 
 - Starts from V35 consumer/wrapper roots and adds `FUN_180522f80`, `FUN_180522e80`, `FUN_180522bd0`, `FUN_180522c20`, `FUN_180522840`, `FUN_180522a40`, `FUN_180522c60`, and `FUN_1805235e0` as queue/producer candidates.
 - Expands caller-function capture to 140 functions and listing bound to 1800 instructions per captured function.
 - Intended to resolve the per-frame object flow into the IR middle wrapper and concrete virtual descriptor getter. Script is prepared only; no V36 execution or findings claimed.
+
+
+
+## 28. V36 — FrameCombiner y transferencia del accessor IR identificados (2026-11-30)
+
+- Export: `analysis/v36`; ejecución completa confirmada por marcadores `V36 START` / `V36 COMPLETE`. Se volcaron 28 funciones caller y roots.
+- Hallazgo principal: `FUN_180522f80` es una ruta de combinación temporal de frames (el propio binario incluye el literal de log `FrameCombiner.cpp`). Mantiene colas por fuente y compara timestamps mediante virtual `+0xa8`; el umbral de tolerancia se lee de `param_1+0xc4`. Cuando el frame entrante no contiene todos los streams solicitados, recorre frames en cola para completar el frame combinado.
+- Las tres modalidades se reconocen por gates virtuales ya asociados a streams:
+  - RGB: gate `+0x48`; copia accessor RGB mediante `FUN_180524ea0`, `FUN_180524140`, `FUN_1805258b0` y `FUN_180525a80`.
+  - Depth: gate `+0x08`; la rama de Depth se reconoce al construir el conjunto de gates, aunque este fragmento V36 no muestra una copia equivalente de depth en el bucle de emparejamiento.
+  - IR: gate `+0xf0`; si el frame acumulado no tiene IR y el frame candidato sí, obtiene el subobjeto IR con `FUN_180524120`, lo instala/copia en el frame acumulado mediante `FUN_180525a70`, obtiene el accessor del frame candidato mediante `FUN_180525620`, copia/retiene el shared object con `FUN_1805224e0` y lo instala con `FUN_180525a60`.
+- Esta es la primera evidencia directa de productor/handoff para IR: el accessor fuente llega desde un frame candidato dentro del FrameCombiner y se instala en el subobjeto IR (+0x170) del frame acumulado. Por tanto, la fuente del descriptor no es un dato fabricado por el consumer `FUN_180515030`; viene del accessor IR asociado al frame original.
+- `FUN_180522e80` compara timestamp del frame con el último timestamp guardado en cada stream queue y rechaza frames fuera de orden con el mensaje `frame out of order, ignoring`. `FUN_180522bd0`, `FUN_180522c20`, `FUN_180522840` y `FUN_180522c60` son helpers de acceso/lectura sincronizada a las colas.
+- El getter `FUN_180529030` sigue siendo un dispatch virtual a offset `+0x08` del objeto compartido en el wrapper IR; V36 no recupera aún la clase concreta, vtable ni implementación de ese método. Tampoco define la semántica completa de las dos palabras del descriptor ni la procedencia física de las dos muestras uint16 que consume `FUN_1805271d0`.
+- No se obtuvo prueba de integración FaceShift host, entrega de frames en tiempo real ni tracking end-to-end. V36 es reverse engineering estático del flujo interno, no test de ejecución del plugin.
+
+
+## 29. V37 — siguiente export focalizado preparado (2026-11-30; pendiente de ejecución)
+
+- Script: `analysis/ExportFaceShiftIRProducerV37.java`.
+- Objetivo: seguir la transferencia confirmada en V36 desde `FUN_180525620` / `FUN_180525a70` / `FUN_1805224e0` hasta la construcción concreta del accessor IR, y resolver la implementación de vtable +0x08 que produce el descriptor.
+- Roots adicionales: `FUN_180522dc0`, `FUN_180525620`, `FUN_180525a70`, `FUN_1805224e0`, `FUN_180525180`, `FUN_180524140`, `FUN_1805258b0`, `FUN_1805290c0`, `FUN_180529150`, `FUN_1805227f0`, `FUN_180522c40`, `FUN_180528a30` y `FUN_180522d40`, además de los roots V36.
+- V37 no ha sido ejecutado. No se atribuyen aún una clase concreta ni un formato al descriptor IR.
