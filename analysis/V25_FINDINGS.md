@@ -776,3 +776,17 @@ A focused reread of the already committed `analysis/v46` pseudocode clarifies th
 - V48 was expanded to include `FUN_180510990`, `FUN_180519350`, `FUN_1805193f0`, `FUN_1805198a0`, `FUN_180519c60`, `FUN_180506d10`, image storage helpers `FUN_18050f760` / `FUN_18050f910`, and sensor lifecycle callers `FUN_18050636e`, `FUN_180506e50`, `FUN_1805111d0`. The caller-lineage seeds now include the per-frame updater and its metadata helpers.
 
 Interpretation boundary: these facts are from static pseudocode/listings in the existing V46 export, not a new Ghidra run. The sensor path strongly confirms Kinect v1 packed-depth and RGB conversion behavior; it does not establish that the IR source accessor uses either of these image types or that Kinect v2 should reproduce the v1 packed-depth conversion.
+
+
+## V46 re-analysis — sensor lifecycle, callback and work queue leads
+
+A second focused review of existing V46 pseudocode surfaced additional sensor-lifecycle infrastructure. These are static interpretations of the exported code, not runtime observations:
+
+- `FUN_1804ff8e0` first copies a shared object from a holder at `this+0x68`. If absent, it calls `FUN_1804fee90` to create/obtain the driver object, transfers shared ownership into holder fields `+0x68/+0x70`, then returns a retained shared pointer. This is consistent with lazy initialization of a shared sensor/driver resource; exact class role should be verified from constructor/caller context.
+- `FUN_1805158d0` allocates a shared `boost::signals2::scoped_connection` and moves a connection-like pair into it. This is evidence of signal/slot connection lifetime management, but the signal identity and callback target are not identified by this function alone.
+- `FUN_18051bcc0` allocates a shared control block typed as `fs::BlockingQueue<std::pair<std::shared_ptr<fs::Sensor>, std::function<void()>>>`. This identifies a queue whose elements pair a Sensor shared pointer with a no-argument task. It is a strong lead for asynchronous sensor work/callback dispatch, not proof that the queue carries image frames or IR buffers.
+- `FUN_1805145f0` wraps a `fs::GlobalClockSynchronizer` shared object; this may be relevant to frame timing, but no direct IR relation is established.
+- `FUN_18050bb50` copies a sensor/config-like structure and several subobjects via `FUN_18050b320` and `FUN_18050b600`, then retains a shared pointer from source offsets around `+0x200`. Its exact fields and meaning remain unresolved.
+- V48 now includes these functions and the helper routines `FUN_18050b320` / `FUN_18050b600`, with lineage seeds for the lazy driver holder, scoped connection, and typed BlockingQueue control block. This should help expose who creates the queue, who connects callbacks, and which task function is submitted.
+
+Next reverse-engineering target: inspect callers and xrefs of the queue holder and connection wrapper, then identify the actual `std::function<void()>` target and the code that receives the resulting sensor/frame. Do not equate the task queue with the per-stream FrameCombiner queues until code shows that relationship.
