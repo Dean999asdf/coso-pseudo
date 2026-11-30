@@ -443,3 +443,11 @@ Output: `analysis/v33`, blob SHA `aacc243ed0267f99551870e79e77d8bbdb60e6a7`; V33
 - Next pass should inspect the actual plugin vtable storage around `0x1805c9b70` and `0x1805c9bd0`, plus IR setting/producer functions and the middle-path dispatcher chain.
 
 V33 initial Ghidra API load failure and correction are documented in section 21. The corrected script executed successfully and the output is complete.
+
+
+## 23. V34 prepared — IR stream and plugin ABI trace (2026-11-30)
+
+- Created `analysis/ExportFaceShiftIRAndPluginABI_V34.java` (commit `78b53b18722dde27b2561ec85c1399eb43093247`).
+- V34 focuses on the actual plugin vtable storage near `0x1805c9b70` and `0x1805c9bd0`, plus IR setting/registration functions (`FUN_1805137e0`, `FUN_180513920`, `FUN_180516ee0`), middle consumer/dispatcher (`FUN_180515030`, `FUN_18051a3a0`, `FUN_180522f80`), and relevant stream construction/registration helpers.
+- It also revisits relevant metadata/data regions and writes directly to a user-selected output file.
+- Script is committed but not yet executed. Expected output path: `analysis/v34`.
