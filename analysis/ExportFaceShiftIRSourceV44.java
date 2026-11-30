@@ -10,7 +10,7 @@ import ghidra.program.model.symbol.*;
 import java.io.*;
 import java.util.*;
 
-public class ExportFaceShiftIRProducerV44 extends GhidraScript {
+public class ExportFaceShiftIRSourceV44 extends GhidraScript {
     private DecompInterface decompiler;
     private PrintWriter out;
     private Set<String> dumped = new HashSet<String>();
