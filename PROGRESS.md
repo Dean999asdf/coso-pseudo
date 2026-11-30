@@ -579,3 +579,15 @@ New evidence from `coso.pseudo.part-047`:
 - The constructor alone does not reveal where `FUN_180506250` is registered or invoked. `FUN_1804fee90` is a shared-object construction helper; its own presence is not proof of scheduler registration. Textual xref scans across parts 045–052 still show no external callsite for `FUN_180506250` or `FUN_180506be0`.
 
 Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initialization/destruction path to find where the driver shared pointer is stored and how its callbacks are connected. Preserve the raw function names and offsets until the vtable contents/call targets are recovered. Project estimate remains **~55%**; no native backend or ABI bridge has been implemented.
+
+
+## 2026-11-29 — Implementation pivot: acquisition layer added
+
+- Consolidated the experimental RGB-D conversion work from `research/remap-grid-followup-2026-11-29` into the active `work/2026-11-29-remap-sync` branch. The original `main`, original MS Kinect DLL/evidence, and Release V1.0 were not changed.
+- Added `adapter/Libfreenect2Capture.hpp`: RAII ownership for libfreenect2 context/device, Color+Depth multi-frame listener, device start/stop/close, frame validation/copy, timestamp unwrapping, and strict timestamp-pairing through the existing synchronizer.
+- Added `FaceShiftPlaneConverter.hpp` and `FaceShiftRgbdPlanes.hpp`: independent source-resolution float-depth and RGB24 output planes, legacy horizontal mirroring, BGRX/RGBX channel handling, and invalid depth normalization. This stage deliberately does not resize or register color/depth.
+- Added a CMake/CTest harness and conversion/timestamp tests; added an optional compile-only probe for the installed libfreenect2 headers.
+- Reverse-engineering evidence consolidated from `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt`: two independent event-backed stream callbacks feed helper buffers; the coordinator requires both ready flags and a strict timestamp delta; the frame builder converts depth and color and calls the existing FaceShift processing path. Stream identity and exact timestamp units/threshold remain unresolved.
+- **Verification status:** source files were committed, but no local C++ build, SDK compile, Kinect runtime test, FaceShift load test, or native plugin build has been performed in this environment. Do not describe this as a working plugin.
+- The caller must provide the timestamp threshold in libfreenect2 v0.2.0 timestamp ticks; it is intentionally not guessed. Registration/remapping and FaceShift Qt ABI remain separate outstanding stages.
+
