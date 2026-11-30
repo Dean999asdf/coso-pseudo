@@ -760,3 +760,13 @@ No additional Ghidra export is currently requested. Investigate a specific binar
 
 - Resolved by dataflow: `FUN_18050f2e0` is the color callback and `FUN_18050f3e0` is the depth callback. Do not request another Ghidra export just to answer this.
 - The remaining unknowns are now implementation-validation issues: original timestamp threshold conversion, calibration/registration behavior, and FaceShift ABI. Continue from the adapter code and tests rather than generating more numbered exporters.
+
+## Immediate next step — compile against installed libfreenect2 headers
+
+Run this in PowerShell from the repository root, replacing the path with the directory that contains `libfreenect2\libfreenect2.hpp`:
+
+```powershell
+.\adapter\validate-libfreenect2.ps1 -IncludeDir "C:\libfreenect2\include"
+```
+
+This is a compile-only check and does not require the Kinect connected. If it fails, capture the complete compiler output; no new Ghidra export is needed. If it passes, proceed to a small linked/live capture diagnostic to record actual frame formats, dimensions, statuses, timestamp deltas and frame rate before choosing a pairing threshold. Do not proceed to arbitrary resizing or assume the original `uint16 >> 3` depth conversion equals libfreenect2 float millimeters.
