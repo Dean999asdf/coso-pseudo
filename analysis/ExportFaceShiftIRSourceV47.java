@@ -168,7 +168,8 @@ public class ExportFaceShiftIRSourceV47 extends GhidraScript {
             dumpMemory(0x1805cf400L, 0x180); // nearby type metadata candidates
             dumpMemory(0x1805cf1a8L, 0x100); // RAMAccessor<Image<unsigned_char,1>> object vtable
             dumpMemory(0x1805cf020L, 0x240); // nearby polymorphic accessor vtable candidates
-            dumpMemory(0x1805cf228L, 0x80); // shared control-block vtable (not object vtable)\n            dumpMemory(0x1805cf400L, 0x180); // alternate accessor/type vtable family\n            dumpXrefsToAddress(0x1805cf000L);
+            dumpMemory(0x1805cf228L, 0x80); // shared control-block vtable (not object vtable)
+            dumpMemory(0x1805cf400L, 0x180); // alternate accessor/type vtable family\n            dumpXrefsToAddress(0x1805cf000L);
             dumpXrefsToAddress(0x1805cf110L);
             dumpXrefsToAddress(0x1805cf148L);
             dumpXrefsToAddress(0x1805cf1a8L);\n            dumpXrefsToAddress(0x1805cf400L);\n            dumpXrefsToAddress(0x180528f90L);
