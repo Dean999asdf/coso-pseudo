@@ -1748,3 +1748,14 @@ Do not port the legacy +0x60 mapper as if it were the normal Kinect v2 image reg
 
 ### Work performed
 Pseudocode cross-function analysis and documentation only. No adapter behavior, build, test or hardware capture changed.
+
+
+## 2026-11-29 — Calibration flag producer identified: sensor startup
+
+Additional source: `FUN_18050f000` in `coso.pseudo.part-047`.
+
+- `FUN_18050f000` performs Kinect v1 initialization/stream setup. After both stream-open calls succeed, it initializes the calibration helper state and writes byte `[param_1+0x2a0+0x64] = 1`.
+- `FUN_180510d40` checks this byte before normal frame-pair processing and invokes `FUN_18050fb20` when it is set.
+- `FUN_18050fb20` clears the same byte at its exit.
+
+This resolves the flag producer and strongly identifies the mapper/calibration path as a one-shot startup calibration after sensor initialization, rather than an externally requested or per-frame registration step. It may run again after a subsequent sensor reinitialization. Calibration-result storage/consumption still needs tracing.
