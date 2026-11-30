@@ -125,7 +125,8 @@ public class ExportKinectMapperTransformV20 extends GhidraScript {
         }
 
         long[][] functions = {
-            {0x18050fb20L, 900},   // depth-to-color mapper and success path
+            {0x18050f000L, 500},   // startup initialization; sets one-shot calibration flag
+            {0x18050fb20L, 900},   // depth-to-color calibration mapper and success path
             {0x1805128f0L, 180},   // inverse 3x3 camera matrix
             {0x18050b190L, 220},   // transform composition
             {0x180511fb0L, 160},   // vector transform
