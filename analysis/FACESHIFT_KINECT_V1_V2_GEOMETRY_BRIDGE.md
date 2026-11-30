@@ -69,7 +69,7 @@ The two APIs are not interchangeable by name alone. The v2 adapter should use th
 
 The virtual method at `FUN_18050fb20` +0x60 is identified with high confidence as Kinect v1 SDK `INuiSensor::NuiImageGetColorPixelCoordinatesFromDepthPixelAtResolution`. Microsoft Learn lists the depth-to-color mapping method; an independent binding signature places it at vtable index 12 (12 × 8 = 0x60) and specifies arguments: color resolution, depth resolution, view area, depth X/Y, packed depth, output color X/Y.
 
-At the call site, the first two arguments are helper offsets +0x2c (color selector) and +0x28 (depth selector), then null view area. The point's rounded X/Y and depth shifted left by three are prepared immediately before the call. Two output locations are prepared, but the decompiler omits trailing stack arguments; Ghidra Listing is still required to confirm stack argument order and output pointer association.
+The V19 x64 Listing now confirms the complete call ABI; see the addendum below. Helper +0x2c is color resolution, +0x28 is depth resolution; stack arguments include depth X, depth Y, packed depth, pColorX and pColorY.
 
 This closes the method-identity question, not the full ABI callsite audit. The Kinect v1 packed-depth convention is not a Kinect v2 input rule. The v2 Registration path remains unvalidated for equivalence.
 
@@ -93,7 +93,7 @@ A direct re-read of the complete `FUN_180526b40` body in `coso.pseudo.part-048` 
 
 ## 2026-11-29 addendum — original mapper resolution selectors
 
-A full read of `FUN_18050fb20` in `coso.pseudo.part-047` shows that helper offset `+0x28` selects color resolution and `+0x2c` selects depth resolution. Each selector maps 0→80x60, 1→320x240, 2→640x480 and 3→1280x960. The selector value 2 observed during initialization therefore means 640x480 for both streams in that configuration.
+A full read of `FUN_18050fb20` in `coso.pseudo.part-047`, confirmed by V19 Listing, shows helper offset `+0x28` selects depth resolution and `+0x2c` selects color resolution. Each selector maps 0→80x60, 1→320x240, 2→640x480 and 3→1280x960. The selector value 2 observed during initialization therefore means 640x480 for both streams in that configuration.
 
 The V19 Listing now confirms the Windows x64 call layout: RCX=this, RDX=color selector from +0x2c, R8D=depth selector from +0x28, R9D=null view area; stack +0x20=depth X, +0x28=depth Y, +0x30=packed depth, +0x38=pColorX (destination [RSP+0x78]), +0x40=pColorY (destination [RSP+0x50]). The success path mirrors depth X and returned color X as width-1-X, leaves Y unmirrored at that step, then applies an inverse 3x3 camera transform and additional vector transforms.
 
