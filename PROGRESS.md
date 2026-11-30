@@ -60,5 +60,6 @@ After geometry: implement and validate the Qt 4.8.6 plugin ABI, then test plugin
 - `NEXT_STEPS.md`: authoritative ordered task list.
 - `analysis/FACESHIFT_KINECT_V1_V2_GEOMETRY_BRIDGE.md`: detailed geometry checkpoint.
 - `analysis/v19.txt`: x64 Listing that resolves the legacy mapper call ABI.
-- `analysis/ExportKinectMapperTransformV20.java` and `analysis/v20.txt`: V20 exporter and its completed output; normal plane-conversion path recovered.
+- `analysis/ExportKinectMapperTransformV20.java` and `analysis/v20.txt`: V20 exporter and completed output; normal plane-conversion path recovered.
+- `analysis/ExportFaceShiftFrameConsumerV21.java`: focused next exporter for downstream frame consumer/calibration/remap usage; not yet run.
 - Update progress only when a concrete milestone changes. Preserve all historical evidence and clearly mark hypotheses.
