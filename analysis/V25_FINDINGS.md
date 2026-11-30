@@ -305,3 +305,36 @@ The input samples are still not semantically identified. The middle resampler's 
 ### Focused next step
 
 V30 should follow the generic accessor factories and constructors referenced by V29 (`FUN_180528020`, `FUN_180528190`, `FUN_1805280c0`, `FUN_180527f50`, `FUN_180528310`, `FUN_1805283f0`, `FUN_180528760`, `FUN_1805287f0`) and the middle wrapper's install/update helpers (`FUN_18052a9c0`, `FUN_180525010`). The goal is to find the concrete source class/vtable or determine that the source object is created outside this wrapper. Keep this extraction narrow; do not export unrelated functions.
+
+
+## 14. V30 follow-up: typed image/accessor factories and middle wrapper copying (2026-11-30)
+
+Source: `analysis/v30`, complete export with all ten requested function sections and final `V30 COMPLETE`.
+
+### Confirmed typed factories
+
+V30 shows that the generic shared-image factories are strongly typed and distinct:
+
+- `FUN_180528020` constructs a shared `fs::two_d::Image<unsigned_char,3>` object and initializes its image state through `FUN_180528660`.
+- `FUN_180527f50` constructs a shared `fs::two_d::Image<unsigned_char,3>` and allocates its storage through `FUN_18050f760`.
+- `FUN_180528190` constructs a shared `fs::two_d::Image<float,1>` and initializes it through `FUN_1805241c0`.
+- `FUN_1805280c0` constructs a shared `fs::two_d::Image<float,1>` and allocates its storage through `FUN_18050f910`.
+- `FUN_180528310` and `FUN_1805283f0` construct RAMAccessor wrappers for, respectively, `Image<unsigned_char,3>` and `Image<float,1>`. Their helpers `FUN_180528760` and `FUN_1805287f0` only retain/copy the corresponding shared owner; they do not implement the missing middle source descriptor.
+
+These typed factory results cover RGB-like three-channel byte images and float depth-like planes, but none of these functions constructs the middle resampler's source descriptor or identifies its two uint16 sample fields. Do not map the middle path to IR from these factories.
+
+### Middle wrapper copy/update semantics
+
+- `FUN_180525010` copies the containing state and independently copies subobjects at `+0x60`, `+0xe8`, and `+0x170`, then resets the three destination shared objects. It also copies the adjacent state fields through `+0x245`. This is wrapper/state copy behavior, not a source pixel conversion.
+- `FUN_18052a9c0` confirms the middle wrapper's data object at `+0x70) is a polymorphic accessor: if an existing accessor's virtual `+0x10` says it supports modification, virtual `+0x20` updates it; otherwise the code logs an assertion and replaces it with a new `fs::RAMAccessor<Image<unsigned_char,1>>`.
+- `FUN_180528760` and `FUN_1805287f0` are RAMAccessor shared-owner copy helpers for RGB and float images, respectively. They are not the source object's virtual getter implementation.
+
+### What V30 does not resolve
+
+The middle source object behind `+0x70) still has no concrete class/vtable identified. The descriptor returned through virtual slot `+0x08), its two uint16 address streams, base offset, and stride remain unresolved. The three factory families above cannot establish IR, and the output type `Image<unsigned_char,1>` must not be confused with the input type.
+
+### Focused next step
+
+V31 should inspect the immediate caller/factory functions exposed by V30 xrefs: `FUN_1805295d0`, `FUN_1805299a0`, `FUN_1805296e0`, `FUN_180529a20`, `FUN_180528c90`, `FUN_180528d90`, `FUN_18052ab60`, and `FUN_18052ad00`. The goal is to determine which wrapper states create the RGB/depth accessors and whether the middle source object is initialized in a neighboring constructor or arrives from an external sensor interface. Keep this focused; no broad export.
+
+No physical stream identity, sample units/range, ABI/load/enumeration/frame-delivery, or end-to-end tracking milestone is established by V30.
