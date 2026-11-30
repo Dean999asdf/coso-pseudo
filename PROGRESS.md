@@ -666,3 +666,11 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 - Log showed one RGB packet-size/sequence mismatch at startup. No depth packet-loss warnings appeared in this run. Parser silence is not proof of lossless USB transport.
 - **Interpretation:** both streams' listener-delivered timestamp gaps are extremely consistent around 53.3 ms, with one roughly doubled gap. The listener delivered 600 pairs at only 14.74 pairs/s wall-clock. This establishes the cadence of the pairs observed by this probe, not the Kinect's native sensor cadence or an exact frame-drop count. The identical Color/Depth gap distributions and stable within-pair delta are useful evidence of synchronized paired delivery.
 - Detailed report: reports/2026-11-29-kinect-v2-timestamp-gaps.md.
+
+
+## 2026-11-29 — Host-arrival telemetry added
+
+- Extended `adapter/tests/Libfreenect2DeviceProbe.cpp` to timestamp each successful paired `waitForNewFrame` return immediately with `std::chrono::steady_clock`.
+- The summary now reports host pair-arrival span and min/mean/max inter-arrival intervals, independently from Color/Depth device timestamp gaps and within-pair skew.
+- Source change committed, but it has **not yet been compiled or run on the user's Windows machine**. The next action is a targeted rebuild and a 600-pair capture; inspect compiler output before running.
+- This measures when the paired listener makes a map available to the consumer. It does not directly expose USB packet arrival, sensor exposure time, or internal queue depth.
