@@ -81,7 +81,7 @@ The 8-byte entry created by `FUN_180526b40` belongs to a distinct camera lens-di
 The pipeline is:
 `FUN_18051b5b0` → `FUN_180526a80` → `FUN_180526df0` → `FUN_180523c70` → `FUN_180526b40`.
 
-`FUN_180523c70` composes normalization (`FUN_180525d90`), a radial/tangential distortion transform (`FUN_180523ce0`), and pixel reprojection (`FUN_180525d50`). `FUN_180526b40` clamps source x0/y0 to leave a 2x2 neighborhood and writes four bilinear weights into offsets +4..+7, with balancing so the 8-bit weights sum to 255. The table stores one source neighborhood per destination map pixel.
+`FUN_180523c70` composes normalization (`FUN_180525d90`), a radial/tangential distortion transform (`FUN_180523ce0`), and pixel reprojection (`FUN_180525d50`). `FUN_180526b40` clamps source x0/y0 to leave a 2x2 neighborhood and writes four bilinear weights into offsets +4..+7, with balancing so the 8-bit weights sum to 128 (`0x80`), as corrected below. The table stores one source neighborhood per destination map pixel.
 
 `FUN_18051b5b0` creates three separate map outputs per frame slot at +0x1a0, +0x1c0 and +0x1e0. They likely correspond to RGB/depth/IR paths, but exact mapping still requires consumer/setting tracing. This is a lens-remap/undistortion mechanism; it must not be mistaken for Kinect v1 depth-to-color registration or libfreenect2 Registration.
 
