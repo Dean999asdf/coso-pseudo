@@ -770,3 +770,11 @@ Run this in PowerShell from the repository root, replacing the path with the dir
 ```
 
 This is a compile-only check and does not require the Kinect connected. If it fails, capture the complete compiler output; no new Ghidra export is needed. If it passes, proceed to a small linked/live capture diagnostic to record actual frame formats, dimensions, statuses, timestamp deltas and frame rate before choosing a pairing threshold. Do not proceed to arbitrary resizing or assume the original `uint16 >> 3` depth conversion equals libfreenect2 float millimeters.
+
+## Next — repeat automated SDK-header probe, then inspect link/runtime prerequisites
+
+1. Re-run `adapter/validate-libfreenect2.ps1` with only `-IncludeDir "..\libfreenect2\include"`; it should auto-detect the generated config header under the sibling `build` tree.
+2. If it passes, inventory the actual libfreenect2 build outputs and dependencies (library file, USB backend, TurboJPEG/OpenCL choices, and runtime DLLs) before adding a linked diagnostic. Do not guess library names or dependencies.
+3. Build a small capture diagnostic that opens the Kinect and reports actual color/depth formats, dimensions, status, timestamp-delta distribution, and frame rate. Run it only after link configuration is grounded in the actual build outputs.
+4. Keep the pairing threshold explicit until measurements and the original DLL threshold units are reconciled.
+5. Registration/remapping and FaceShift Qt 4.8.6 ABI remain later milestones; do not claim the adapter is a FaceShift-loadable plugin.
