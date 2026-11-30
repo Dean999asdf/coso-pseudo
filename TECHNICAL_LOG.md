@@ -1759,3 +1759,6 @@ Additional source: `FUN_18050f000` in `coso.pseudo.part-047`.
 - `FUN_18050fb20` clears the same byte at its exit.
 
 This resolves the flag producer and strongly identifies the mapper/calibration path as a one-shot startup calibration after sensor initialization, rather than an externally requested or per-frame registration step. It may run again after a subsequent sensor reinitialization. Calibration-result storage/consumption still needs tracing.
+
+
+V20 exporter scope was expanded to include the startup flag producer (`FUN_18050f000`), `SensorCalibration` setup/solver helpers, depth/color `Image<T,C>` construction and plane installation (`FUN_180509460`, `FUN_180509370`, `FUN_180524190`, `FUN_180525a80`), camera-parameter extraction/copy helpers, and the `FrameCombiner` queue path (`FUN_180522f80`, `FUN_180522e80`). This is still an unexecuted exporter; no V20 output exists yet.
