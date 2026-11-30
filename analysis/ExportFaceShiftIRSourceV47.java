@@ -1,5 +1,5 @@
 // ExportFaceShiftIRProducerV47.java
-// Focused follow-up to V34: identify the concrete source accessor and producer used by the IR path.
+// Focused follow-up to V46: trace sensor-side frame/image production into the IR path.
 // Run in Ghidra Script Manager with fs-1_MSKinectSensorPlugin.dll open.
 
 import ghidra.app.script.GhidraScript;
