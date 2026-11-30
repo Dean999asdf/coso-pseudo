@@ -79,3 +79,8 @@ Input point floats are rounded sign-aware: third float→depth X, second→depth
 - New script: `analysis/ExportKinectMapperTransformV20.java`. Run it against `fs-1_MSKinectSensorPlugin.dll` in Ghidra Script Manager, save the complete console output to `analysis/v20.txt`, and commit/push that file on `work/2026-11-29-remap-sync`.
 - V20 targets the mapper success path and transform helpers, `FUN_18050f1f0` and its helper chain, generic RGB-D consumer, three camera-remap builders/consumers, xrefs, and raw bytes for the unresolved global constants. It has not yet been executed or validated in Ghidra.
 - Then use V20 to settle final coordinate transforms and map consumer identities before calibration comparisons. Do not merge `main` into the work branch: the branches are heavily diverged.
+
+
+### Important interpretation update — calibration versus runtime registration
+
+`FUN_180510d40` calls `FUN_18050fb20` only when byte `[param_1+0x2a0+0x64]` is nonzero. `FUN_18050fb20` clears the same byte before returning. It builds a 5×5 grid of synthetic 3D points at 600/800/1000/1200 depth units, obtains Kinect v1 depth-to-color correspondences, applies camera transforms and passes the correspondences to `fs::SensorCalibration` (`FUN_18050f1f0`, mask `0x305`). Then `FUN_180510d40` proceeds with frame-pair synchronization and generic frame processing. Therefore this mapper is a flag-gated calibration/update operation, not proven normal per-frame image registration. The flag producer and calibration-output consumers remain to be traced.
