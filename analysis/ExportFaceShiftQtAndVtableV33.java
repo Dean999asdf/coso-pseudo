@@ -61,20 +61,24 @@ public class ExportFaceShiftQtAndVtableV33 extends GhidraScript {
         p("\n===== V33 DATA REGION "+center+" BEGIN =====");
         p("RANGE="+start+".."+end);
         Listing listing=currentProgram.getListing();
-        CodeUnitIterator it=listing.getCodeUnits(start,end,true);
+        CodeUnitIterator it=listing.getCodeUnits(start,true);
         int count=0;
         while(it.hasNext() && count<500) {
             CodeUnit cu=it.next();
+            if(cu.getAddress().compareTo(end)>0) break;
             String val="";
+            String typeName=cu.getClass().getSimpleName();
             if(cu instanceof Data) {
-                Object v=((Data)cu).getValue();
+                Data data=(Data)cu;
+                typeName=data.getDataType().getName();
+                Object v=data.getValue();
                 val=" VALUE="+(v==null?"null":v.toString());
                 if(v instanceof Address) {
                     Function f=at((Address)v);
                     if(f!=null) { p("POINTER_TARGET_FUNCTION "+f.getEntryPoint()+" "+f.getName()); targets.add(f); }
                 }
             }
-            p(cu.getAddress()+" "+cu.getClass().getSimpleName()+" "+cu.getDataType().getName()+val);
+            p(cu.getAddress()+" "+typeName+val);
             ReferenceIterator refs=currentProgram.getReferenceManager().getReferencesTo(cu.getAddress());
             int x=0;
             while(refs.hasNext() && x<30) {
