@@ -491,3 +491,16 @@ La cadena IR confirmada queda así:
 Las regiones propuestas como posibles vtables cerca de `0x180661480` y direcciones relacionadas son entradas `_IMAGE_RUNTIME_FUNCTION_ENTRY` de la tabla de funciones PE, no vtables C++ útiles. No deben reutilizarse como evidencia de identidad de accessor. El resto del dump aporta constructores de settings, wrappers de interfaz y funciones de sincronización, pero no resuelve por sí solo el descriptor fuente IR.
 
 **Próxima investigación recomendada:** rastrear el productor concreto que instala el shared accessor fuente de IR y la implementación de su virtual `+0x08`; seguir los xrefs del gate `+0xf0` y del subobjeto `+0x170`, evitando volver a exportar los consumers ya entendidos.
+
+
+## 25. V35 — siguiente export focalizado para el productor/accessor fuente IR
+
+Preparado en la rama activa:
+
+- Script: `analysis/ExportFaceShiftIRSourceV35.java`
+- Commit: `4c330b7a064317449ffe05389f826e21419190b5`
+- Objetivo: rastrear los xrefs/callers de la ruta IR ya identificada en V34, encontrar el productor del accessor fuente, y resolver la implementación concreta del virtual getter `+0x08` que llena el descriptor consumido por `FUN_1805271d0`.
+- Roots: consumer IR `FUN_180515030`, dispatcher `FUN_18051a3a0`, getter/wrapper `FUN_180529030` / `FUN_180528fd0`, subobjeto accessor `FUN_180524120`, setter/shared-owner `FUN_18052a9c0`, constructors/accessors y productores de imagen conocidos.
+- El script escribe directamente a un archivo seleccionado y exporta los roots más hasta 100 callers únicos; no depende de copiar una consola grande.
+
+V35 todavía no fue ejecutado. No hay nuevos resultados de runtime ni evidencia adicional sobre la clase concreta del accessor. Ejecutar y guardar el resultado como `analysis/v35`.
