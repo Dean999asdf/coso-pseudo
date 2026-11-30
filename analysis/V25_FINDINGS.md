@@ -412,3 +412,11 @@ The reverse-engineered frame conversion/accessor model is substantially clearer,
 - Commit: `f4dc2af81c81544c337537ced3c8343b33a94f30`.
 - One-pass targets: decompile Qt plugin entrypoints; inspect vtable/data regions and xrefs surfaced by V32; search defined strings/data for FaceShift, sensor, Kinect, plugin, IID/interface and modality clues; decompile recovered target/caller functions.
 - Output goes directly to a user-selected file. This script is committed but has not yet been executed; no V33 result is claimed.
+
+
+## 21. V33 Ghidra API compatibility correction (2026-11-30)
+
+- User attempted to load V33 and Ghidra rejected two API usages before script execution: `Listing.getCodeUnits(start,end,true)` is not available in their Ghidra version, and base `CodeUnit` has no `getDataType()` method.
+- Corrected `analysis/ExportFaceShiftQtAndVtableV33.java` in place. It now iterates with `Listing.getCodeUnits(start,true)` and stops after passing the requested end address; data type names are read only after checking `cu instanceof Data` and casting to `Data`.
+- Correction commit: `2e195c8b27d54a3ea48d5b07c4ac93c4d14ed09c`.
+- The prior V33 attempt did not execute; no V33 analysis output exists yet. User should replace/reload the corrected script from the branch and run it again.
