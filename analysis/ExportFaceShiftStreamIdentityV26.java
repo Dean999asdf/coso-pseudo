@@ -9,7 +9,7 @@ import ghidra.program.model.listing.*;
 import ghidra.program.model.symbol.*;
 import java.io.*;
 
-public class ExportFaceShiftFrameConsumerV26 extends GhidraScript {
+public class ExportFaceShiftStreamIdentityV26 extends GhidraScript {
     private DecompInterface decompiler;
     private PrintWriter out;
 
