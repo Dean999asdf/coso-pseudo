@@ -34,6 +34,31 @@ std::uint32_t timestamp_delta(std::uint32_t color, std::uint32_t depth) {
     return static_cast<std::uint32_t>(magnitude);
 }
 
+struct HostArrivalStats {
+    bool has_previous = false;
+    std::chrono::steady_clock::time_point first, previous, last;
+    double min_gap_ms = std::numeric_limits<double>::max();
+    double max_gap_ms = 0.0, gap_sum_ms = 0.0;
+    std::uint64_t samples = 0;
+    void observe(std::chrono::steady_clock::time_point arrival) {
+        if (!has_previous) { first = previous = last = arrival; has_previous = true; return; }
+        const double gap_ms = std::chrono::duration<double, std::milli>(arrival - previous).count();
+        min_gap_ms = std::min(min_gap_ms, gap_ms);
+        max_gap_ms = std::max(max_gap_ms, gap_ms);
+        gap_sum_ms += gap_ms; ++samples; previous = last = arrival;
+    }
+    void print() const {
+        std::cout << "Host pair-arrival intervals (steady_clock): ";
+        if (!has_previous) { std::cout << "no arrivals\\n"; return; }
+        const double span_ms = std::chrono::duration<double, std::milli>(last - first).count();
+        std::cout << "span=" << span_ms << " ms";
+        if (samples) std::cout << ", min/mean/max gap=" << min_gap_ms << " / "
+            << gap_sum_ms / static_cast<double>(samples) << " / " << max_gap_ms
+            << " ms; samples=" << samples;
+        std::cout << '\\n';
+    }
+};
+
 struct TimestampGapStats {
     bool has_previous = false;
     std::uint32_t previous = 0;
@@ -159,6 +184,7 @@ int main(int argc, char** argv) {
     std::uint64_t delta_sum = 0;
     TimestampGapStats color_gaps;
     TimestampGapStats depth_gaps;
+    HostArrivalStats host_arrivals;
     const auto started_at = std::chrono::steady_clock::now();
 
     while (valid_pairs + bad_status_pairs < requested_frames && timeouts < 30) {
@@ -168,7 +194,7 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        const auto depth_it = frames.find(libfreenect2::Frame::Depth);
+        // Record host delivery immediately after the paired listener wait.\n        host_arrivals.observe(std::chrono::steady_clock::now());\n\n        const auto depth_it = frames.find(libfreenect2::Frame::Depth);
         const auto color_it = frames.find(libfreenect2::Frame::Color);
         const libfreenect2::Frame* depth =
             depth_it == frames.end() ? nullptr : depth_it->second;
@@ -234,6 +260,7 @@ int main(int argc, char** argv) {
                   << " / " << max_delta << " ticks\n";
         color_gaps.print("Color");
         depth_gaps.print("Depth");
+        host_arrivals.print();
         std::cout << "Timestamp tick duration in libfreenect2 v0.2.0: "
                      "approximately 0.1 ms (header documentation).\n"
                   << "Gap statistics cover consecutive valid frames received "
