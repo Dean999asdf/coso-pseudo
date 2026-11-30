@@ -95,4 +95,11 @@ A direct re-read of the complete `FUN_180526b40` body in `coso.pseudo.part-048` 
 
 A full read of `FUN_18050fb20` in `coso.pseudo.part-047` shows that helper offset `+0x28` selects color resolution and `+0x2c` selects depth resolution. Each selector maps 0→80x60, 1→320x240, 2→640x480 and 3→1280x960. The selector value 2 observed during initialization therefore means 640x480 for both streams in that configuration.
 
-The decompiler also shows `local_238 = local_228` and `local_240 = local_200` immediately before the mapper call. Given the SDK signature's final outputs `pColorX`, `pColorY`, the likely result storage is `local_228[0]` = color X and `local_200[0]` = color Y. This remains provisional until the Ghidra Listing confirms the outgoing Windows x64 stack arguments. The success-branch coordinate transform and clipping are still open.
+The V19 Listing now confirms the Windows x64 call layout: RCX=this, RDX=color selector from +0x2c, R8D=depth selector from +0x28, R9D=null view area; stack +0x20=depth X, +0x28=depth Y, +0x30=packed depth, +0x38=pColorX (destination [RSP+0x78]), +0x40=pColorY (destination [RSP+0x50]). The success path mirrors depth X and returned color X as width-1-X, leaves Y unmirrored at that step, then applies an inverse 3x3 camera transform and additional vector transforms.
+
+
+## 2026-11-29 addendum — V19 callsite Listing confirmation
+
+Primary evidence: `analysis/v19.txt` on `main`, blob SHA `77aafe61ab0eb180c8c05454632c804a2786aec0`, callsite `0x180510504`. This confirms the complete Windows x64 argument layout: RCX interface pointer; RDX color selector from helper +0x2c; R8D depth selector from +0x28; R9D null view area; stack +0x20 depth X, +0x28 depth Y, +0x30 packed depth (`rounded depth sample << 3`), +0x38 pColorX pointing to `[RSP+0x78]`, and +0x40 pColorY pointing to `[RSP+0x50]`.
+
+The input point record is rounded sign-aware: depth X comes from its third float, depth Y from its second float, and packed depth from its first float shifted left by three. On success, both depth X and returned color X are mirrored using their respective width minus one; Y is not inverted in this immediate step. The coordinates then enter an inverse 3x3 camera transform and further vector transforms. Final clipping/output convention still needs tracing.
