@@ -807,3 +807,17 @@ This is a compile-only check and does not require the Kinect connected. If it fa
 4. Inspect complete output for compile/link/runtime errors, valid and invalid undistorted depth counts, depth range, registered-color nonzero pixels, and output dimensions/formats.
 5. This only validates execution of libfreenect2's factory-parameter Registration path. Its documentation calls the transform reverse-engineered and its extrinsics not fully understood; compare against FaceShift's recovered calibration/coordinate contract before integrating.
 6. Separately improve acquisition cadence telemetry: track consecutive depth and color timestamp gaps and compare them with wall-clock consumption. Do not infer dropped frames from the current per-pair delta statistic.
+
+
+## 2026-11-29 — Registration probe passed; calibration comparison is next
+
+The user's Windows build and 120-pair Kinect runtime test of `libfreenect2_registration_probe` passed. This supersedes the immediately preceding section that described the probe as “source added, not yet tested.”
+
+1. **Do not request another Ghidra dump yet.** Reuse the existing pseudocode and reverse-engineering notes, especially `FUN_18050fb20` (original camera geometry/mode setup), `FUN_180510d40` (depth/color plane construction), and the FaceShift frame dimensions/transform path.
+2. Compare the original FaceShift geometry contract with libfreenect2 `Registration`: input/output dimensions, camera intrinsics/extrinsics, projection and coordinate conventions, mirroring/rotation, depth units, and whether color is expected on the depth grid. Keep each confirmed fact separate from assumptions.
+3. Before changing the adapter's raw planes, design a reproducible geometric validation using a checkerboard/planar target at a measured distance. Validate color-to-depth alignment and depth scale; nonzero counts/checksum alone are insufficient.
+4. Keep the Registration stage optional and separate from acquisition. Do not feed its outputs into FaceShift until the calibration and pixel-format contract is reconciled.
+5. In parallel, extend `libfreenect2_device_probe` to report consecutive Color and Depth timestamp gaps (min/mean/max and a histogram or frequency counts) plus wall-clock capture duration. The current registration run has no timing/gap telemetry, and earlier 600-pair output showed a cadence discrepancy that remains unexplained.
+6. After geometry is grounded, resume the Qt 4.8.6 FaceShift plugin ABI implementation and lifecycle work. No FaceShift-loadable plugin, device enumeration inside FaceShift, or facial tracking is verified yet.
+
+**Current verified milestones:** SDK-independent tests 4/4 passed; installed SDK header compile passed; physical Kinect live capture 600/600 pairs completed with parser warnings; factory-parameter Registration probe compiled and processed 120/120 pairs with populated outputs. None of these milestones constitutes a FaceShift plugin load/tracking test.
