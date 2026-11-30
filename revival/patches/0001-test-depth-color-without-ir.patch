@@ -1,0 +1,20 @@
+diff --git a/src/openni2/DeviceDriver.cpp b/src/openni2/DeviceDriver.cpp
+--- a/src/openni2/DeviceDriver.cpp
++++ b/src/openni2/DeviceDriver.cpp
+@@ -75,11 +75,10 @@ namespace Freenect2Driver
+       struct streams {
+         const char* name;
+         libfreenect2::Frame::Type type;
+       } streams[] = {
+-          { "Ir",    libfreenect2::Frame::Ir    },
+           { "Depth", libfreenect2::Frame::Depth },
+           { "Color", libfreenect2::Frame::Color }
+       };
+@@ -127,7 +126,7 @@ namespace Freenect2Driver
+       device_stop(true),
+       device_used(false),
+-      listener(libfreenect2::Frame::Depth | libfreenect2::Frame::Ir | libfreenect2::Frame::Color),
++      listener(libfreenect2::Frame::Depth | libfreenect2::Frame::Color),
+       thread(NULL)
+     {
+     }
