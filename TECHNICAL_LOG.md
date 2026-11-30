@@ -1425,3 +1425,16 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - The SDK build inventory found `freenect2.lib`, `freenect2-openni2.lib`, and runtime DLLs `freenect2.dll`, `freenect2-openni2.dll`, `libusb-1.0.dll`, `turbojpeg.dll`, and `glfw3.dll`.
 - Added optional CMake target `libfreenect2_device_probe`, gated on explicit include/import-library paths. It copies DLLs only from an explicitly supplied runtime directory and reports live Color+Depth dimensions, formats, status, timestamps, timestamp deltas, and pair rate.
 - The probe has not yet been built or run. No hardware/runtime or FaceShift compatibility claim is made.
+
+
+## 2026-11-29 — Physical Kinect v2 sustained capture (600 paired maps)
+
+- User ran `libfreenect2_device_probe.exe 007406443747 600` against the connected Kinect v2.
+- Enumeration found one valid device; open/start and stop/close completed successfully.
+- Received 600 paired Color+Depth maps: depth 512x424 `Float`, color 1920x1080 `BGRX`, both 4 Bpp and status 0.
+- Summary: 0 nonzero-status pairs, 0 incomplete maps, 0 wait timeouts; elapsed 40.616 s; consumed valid-pair rate 14.77/s.
+- Absolute Color/Depth timestamp delta min/mean/max = 179/179.67/180 ticks (~17.9–18.0 ms per libfreenect2 v0.2.0 timestamp documentation).
+- Startup emitted one RGB packet-size/sequence mismatch and two depth packet-loss notices. They did not produce invalid frame statuses, incomplete maps, or listener timeouts; nevertheless packet-perfect transport is not established.
+- The displayed timestamp of successive sampled pairs advances ~533–534 ticks (~53 ms), not consistent with 14.77/s. The current probe reports only per-pair color-vs-depth delta, not consecutive-frame gaps. Add separate depth/color timestamp-gap distributions and compare wall-clock consumption against sensor timestamp cadence before setting queue/drop policy.
+- This confirms sustained live acquisition, not lossless transport, calibrated registration, FaceShift calibration compatibility, plugin load, or tracking.
+- Detailed report: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
