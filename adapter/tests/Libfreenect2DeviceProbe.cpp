@@ -264,8 +264,8 @@ int main(int argc, char** argv) {
         color_gaps.print("Color");
         depth_gaps.print("Depth");
         host_arrivals.print();
-        std::cout << "Timestamp tick duration in libfreenect2 v0.2.0: "
-                     "approximately 0.1 ms (header documentation).\n"
+        std::cout << "Timestamp scale: v0.2.0 header says approximately 0.1 ms/tick; "
+                     "host correlation supports 0.125 ms/tick. Keep thresholds in raw ticks.\n"
                   << "Gap statistics cover consecutive valid frames received "
                      "by this listener, not necessarily every sensor frame.\n";
     }
