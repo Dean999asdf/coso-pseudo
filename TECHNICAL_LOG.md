@@ -1438,3 +1438,13 @@ Sources: `analysis/v17.txt`, `analysis/V18.txt`, and `analysis/v19.txt` on repos
 - The displayed timestamp of successive sampled pairs advances ~533–534 ticks (~53 ms), not consistent with 14.77/s. The current probe reports only per-pair color-vs-depth delta, not consecutive-frame gaps. Add separate depth/color timestamp-gap distributions and compare wall-clock consumption against sensor timestamp cadence before setting queue/drop policy.
 - This confirms sustained live acquisition, not lossless transport, calibrated registration, FaceShift calibration compatibility, plugin load, or tracking.
 - Detailed report: `reports/2026-11-29-kinect-v2-sustained-capture.md`.
+
+
+## 2026-11-29 — Registration diagnostic source added (runtime pending)
+
+- Added `tests/Libfreenect2RegistrationProbe.cpp`, including `libfreenect2/registration.h`, and optional CMake target `libfreenect2_registration_probe`.
+- The probe uses factory calibration returned by `device->getIrCameraParams()` and `device->getColorCameraParams()` after successful `start()`, then calls `Registration::apply(color, depth, &undistorted, &registered)` for each paired map.
+- Expected API output grid, per libfreenect2 v0.2.0 docs: undistorted depth 512x424 and registered color 512x424 on the depth grid. The probe also counts finite positive depth pixels, invalid depth pixels, nonzero registered-color pixels, reports depth range, and computes a color checksum.
+- The input frames are validated against observed runtime modes (512x424 Float and 1920x1080 BGRX/RGBX); the raw listener frames are released only after registration finishes.
+- Documentation explicitly cautions that libfreenect2's registration uses a reverse-engineered factory-parameter formula and is not evidence of FaceShift calibration/coordinate compatibility.
+- **Not yet compiled or executed** against the user's local SDK/hardware. Do not claim the new target works until user build/runtime output confirms it.
