@@ -597,3 +597,9 @@ Next: inspect the `fs::MSKinectSensorPlugin` virtual methods and plugin initiali
 
 - GitHub Actions run **46328729785** for commit `3ed9d22e9c9b9c08fc3ab36637b227f6c6f55ffd` completed successfully on both `windows-latest` and `ubuntu-latest`. CMake configure, build, and CTest all passed on both platforms.
 - This validates the pure synchronizer, timestamp-unwrapper, and pixel/plane conversion tests. It does **not** compile the optional libfreenect2-dependent capture header because no SDK include directory was supplied to CI, and it does not validate Kinect hardware, registration, or FaceShift loading.
+
+
+### Stream callback mapping correction — 2026-11-29
+
+- Cross-function dataflow now resolves the two acquisition callbacks: `FUN_18050f2e0` → helper `+0x38` → four-byte color conversion, so it is the color callback; `FUN_18050f3e0` → helper `+0x30` → 16-bit depth conversion, so it is the depth callback. Confidence: high from the copy destinations and the consumer's per-pixel operations.
+- The numeric device stream arguments used at setup are not independently decoded and are not assigned names from this mapping.
