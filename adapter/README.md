@@ -62,4 +62,14 @@ cmake -S adapter -B build-sdk -DBUILD_TESTING=ON -DLIBFREENECT2_INCLUDE_DIR=/pat
 cmake --build build-sdk --config Release
 ```
 
-The compile probe does not require a connected Kinect. A real hardware test and linking the final application against libfreenect2 are still required.
+On Windows PowerShell, run the helper script (the path must be the directory that contains the `libfreenect2` subfolder):
+
+```powershell
+.\adapter\validate-libfreenect2.ps1 -IncludeDir "C:\\libfreenect2\\include"
+```
+
+The script configures CMake and compiles only the `libfreenect2_capture_compile` object target. It does not require a connected Kinect and does not link an executable. A real hardware test and linking the final application against libfreenect2 are still required.
+
+### API contract checked against v0.2.0
+
+The adapter's API usage was cross-checked against the upstream v0.2.0 source release (commit `83f88b4`): `Freenect2::enumerateDevices/openDevice/openDefaultDevice`, `Freenect2Device::setColorFrameListener/setIrAndDepthFrameListener/start/stop/close`, `SyncMultiFrameListener::waitForNewFrame/release`, and the `Frame` metadata fields are present there. The v0.2.0 header describes timestamps as roughly or exactly 0.1 millisecond ticks. This source review is not a substitute for compiling against the user's installed headers; run the PowerShell probe to check that installation.
