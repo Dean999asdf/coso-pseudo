@@ -33,12 +33,18 @@ coso_add_test(faceshift_rgbd_planes_tests
 # Optional compile-only validation of the real libfreenect2 v0.2.0 headers.
 # This does not need a Kinect connected and does not claim runtime validation.
 set(LIBFREENECT2_INCLUDE_DIR "" CACHE PATH "libfreenect2 include directory")
+set(LIBFREENECT2_GENERATED_INCLUDE_DIR "" CACHE PATH
+    "Directory containing generated libfreenect2/config.h (usually libfreenect2 build root)")
 if(LIBFREENECT2_INCLUDE_DIR)
     add_library(libfreenect2_capture_compile OBJECT
         tests/Libfreenect2CaptureCompile.cpp)
     target_link_libraries(libfreenect2_capture_compile PRIVATE coso_rgbd_headers)
     target_include_directories(libfreenect2_capture_compile PRIVATE
         ${LIBFREENECT2_INCLUDE_DIR})
+    if(LIBFREENECT2_GENERATED_INCLUDE_DIR)
+        target_include_directories(libfreenect2_capture_compile PRIVATE
+            ${LIBFREENECT2_GENERATED_INCLUDE_DIR})
+    endif()
     if(MSVC)
         target_compile_options(libfreenect2_capture_compile PRIVATE /W4 /WX /UNDEBUG)
     else()
