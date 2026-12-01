@@ -88,6 +88,8 @@ Do not replace DLLs yet. First collect the existing driver's messages for one co
 
 The order and final visible message will distinguish open-path failure, stream-start failure, and first-frame wait. If no existing log capture is available, the next patch should add low-volume file logging only at those lifecycle boundaries, plus a null check on `freenect2.openDevice()`; no per-frame logging.
 
+The `WriteMessage()` macro in `openni2-experiment/src/openni2/Utility.hpp` maps to `DriverServices->log(XN_LOG_INFO, ...)`; `LogError()` maps to `XN_LOG_ERROR`. Therefore these lifecycle messages use the OpenNI2 driver logging service, not a private file logger. Separately, the explicit `OutputDebugStringA()` calls in stream frame code go to the Windows debugger output channel. Whether FaceShift/OpenNI logging is configured to expose INFO messages in the user's current installation is not established.
+
 ## Safety
 
 - This pass only read repository source and OpenNI2 upstream source.
